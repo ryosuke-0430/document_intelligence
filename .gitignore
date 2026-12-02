@@ -1,0 +1,14 @@
+# 実測のサンプル文書と結果は、機密を含みうるため、リポジトリに入れない
+samples/
+results/
+measure/samples/
+measure/results/
+
+# 認証情報
+.env
+*.key
+
+# Python
+__pycache__/
+.venv/
+*.pyc

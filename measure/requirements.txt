@@ -1,0 +1,3 @@
+# GA版に固定する(サービスAPI 2025-11-01)。プレビュー機能を試す場合のみ、別の仮想環境で --pre を使う。
+azure-ai-contentunderstanding==1.1.0
+azure-identity
