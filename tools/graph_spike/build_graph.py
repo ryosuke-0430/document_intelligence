@@ -244,7 +244,18 @@ def norm_num(main: str, suffix: str = "") -> str:
 CLAUSE = re.compile(rf"^(?:（[^）]*）\s*)?第({NUM})条((?:の{NUM})*)(?![第はがをにへとでも及又並若、，,・]|から|まで|また|または|並び)")  # 「（契約の目的） 第1条…」の形も条とみなす
 CHAPTER = re.compile(rf"^第({NUM})章")
 SECTION_JP = re.compile(rf"^第({NUM})節")
-CAPTION = re.compile(r"^[（(][^）)]{1,40}[）)]$")     # 条の見出し語: 「（目的）」「(定義)」
+_CAPTION_SHAPE = re.compile(r"^[（(][^）)]{1,40}[）)]$")     # 条の見出し語: 「（目的）」「(定義)」
+# 改正履歴・注記は見出し語ではない: 「(平二五法二八·改称)」「(令三法三六·一部改正)」「(同 三年 五月一九日同 第 三七号)」「(法律第百五十三号)」
+_AMENDMENT = re.compile(r"改正|改称|新設|削除|追加|[平令昭大明][元〇一二三四五六七八九十百0-9]+法|^[（(](?:同|平|令|昭|大|明)[ 　]?[〇一二三四五六七八九十百0-9元]|法律第|第[ 　]*[〇一二三四五六七八九十百0-9百]+[ 　]*号[）)]$|[·・ー]改|[〇一二三四五六七八九十百0-9]年.*[〇一二三四五六七八九十百0-9]月")  # 末尾: 日付(平成十四年十二月…)
+
+
+class _Caption:
+    @staticmethod
+    def match(t):
+        return _CAPTION_SHAPE.match(t) and not _AMENDMENT.search(t)
+
+
+CAPTION = _Caption()
 PSEUDO_HEAD = re.compile(rf"^第({NUM})([章節])[ 　]")  # 見出し記号なしの「第三章 …」「第一節 …」
 SUBPARA = re.compile(r"^([0-9０-９]+)[　 ]")        # 項: 「２　この法律において…」
 SUBITEM = re.compile(r"^([一二三四五六七八九十]+)[　 ]")  # 号: 「一　当該情報が…」
