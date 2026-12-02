@@ -1,0 +1,36 @@
+{
+ "_note": "実CU(prebuilt-layout, 2025-11-01)の出力の抜粋。ダミー文書のみ。words/座標は除外",
+ "usage": {
+  "documentPagesStandard": 2
+ },
+ "result": {
+  "contents": [
+   {
+    "kind": "document",
+    "markdown": "# 情報セキュリティ管理規程(ダミー)\n\n\n## 第1章 総則\n\n\n### 第1条\n\nこの規程は、当社の情報資産を適切に管理することを目的とする。詳細は第3章を参照すること。\n第2条 本規程における用語の定義は、次の表のとおりとする。\n\n\n<table>\n<tr>\n<th>区分</th>\n<th>用語</th>\n<th>定義</th>\n</tr>\n<tr>\n<td rowspan=\"2\">情報資産</td>\n<td>機密情報</td>\n<td>漏えいにより損害が生じる情報</td>\n</tr>\n<tr>\n<td>個人情報</td>\n<td>特定の個人を識別できる情報</td>\n</tr>\n<tr>\n<td>管理者</td>\n<td>情報管理責任者</td>\n<td>部門の情報資産を管理する者</td>\n</tr>\n</table>\n\n\n<!-- PageBreak -->\n\n\n# 第2章 組織\n\n第5条 情報管理責任者は、年1回、情報資産の棚卸しを実施する。結果は第1条の目的に照らして評\n価する。\n\n\n# 第3章 運用\n\n第8条 情報の持ち出しは、事前に承認を得なければならない。\n",
+    "startPageNumber": 1,
+    "endPageNumber": 2,
+    "pages": [
+     {
+      "pageNumber": 1,
+      "spans": [
+       {
+        "offset": 0,
+        "length": 393
+       }
+      ]
+     },
+     {
+      "pageNumber": 2,
+      "spans": [
+       {
+        "offset": 393,
+        "length": 105
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

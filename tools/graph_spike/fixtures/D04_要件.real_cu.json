@@ -1,0 +1,16 @@
+{
+ "_note": "実CU(prebuilt-layout, 2025-11-01)の出力の抜粋。ダミー文書のみ。words/座標は除外",
+ "usage": {
+  "documentPagesMinimal": 1
+ },
+ "result": {
+  "contents": [
+   {
+    "kind": "document",
+    "markdown": "# 要件定義書(ダミー)\n\n## 1. 目的\n\n文書を、AIが使える形に変換する前処理を提供する。\n\n## 2. 機能要件\n\nREQ-001 文書の取り込み\n\nREQ-002 構造の抽出(詳細は 3.1 を参照)\n\nREQ-003 出力形式の選択\n\n## 3. 非機能要件\n\n### 3.1 性能\n\n1ファイルあたりの処理は、5分以内に完了すること。\n",
+    "startPageNumber": 1,
+    "endPageNumber": 1
+   }
+  ]
+ }
+}
