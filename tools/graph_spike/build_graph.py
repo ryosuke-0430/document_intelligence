@@ -34,6 +34,9 @@ KATAKANA_SUFFIXES = sorted([
     "マスター", "マスタ", "ログ", "キー", "ルール", "モード", "パターン", "テンプレート", "メッセージ", "レベル",
     "ラベル", "カテゴリ", "コメント", "ステップ", "バージョン", "パス", "アカウント", "ポイント", "オプション",
     "プログラム", "インタフェース", "インターフェース", "ネットワーク", "セキュリティ", "ドメイン", "リクエスト",
+    "レスポンス", "ステータス", "トークン", "セッション", "イベント", "エラー", "ジョブ", "バッチ", "フォーム", "フィールド",
+    "レコード", "インデックス", "シーケンス", "ストレージ", "クラウド", "サービス", "アプリケーション", "ワークフロー",
+    "ダウンロード", "アップロード", "ファイル", "フォルダ", "コンテンツ", "ドキュメント", "スキーマ", "ライセンス", "タイムスタンプ",
 ], key=len, reverse=True)
 
 
@@ -132,6 +135,42 @@ def load_markdown(path: Path):
     pages = [(p.get("pageNumber", p.get("page_number")), sp["offset"], sp["offset"] + sp["length"])
              for p in plist for sp in p.get("spans", [])]
     return md, pages, mime
+
+
+def load_regions(path: Path):
+    """CUのJSONの paragraphs[] から、(span開始, 終了, ページ, bbox[x0,y0,x1,y1], 単位) を返す。
+    source は "D(ページ,x1,y1,x2,y2,x3,y3,x4,y4)"(多角形の4頂点)。単位は contents[0].unit(PDFはinch)。無ければ空。"""
+    if path.suffix.lower() != ".json":
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data = data.get("result", data)
+    c = (data.get("contents") or [{}])[0]
+    out = []
+    for p in c.get("paragraphs", []):
+        m = re.match(r"D\((\d+),([^)]*)\)", p.get("source", ""))
+        sp = p.get("span")
+        if not (m and sp):
+            continue
+        xy = [float(v) for v in m.group(2).split(",")]
+        xs, ys = xy[0::2], xy[1::2]
+        out.append((sp["offset"], sp["offset"] + sp["length"], int(m.group(1)), [min(xs), min(ys), max(xs), max(ys)], c.get("unit")))
+    return out
+
+
+def attach_regions(nodes, regions):
+    """ノードの span と重なる段落の外接矩形を、ページごとにまとめて provenance.regions に入れる(画面上でハイライトする用)。"""
+    for n in nodes:
+        sp = (n.get("provenance") or {}).get("span") or {}
+        st, en = sp.get("start"), sp.get("end")
+        if st is None or en is None:
+            continue
+        per = {}
+        for a, z, pg, bb, unit in regions:
+            if a < en and z > st:
+                cur = per.get(pg)
+                per[pg] = bb if cur is None else [min(cur[0], bb[0]), min(cur[1], bb[1]), max(cur[2], bb[2]), max(cur[3], bb[3])]
+        if per:
+            n["provenance"]["regions"] = [{"page": pg, "bbox": [round(v, 4) for v in bb], "unit": regions[0][4]} for pg, bb in sorted(per.items())]
 
 
 def page_of(offset, pages):
@@ -243,7 +282,7 @@ def norm_num(main: str, suffix: str = "") -> str:
     return "_".join(str(p) for p in parts)
 
 
-CLAUSE = re.compile(rf"^(?:（[^）]*）\s*)?第({NUM})条((?:の{NUM})*)(?![第はがをにへとでも及又並若、，,・]|から|まで|また|または|並び)")  # 「（契約の目的） 第1条…」の形も条とみなす
+CLAUSE = re.compile(rf"^(?:（[^）]*）\s*)?第({NUM})条((?:の{NUM})*)(?![第はがをにへとでも及又並若、，,・]|から|まで|また|または|並び|の規定|の定め|の適用|の例|の各号|のうち|のほか)")  # 「（契約の目的） 第1条…」の形も条とみなす
 CHAPTER = re.compile(rf"^第({NUM})章")
 SECTION_JP = re.compile(rf"^第({NUM})節")
 _CAPTION_SHAPE = re.compile(r"^[（(][^）)]{1,40}[）)]$")     # 条の見出し語: 「（目的）」「(定義)」
@@ -405,10 +444,12 @@ REF_PATTERNS = [
     (re.compile(r"(別紙\s*\d+)"), "label"),
     (re.compile(r"((?:表|図)\s*\d+(?:[.\-－]\d+)*)"), "label"),
     (re.compile(r"機能\s*ID\s*([0-9]{7})"), "function"),
+    (re.compile(r"(同条|同項)"), "same"),
     (re.compile(r"(前条|前項)"), "prev"),
     (re.compile(r"(次条|次項)"), "next"),
 ]
 RANGE_REF = re.compile(rf"第({NUM})条\s*(?:から|〜|~|ないし)\s*第({NUM})条")
+LAB = r"\d+(?:[.\-－]\d+)*"
 LABEL_HEAD = re.compile(r"^(?:#+\s*)?((?:別紙|表|図)\s*\d+(?:[.\-－]\d+)*)")
 
 
@@ -419,7 +460,9 @@ def label_key(x):
 def resolve_references(nodes, edges, md=""):
     index = {}
     for n in nodes:
-        lm = LABEL_HEAD.match(n.get("text", "")) or (LABEL_HEAD.match(n["caption"]) if n["type"] == "Table" and n.get("caption") else None)
+        if n.get("caption_of"):
+            continue  # 図のキャプション段落は、図(Figure)の方を参照先にする
+        lm = LABEL_HEAD.match(n.get("text", "")) or (LABEL_HEAD.match(n["caption"]) if n["type"] == "Figure" and n.get("caption") else None) or (LABEL_HEAD.match(n["caption"]) if n["type"] == "Table" and n.get("caption") else None)
         if lm:
             index[("label", label_key(lm.group(1)))] = n["id"]
         if n.get("function_id"):
@@ -469,6 +512,16 @@ def resolve_references(nodes, edges, md=""):
                     # 直前の条(Clause)を相対参照として解決する。条でなければ未解決
                     prior = [x for x in nodes if x["type"] == "Clause" and x.get("order", 0) < n.get("order", 0)]
                     target = prior[-1]["id"] if prior else None
+                elif kind == "same":
+                    # 「同条」「同項」: 同じ文の中で直前に出た第N条。無ければ、その文が属する条
+                    before = list(re.finditer(rf"第({NUM})条((?:の{NUM})*)", text[:m.start()]))
+                    if before:
+                        target = index.get(("clause", norm_num(before[-1].group(1), before[-1].group(2) or "")))
+                    elif n["type"] == "Clause":
+                        target = n["id"]
+                    else:
+                        prior = [x for x in nodes if x["type"] == "Clause" and x.get("order", 0) < n.get("order", 0)]
+                        target = prior[-1]["id"] if prior else None
                 elif kind == "next":
                     after = [x for x in nodes if x["type"] == "Clause" and x.get("order", 0) > n.get("order", 0)]
                     target = after[0]["id"] if after else None
@@ -500,6 +553,20 @@ FUNC_DEF = re.compile(r"(.{2,60}?)\s*[（(]\s*機能\s*ID\s*([0-9]{7})\s*[）)]"
 FIELD_HEADERS = {"型": "data_type", "必須": "required", "備考": "note", "桁数": "length",
                  "データ型": "data_type", "説明": "note", "データ項目ID": "item_id", "項目ID": "item_id",
                  "繰り返し": "repeat", "連携頻度": "frequency", "データ集合名": "dataset"}
+
+
+def link_figure_captions(nodes, edges):
+    """図(Figure)の直前または直後の段落が「図 N-N …」なら、それを図のキャプションにする。"""
+    ordered = sorted((n for n in nodes if n.get("order")), key=lambda n: n["order"])
+    for i, n in enumerate(ordered):
+        if n["type"] != "Figure":
+            continue
+        for j in (i - 1, i + 1):
+            if 0 <= j < len(ordered) and ordered[j]["type"] in ("Paragraph", "Caption") and re.match(rf"図\s*{LAB}", ordered[j]["text"]):
+                n["caption"] = ordered[j]["text"]
+                ordered[j]["caption_of"] = n["id"]
+                edges.append(edge(n["id"], ordered[j]["id"], "HAS_CAPTION", "rule", "resolved", n["id"]))
+                break
 
 
 def link_continuations(doc_id, nodes, edges):
@@ -610,6 +677,14 @@ def link_terms(doc_id, nodes, edges, blocks_by_id):
                 terms.append((r[ti], tid))
     link_fields(doc_id, nodes, edges)
     link_continuations(doc_id, nodes, edges)
+    # 項目名(4文字以上)が本文に出たら USES_FIELD(短い項目名は誤検出しやすいので対象外。人の確認待ちにする)
+    fields = [(f["name"], f["id"]) for f in nodes if f["type"] == "Field" and len(f["name"]) >= 4]
+    for n in list(nodes):
+        if n["type"] in ("Document", "Table", "Term", "Field", "TocEntry", "Figure") or "text" not in n:
+            continue
+        for name, fid in fields:
+            if name in n["text"]:
+                edges.append(edge(n["id"], fid, "USES_FIELD", "rule", "unverified", n["id"]))
     terms += collect_defined_terms(doc_id, nodes, edges)
     for n in list(nodes):
         if n["type"] in ("Document", "Table", "Term", "Field", "TocEntry", "Figure") or "text" not in n:
@@ -652,6 +727,8 @@ def process(path: Path, out: Path):
     blocks = parse_blocks(md, furigana=furigana)
     nodes, edges = build_structure(doc_id, blocks, pages)
     by_id = {f"{doc_id}#b{n:03d}": b for n, b in enumerate(blocks, 1)}
+    link_figure_captions(nodes, edges)
+    attach_regions(nodes, load_regions(path))
     unresolved = resolve_references(nodes, edges, md)
     link_terms(doc_id, nodes, edges, by_id)
     out.mkdir(parents=True, exist_ok=True)
