@@ -1,0 +1,4083 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIレディーデータ 前処理の設計・検討資料</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1f2328;--muted:#656d76;--line:#d8dee4;--panel:#f3f4f2;--accent:#1f6feb;--code:#eef0ee;--warn:#9a6700;
+--nav-w:280px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--fg:#e6e8ea;--muted:#9aa4ae;--line:#2d333b;--panel:#1b1f24;--accent:#58a6ff;--code:#222831;--warn:#d29922}}
+:root[data-theme="dark"]{--bg:#14161a;--fg:#e6e8ea;--muted:#9aa4ae;--line:#2d333b;--panel:#1b1f24;--accent:#58a6ff;--code:#222831;--warn:#d29922}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.8 "Yu Gothic UI","Meiryo UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+a{color:var(--accent)}
+.layout{display:flex;min-height:100vh}
+nav.side{position:sticky;top:0;align-self:flex-start;width:var(--nav-w);height:100vh;overflow:auto;padding:20px 14px;border-right:1px solid var(--line);background:var(--panel);flex:none}
+nav.side h1{font-size:15px;margin:0 0 4px;line-height:1.5}
+nav.side .gen{font-size:12px;color:var(--muted);margin-bottom:14px}
+nav.side ol{list-style:none;margin:0;padding:0}
+nav.side > ol > li{margin:2px 0}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:13.5px;line-height:1.5}
+nav.side a:hover{background:var(--line)}
+nav.side a.active{background:var(--accent);color:#fff}
+nav.side details > summary{cursor:pointer;list-style:none}
+nav.side details > summary::-webkit-details-marker{display:none}
+nav.side ol ol{margin:2px 0 6px 14px;border-left:1px solid var(--line)}
+nav.side ol ol a{font-size:12.5px;color:var(--muted);padding:3px 8px}
+.tools{margin:0 0 12px;display:flex;gap:6px;flex-wrap:wrap}
+.tools button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+main{flex:1;min-width:0;padding:32px 40px 80px}
+.wrap{max-width:960px;margin:0 auto}
+section.doc{padding-top:8px;margin-bottom:64px;border-top:3px solid var(--line)}
+section.doc:first-of-type{border-top:0}
+.docno{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 10px;margin-top:20px}
+h1,h2,h3,h4{line-height:1.45}
+h1{font-size:26px;margin:.4em 0 .6em}
+h2{font-size:20px;margin:2em 0 .6em;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16.5px;margin:1.6em 0 .4em}
+h4{font-size:15px}
+p,li{overflow-wrap:anywhere}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:13px/1.6 ui-monospace,Consolas,"Courier New",monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;line-height:1.55}
+pre code{background:none;padding:0;white-space:pre}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;text-align:left;min-width:3em}
+th:last-child,td:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+th{background:var(--panel);white-space:nowrap}
+blockquote{margin:12px 0;padding:6px 14px;border-left:4px solid var(--accent);background:var(--panel);color:var(--fg)}
+blockquote p{margin:.4em 0}
+li.task{list-style:none;margin-left:-1.2em}
+del{color:var(--muted)}
+.index td:first-child{white-space:nowrap}
+.note{color:var(--muted);font-size:13px}
+@media (max-width:860px){.layout{display:block}nav.side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 16px 60px}}
+@media print{nav.side,.tools{display:none}main{padding:0}.layout{display:block}section.doc{page-break-before:always;border-top:0}section.doc:first-of-type{page-break-before:auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<h1>AIレディーデータ<br>前処理の設計・検討資料</h1>
+<div class="gen">生成: 2026-12-02 / 12資料</div>
+<div class="tools"><button id="openAll" type="button">すべて開く</button><button id="closeAll" type="button">閉じる</button><button id="toggleTheme" type="button">明暗</button></div>
+<ol><li><a href="#top">一覧</a></li><li><details><summary><a href="#doc-01" data-doc="doc-01">01 AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></summary><ol><li><a href="#d01-1-前提仮説">1. 前提(仮説)</a></li><li><a href="#d01-2-ユースケース">2. ユースケース</a></li><li><a href="#d01-3-要件機能ユースケース">3. 要件(機能×ユースケース)</a></li><li><a href="#d01-4-技術調査">4. 技術調査</a></li><li><a href="#d01-5-精度の測り方案">5. 精度の測り方(案)</a></li><li><a href="#d01-6-未確認事項と次の調査">6. 未確認事項と次の調査</a></li><li><a href="#d01-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-02" data-doc="doc-02">02 ユースケース詳細(第1版)</a></summary><ol><li><a href="#d02-0-登場人物">0. 登場人物</a></li><li><a href="#d02-1-ユースケース一覧役割別">1. ユースケース一覧(役割別)</a></li><li><a href="#d02-2-ユースケースから見える要件の増減">2. ユースケースから見える要件の増減</a></li><li><a href="#d02-3-技術候補の追加-Azure-AI-Content-Understanding">3. 技術候補の追加: Azure AI Content Understanding</a></li><li><a href="#d02-4-未確認要相談">4. 未確認・要相談</a></li><li><a href="#d02-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-03" data-doc="doc-03">03 文書の型 × 取り出したい形(第1版)</a></summary><ol><li><a href="#d03-1-考え方">1. 考え方</a></li><li><a href="#d03-15-進め方の方針確定">1.5 進め方の方針(確定)</a></li><li><a href="#d03-16-型の分布相談元からの感触">1.6 型の分布(相談元からの感触)</a></li><li><a href="#d03-2-文書の型">2. 文書の型</a></li><li><a href="#d03-3-型--出口--取り出したい形">3. 型 × 出口 → 取り出したい形</a></li><li><a href="#d03-4-見えてきた要件">4. 見えてきた要件</a></li><li><a href="#d03-5-難所の見立て実測前の仮説">5. 難所の見立て(実測前の仮説)</a></li><li><a href="#d03-6-未確認要相談">6. 未確認・要相談</a></li><li><a href="#d03-7-次の一歩">7. 次の一歩</a></li></ol></details></li><li><details><summary><a href="#doc-04" data-doc="doc-04">04 到達度の物差し(第1版)</a></summary><ol><li><a href="#d04-1-共通の段階">1. 共通の段階</a></li><li><a href="#d04-2-観点">2. 観点</a></li><li><a href="#d04-3-型別の物差し">3. 型別の物差し</a></li><li><a href="#d04-4-検証での使い方">4. 検証での使い方</a></li><li><a href="#d04-5-補足">5. 補足</a></li></ol></details></li><li><details><summary><a href="#doc-05" data-doc="doc-05">05 ストーリーと受け入れ条件(第1版)</a></summary><ol><li><a href="#d05-1-合意事項">1. 合意事項</a></li><li><a href="#d05-2-ストーリー">2. ストーリー</a></li><li><a href="#d05-3-受け入れ条件たたき台">3. 受け入れ条件(たたき台)</a></li><li><a href="#d05-4-第1リリースの合格ライン案">4. 第1リリースの合格ライン(案)</a></li><li><a href="#d05-5-未確認事項">5. 未確認事項</a></li></ol></details></li><li><details><summary><a href="#doc-06" data-doc="doc-06">06 技術調査: 全体像(第1版)</a></summary><ol><li><a href="#d06-1-技術の地図">1. 技術の地図</a></li><li><a href="#d06-2-商用クラウドサービス">2. 商用クラウドサービス</a></li><li><a href="#d06-3-OSSローカル実行">3. OSS・ローカル実行</a></li><li><a href="#d06-4-図地図図面">4. 図・地図・図面</a></li><li><a href="#d06-5-見えてきたこと">5. 見えてきたこと</a></li><li><a href="#d06-6-未確認次に調べること">6. 未確認・次に調べること</a></li><li><a href="#d06-7-確定した前提と候補の絞り込み2026-12-02-追記">7. 確定した前提と、候補の絞り込み(2026-12-02 追記)</a></li><li><a href="#d06-参考資料主なもの">参考資料(主なもの)</a></li></ol></details></li><li><details><summary><a href="#doc-07" data-doc="doc-07">07 実測計画(第1版)</a></summary><ol><li><a href="#d07-1-試す候補">1. 試す候補</a></li><li><a href="#d07-2-サンプル文書">2. サンプル文書</a></li><li><a href="#d07-3-観点と記録">3. 観点と記録</a></li><li><a href="#d07-4-進め方">4. 進め方</a></li><li><a href="#d07-45-Content-Understanding-の試し方公式仕様の確認結果を反映">4.5 Content Understanding の試し方(公式仕様の確認結果を反映)</a></li><li><a href="#d07-5-判断の目安">5. 判断の目安</a></li><li><a href="#d07-6-確認が必要なこと実測の前に">6. 確認が必要なこと(実測の前に)</a></li></ol></details></li><li><details><summary><a href="#doc-08" data-doc="doc-08">08 出力スキーマ案(第1版)</a></summary><ol><li><a href="#d08-1-設計方針">1. 設計方針</a></li><li><a href="#d08-2-全体像">2. 全体像</a></li><li><a href="#d08-3-共通項目">3. 共通項目</a></li><li><a href="#d08-4-blocks中間ストア">4. blocks(中間ストア)</a></li><li><a href="#d08-5-RAG向け-chunks">5. RAG向け: chunks</a></li><li><a href="#d08-6-DB向け-records骨格">6. DB向け: records(骨格)</a></li><li><a href="#d08-7-エージェント向け-view骨格">7. エージェント向け: view(骨格)</a></li><li><a href="#d08-8-図地図図面の予約欄">8. 図・地図・図面の予約欄</a></li><li><a href="#d08-9-未決事項要確認">9. 未決事項・要確認</a></li></ol></details></li><li><details><summary><a href="#doc-09" data-doc="doc-09">09 実測記録シート</a></summary><ol><li><a href="#d09-0-凡例">0. 凡例</a></li><li><a href="#d09-1-サンプル一覧">1. サンプル一覧</a></li><li><a href="#d09-2-結果サンプル候補ごとに1行">2. 結果(サンプル×候補ごとに1行)</a></li><li><a href="#d09-3-失敗ログ気づいた失敗を1件ずつ">3. 失敗ログ(気づいた失敗を1件ずつ)</a></li><li><a href="#d09-4-型ごとの総括一周ごとに更新">4. 型ごとの総括(一周ごとに更新)</a></li><li><a href="#d09-5-物差し04で合わなかった点">5. 物差し(04)で合わなかった点</a></li><li><a href="#d09-6-運用面の気づき">6. 運用面の気づき</a></li><li><a href="#d09-7-持ち帰るものチェック">7. 持ち帰るもの(チェック)</a></li><li><a href="#d09-8-公式仕様で未確認だった項目の確認欄1011-より">8. 公式仕様で未確認だった項目の確認欄(10・11 より)</a></li></ol></details></li><li><details><summary><a href="#doc-10" data-doc="doc-10">10 Azure AI Content Understanding 公式仕様メモ(文書機能)</a></summary><ol><li><a href="#d10-1-アナライザの違いRAG向けの前処理で関係するもの">1. アナライザの違い(RAG向けの前処理で関係するもの)</a></li><li><a href="#d10-2-入力と制限">2. 入力と制限</a></li><li><a href="#d10-3-日本語リージョンデータ">3. 日本語・リージョン・データ</a></li><li><a href="#d10-4-提供状態GA--プレビュー">4. 提供状態(GA / プレビュー)</a></li><li><a href="#d10-5-図地図図面">5. 図・地図・図面</a></li><li><a href="#d10-6-表">6. 表</a></li><li><a href="#d10-7-料金の仕組み">7. 料金の仕組み</a></li><li><a href="#d10-8-Document-Intelligence-との使い分け公式の説明">8. Document Intelligence との使い分け(公式の説明)</a></li><li><a href="#d10-9-実測計画07への影響">9. 実測計画(07)への影響</a></li><li><a href="#d10-10-未確認次に読むもの">10. 未確認(次に読むもの)</a></li><li><a href="#d10-読んだページ">読んだページ</a></li></ol></details></li><li><details><summary><a href="#doc-11" data-doc="doc-11">11 Content Understanding: アナライザカタログと組み方(第1版)</a></summary><ol><li><a href="#d11-1-アナライザカタログユニークID-92件">1. アナライザカタログ(ユニークID 92件)</a></li><li><a href="#d11-2-どれを使うか仮の割り当て実測で確定">2. どれを使うか(仮の割り当て・実測で確定)</a></li><li><a href="#d11-3-組み方全体像">3. 組み方(全体像)</a></li><li><a href="#d11-4-SDKでの呼び出し方Python">4. SDKでの呼び出し方(Python)</a></li><li><a href="#d11-5-結果の構造と出力スキーマ08への対応">5. 結果の構造と、出力スキーマ(08)への対応</a></li><li><a href="#d11-6-未確認実測で確認すること">6. 未確認・実測で確認すること</a></li><li><a href="#d11-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-12" data-doc="doc-12">12 実測手順(社内端末で実施)</a></summary><ol><li><a href="#d12-0-全体の流れ">0. 全体の流れ</a></li><li><a href="#d12-1-準備最初の1回">1. 準備(最初の1回)</a></li><li><a href="#d12-2-サンプルの置き方">2. サンプルの置き方</a></li><li><a href="#d12-3-実行">3. 実行</a></li><li><a href="#d12-4-結果の見方とL0L3-の付け方">4. 結果の見方と、L0〜L3 の付け方</a></li><li><a href="#d12-5-後始末とリポジトリへの反映">5. 後始末とリポジトリへの反映</a></li><li><a href="#d12-6-トラブルシュート公式ドキュメントに記載のあったもの">6. トラブルシュート(公式ドキュメントに記載のあったもの)</a></li><li><a href="#d12-7-後で拡張するもの今回は未実装">7. 後で拡張するもの(今回は未実装)</a></li></ol></details></li></ol>
+</nav>
+<main><div class="wrap">
+<section class="doc" id="top"><h1>設計・検討資料(一覧)</h1><p class="note">リポジトリの Markdown(NN_*.md)を1ページにまとめたものです。元は Markdown で、このHTMLは自動生成です。内容を直すときは Markdown を直して、<code>python tools/build_html.py</code> で作り直してください。</p><div class="tw index"><table><thead><tr><th>No.</th><th>資料</th><th>内容</th></tr></thead><tbody><tr><td><a href="#doc-01">01</a></td><td><a href="#doc-01">AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></td><td>要件・ユースケースの初期整理と、技術調査の初版</td></tr><tr><td><a href="#doc-02">02</a></td><td><a href="#doc-02">ユースケース詳細(第1版)</a></td><td>役割別のユースケース(参考)</td></tr><tr><td><a href="#doc-03">03</a></td><td><a href="#doc-03">文書の型 × 取り出したい形(第1版)</a></td><td>文書の型(T1〜T7)と、型ごとに取り出したい形</td></tr><tr><td><a href="#doc-04">04</a></td><td><a href="#doc-04">到達度の物差し(第1版)</a></td><td>到達度の物差し(L0〜L3)。検証で「どこまで届いたか」を言うための基準</td></tr><tr><td><a href="#doc-05">05</a></td><td><a href="#doc-05">ストーリーと受け入れ条件(第1版)</a></td><td>ストーリー(I want / so that)と受け入れ条件、第1リリースの合格ライン案</td></tr><tr><td><a href="#doc-06">06</a></td><td><a href="#doc-06">技術調査: 全体像(第1版)</a></td><td>技術調査の全体像(商用・OSS・図/地図/図面)と、候補の絞り込み</td></tr><tr><td><a href="#doc-07">07</a></td><td><a href="#doc-07">実測計画(第1版)</a></td><td>実測計画(候補、サンプル、進め方、判断の目安)</td></tr><tr><td><a href="#doc-08">08</a></td><td><a href="#doc-08">出力スキーマ案(第1版)</a></td><td>出力スキーマ案(blocks / chunks / 権限欄 / 追跡)</td></tr><tr><td><a href="#doc-09">09</a></td><td><a href="#doc-09">実測記録シート</a></td><td>実測の記録シート(結果表、失敗ログ、確認欄)</td></tr><tr><td><a href="#doc-10">10</a></td><td><a href="#doc-10">Azure AI Content Understanding 公式仕様メモ(文書機能)</a></td><td>Content Understanding の公式仕様メモ(制限、言語、料金、提供状態)</td></tr><tr><td><a href="#doc-11">11</a></td><td><a href="#doc-11">Content Understanding: アナライザカタログと組み方(第1版)</a></td><td>アナライザカタログ(92件)と、SDKでの組み方</td></tr><tr><td><a href="#doc-12">12</a></td><td><a href="#doc-12">実測手順(社内端末で実施)</a></td><td>実測手順(社内端末で実施)</td></tr></tbody></table></div></section>
+<section class="doc" id="doc-01"><span class="docno">01_ 要件とユースケース×技術調査.md</span><h1 id="d01-AIレディーデータ-前処理基盤-要件ユースケース整理--技術調査第1版">AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</h1>
+<p>作成日: 2026-12-02 / 状態: たたき台(実データ未確認の仮説ベース)</p>
+<h2 id="d01-1-前提仮説">1. 前提(仮説)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>内容</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>元データは社内文書(PDF/Office)中心、一部スキャンあり</td>
+<td>未検証</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>継続的に増え、更新される</td>
+<td>未検証</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Azure中心</td>
+<td>未検証</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>直接の利用者は開発者。評価用デモUIあり、製品UIは各アプリが持つ</td>
+<td>確定</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>権限は引き継ぐ前提。実装は後、メタデータに入れ物のみ用意</td>
+<td>確定(方針)</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>最初の出口はRAG</td>
+<td>確定</td>
+</tr>
+<tr>
+<td>H7</td>
+<td>動作はバッチ+オンデマンド(同一処理を2経路で呼ぶ)</td>
+<td>確定</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d01-2-ユースケース">2. ユースケース</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>ユースケース</th>
+<th>入口</th>
+<th>出口</th>
+<th>優先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UC1</td>
+<td>蓄積済み社内文書をまとめて取り込み、RAG用に整える</td>
+<td>バッチ</td>
+<td>RAG用チャンク+メタデータ</td>
+<td>高</td>
+</tr>
+<tr>
+<td>UC2</td>
+<td>更新・追加分のみ再処理する(差分)</td>
+<td>バッチ</td>
+<td>同上</td>
+<td>高</td>
+</tr>
+<tr>
+<td>UC3</td>
+<td>ユーザーがアップロードした文書をその場で処理して質問する</td>
+<td>オンデマンド</td>
+<td>同上</td>
+<td>高</td>
+</tr>
+<tr>
+<td>UC4</td>
+<td>デモアプリで各段階の結果を見て精度を評価する</td>
+<td>UI</td>
+<td>評価記録</td>
+<td>高(先行)</td>
+</tr>
+<tr>
+<td>UC5</td>
+<td>方式(読み取り/チャンク化)を差し替えて再処理・比較する</td>
+<td>開発者</td>
+<td>比較結果</td>
+<td>中</td>
+</tr>
+<tr>
+<td>UC6</td>
+<td>DB格納向けに項目を構造化抽出する</td>
+<td>将来</td>
+<td>構造化データ</td>
+<td>低(後続)</td>
+</tr>
+<tr>
+<td>UC7</td>
+<td>エージェント向けにデータを整形して渡す</td>
+<td>将来</td>
+<td>整形データ</td>
+<td>低(後続)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d01-3-要件機能ユースケース">3. 要件(機能×ユースケース)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>要件</th>
+<th>内容</th>
+<th>関連UC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 取り込み</td>
+<td>ファイルサーバ/SharePoint等から収集、変更検知</td>
+<td>UC1,2</td>
+</tr>
+<tr>
+<td>R2 読み取り</td>
+<td>テキスト・表・見出し構造の抽出、スキャンはOCR、日本語対応</td>
+<td>UC1〜3</td>
+</tr>
+<tr>
+<td>R3 クレンジング</td>
+<td>重複除去、版の特定、表記ゆれ正規化</td>
+<td>UC1,2</td>
+</tr>
+<tr>
+<td>R4 メタデータ</td>
+<td>種別・日付・版・出所を付与。<strong>権限欄は空でも枠を持つ</strong></td>
+<td>UC1〜3</td>
+</tr>
+<tr>
+<td>R5 チャンク化</td>
+<td>構造を保った分割。方式を差し替え可能</td>
+<td>UC1〜3,5</td>
+</tr>
+<tr>
+<td>R6 中間ストア</td>
+<td>各段階の結果を保存し、読み取りからやり直さず再処理できる</td>
+<td>UC2,5</td>
+</tr>
+<tr>
+<td>R7 二経路実行</td>
+<td>同じ処理をバッチとオンデマンドの両方から呼べる</td>
+<td>UC1〜3</td>
+</tr>
+<tr>
+<td>R8 評価</td>
+<td>段階ごとの結果表示、方式比較、時間・コストの目安</td>
+<td>UC4,5</td>
+</tr>
+<tr>
+<td>R9 追跡性</td>
+<td>出力から元ファイル・ページまで遡れる</td>
+<td>全般</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d01-4-技術調査">4. 技術調査</h2>
+<h3 id="d01-41-調査結果の信頼度についての注意">4.1 調査結果の信頼度についての注意</h3>
+<p>今回の検索では、<strong>第三者による中立的な、全候補を同条件で比べた精度データは見つかりませんでした</strong>。数値の多くはベンダー自身が公開したものです。したがって、<strong>「どの程度の精度か」は自社サンプルで実測するまで確定できない</strong>、というのが現時点の結論です。</p>
+<h3 id="d01-42-読み取りR2の候補">4.2 読み取り(R2)の候補</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>候補</th>
+<th>特徴</th>
+<th>根拠の状況</th>
+<th>日本語</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure AI Document Intelligence(Layout)</td>
+<td>表・見出し・段落を抽出しMarkdown出力可。ページ従量課金</td>
+<td>公式カタログで機能確認。精度の独立比較は未確認</td>
+<td><strong>未確認(要確認)</strong></td>
+<td>H3と整合。Content Understandingへの統合の動きあり</td>
+</tr>
+<tr>
+<td>LlamaParse</td>
+<td>LLM/視覚モデル併用の解析サービス</td>
+<td>ベンダー自己報告: 総合87.4、表91.5</td>
+<td>未確認</td>
+<td>自社ベンチ。中立性に注意</td>
+</tr>
+<tr>
+<td>Reducto</td>
+<td>解析・抽出サービス</td>
+<td>ベンダー自己報告: 表類似度90.2%</td>
+<td>未確認</td>
+<td>自社ベンチ</td>
+</tr>
+<tr>
+<td>Docling / MinerU / Unstructured</td>
+<td>OSS。ローカル実行可</td>
+<td>今回は数値を取得できず</td>
+<td>未確認</td>
+<td>閉域要件があれば有力。要実測</td>
+</tr>
+<tr>
+<td>視覚LLMで直接読み取り</td>
+<td>ページ画像をLLMに渡して構造化</td>
+<td>単一表の実験のみ(弱い根拠)</td>
+<td>未確認</td>
+<td>柔軟だが、コスト・速度・再現性の確認が必要</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d01-43-チャンク化R5の候補">4.3 チャンク化(R5)の候補</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>調査から言えること</th>
+<th>根拠の強さ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定長/再帰分割(300〜512トークン程度)</td>
+<td>強い既定値。複数の調査で、凝った方式に勝つか同等</td>
+<td>中(二次情報が中心)</td>
+</tr>
+<tr>
+<td>意味(セマンティック)分割</td>
+<td>安定して優位とはいえない。断片が短くなりやすい</td>
+<td>中</td>
+</tr>
+<tr>
+<td>構造単位(ページ/段落/見出し)</td>
+<td>構造のある文書では有利。NVIDIA調査ではページ単位が高精度</td>
+<td>中</td>
+</tr>
+<tr>
+<td>埋め込みモデルの選択</td>
+<td>チャンク方式の差より影響が大きいという報告あり</td>
+<td>弱〜中</td>
+</tr>
+</tbody>
+</table></div>
+<p>学術論文(arXiv 2603.06976、36方式×6領域)があるため、方式選定時は原典を読む価値があります。</p>
+<h3 id="d01-44-現時点の示唆">4.4 現時点の示唆</h3>
+<ul>
+<li>読み取りは<strong>1つに決め打ちせず、差し替え可能な設計(R5・R6)にして実測で選ぶ</strong>のが妥当です。</li>
+<li>チャンク化は<strong>まず構造単位+再帰分割を基準線</strong>にし、他方式は比較対象とします。</li>
+<li>日本語文書への対応は、<strong>全候補で未確認</strong>です。最優先で実測します。</li>
+</ul>
+<h2 id="d01-5-精度の測り方案">5. 精度の測り方(案)</h2>
+<p>中立データがない以上、自社で測ります。</p>
+<ol>
+<li><strong>評価セット作成</strong>: 代表的な文書15〜20件(スキャン、複雑な表、図入り、旧版/新版を含める)</li>
+<li><strong>読み取り評価</strong>: 正解テキスト・表を人手で一部作成し、一致度と表構造の崩れを確認</li>
+<li><strong>検索評価</strong>: 文書ごとに想定質問を10問程度用意し、正しいチャンクが上位に出る割合(Recall@k)を測る</li>
+<li><strong>付随指標</strong>: 処理時間、1ページあたりのコスト、失敗率</li>
+</ol>
+<h2 id="d01-6-未確認事項と次の調査">6. 未確認事項と次の調査</h2>
+<ol>
+<li>Azure Document Intelligence の<strong>日本語対応範囲と現行料金</strong>(Microsoft Learn・料金計算ツールで確認)</li>
+<li>Docling/MinerU/Unstructured の日本語・表の実力(ローカルで試行)</li>
+<li>第三者ベンチ(OmniDocBench、pdf-parse-bench)の該当結果</li>
+<li><strong>サンプル文書の入手</strong>(最優先。これがないと5の評価が始まらない)</li>
+</ol>
+<h2 id="d01-参考資料">参考資料</h2>
+<ul>
+<li><a href="https://www.llamaindex.ai/blog/best-ocr-models">Best OCR Models in 2026, Ranked on Tables and Charts (LlamaIndex)</a></li>
+<li><a href="https://reducto.ai/guides/document-ai-benchmark-ocr-parsing-extraction">Document AI Benchmark (Reducto)</a></li>
+<li><a href="https://arxiv.org/pdf/2603.18652">Beyond String Matching: Semantic Evaluation of PDF Table Extraction</a></li>
+<li><a href="https://arxiv.org/pdf/2603.06976">Chunking strategies benchmark (arXiv 2603.06976)</a></li>
+<li><a href="https://www.splunk.com/en_us/blog/artificial-intelligence/chunking-techniques.html">Advanced Chunking Techniques: What The Benchmarks Actually Show (Splunk)</a></li>
+<li><a href="https://ai.azure.com/catalog/models/Azure-AI-Document-Intelligence">Azure AI Document Intelligence (Azure AI catalog)</a></li>
+<li><a href="https://azure.microsoft.com/ja-jp/pricing/details/ai-document-intelligence/">Azure Document Intelligence 料金</a></li>
+</ul></section><section class="doc" id="doc-02"><span class="docno">02_ ユースケース詳細.md</span><h1 id="d02-ユースケース詳細第1版">ユースケース詳細(第1版)</h1>
+<p>作成日: 2026-12-02 / 状態: 仮説ベースのたたき台。「誰が」「何をしたいか」を中心に記述。</p>
+<h2 id="d02-0-登場人物">0. 登場人物</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>役割</th>
+<th>説明</th>
+<th>前処理基盤との関わり</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>エンドユーザー</td>
+<td>組み込みアプリを使う社内の人</td>
+<td>前処理は意識しない。アップロードや質問をする</td>
+</tr>
+<tr>
+<td>アプリ開発者</td>
+<td>基盤を自分のアプリに組み込む開発部隊</td>
+<td>API/ライブラリの直接の利用者</td>
+</tr>
+<tr>
+<td>評価者</td>
+<td>デモアプリで精度や挙動を確認する人(企画側・基盤開発者を含む)</td>
+<td>デモUIの利用者</td>
+</tr>
+<tr>
+<td>運用管理者</td>
+<td>取り込み対象や更新を管理する人</td>
+<td>バッチの設定・監視</td>
+</tr>
+<tr>
+<td>基盤開発者</td>
+<td>前処理基盤自体を作り、方式を改善する人</td>
+<td>方式の差し替え・比較</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d02-1-ユースケース一覧役割別">1. ユースケース一覧(役割別)</h2>
+<h3 id="d02-A-エンドユーザー組み込みアプリ経由">A. エンドユーザー(組み込みアプリ経由)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>何をしたいか</th>
+<th>きっかけ</th>
+<th>入力</th>
+<th>欲しい結果</th>
+<th>成功の目安</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>手元の文書をアップロードして、その内容について質問したい</td>
+<td>会議資料や契約書をその場で確認したい</td>
+<td>1〜数件のファイル(PDF/Office/画像)</td>
+<td>待たずに質問できる状態。回答に根拠(ページ)が付く</td>
+<td>数十秒〜数分で質問可能になる(許容時間は要確認)</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>社内に蓄積された文書を横断して質問したい</td>
+<td>規程・過去事例・マニュアルを探したい</td>
+<td>(事前取り込み済みの全文書)</td>
+<td>関連文書から根拠付きで回答</td>
+<td>最新版の内容で答える。古い版を返さない</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>回答の根拠元を確認したい</td>
+<td>回答の信頼性を確かめたい</td>
+<td>回答中の引用</td>
+<td>元ファイル・ページ・該当箇所へたどれる</td>
+<td>元の文書の該当位置が開ける</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>アップロードした文書の処理失敗に気づき、対処したい</td>
+<td>読み取れないファイルを上げた</td>
+<td>破損/パスワード付き/非対応形式など</td>
+<td>失敗理由がわかる(「読めなかった」だけにしない)</td>
+<td>原因と次の行動が伝わる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d02-B-アプリ開発者">B. アプリ開発者</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>何をしたいか</th>
+<th>きっかけ</th>
+<th>入力</th>
+<th>欲しい結果</th>
+<th>成功の目安</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>自分のアプリに前処理を数行で組み込みたい</td>
+<td>RAGアプリを作る</td>
+<td>ファイル or 既存ストア上の場所</td>
+<td>RAG用チャンク+メタデータ、またはインデックス登録済みの状態</td>
+<td>サンプルコードで動く。自前の前処理を書かずに済む</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>出力の形式を自分のアプリ向けに調整したい</td>
+<td>検索基盤・チャンクの粒度が違う</td>
+<td>設定(チャンクサイズ等)</td>
+<td>設定に応じた出力</td>
+<td>基盤を改造せず設定で変えられる</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>処理の進み具合・失敗を知りたい</td>
+<td>大量/長時間の処理を投げる</td>
+<td>処理ID</td>
+<td>状態(待ち/処理中/完了/失敗)と結果</td>
+<td>非同期でも状態を追える</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>文書ごとのメタデータを自分で付けたい</td>
+<td>アプリ固有の分類を使いたい</td>
+<td>任意のタグ・属性</td>
+<td>出力に引き継がれ、検索の絞り込みに使える</td>
+<td>独自属性が検索時に使える</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>将来の権限制御に備えたい</td>
+<td>部署別の閲覧制限が出てくる</td>
+<td>権限情報(今は空でも可)</td>
+<td>出力に権限の欄がある</td>
+<td>後から値を入れても形式が変わらない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d02-C-評価者デモアプリ">C. 評価者(デモアプリ)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>何をしたいか</th>
+<th>きっかけ</th>
+<th>入力</th>
+<th>欲しい結果</th>
+<th>成功の目安</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>文書を入れて、各段階の結果を見たい</td>
+<td>精度の確認</td>
+<td>任意のファイル</td>
+<td>元の見た目/抽出テキスト/表/チャンク/メタデータを並べて表示</td>
+<td>どの段階で崩れたかがわかる</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>読み取り方式を切り替えて比べたい</td>
+<td>方式選定</td>
+<td>同じファイル+方式A/B</td>
+<td>結果の並列比較、時間・コストの目安</td>
+<td>差分が目で見てわかる</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>チャンク方式を切り替えて比べたい</td>
+<td>検索精度の改善</td>
+<td>同じ抽出結果+チャンク設定</td>
+<td>分割結果の比較</td>
+<td>読み取りをやり直さず比べられる</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>実際に質問して、取れるか試したい</td>
+<td>「使えるか」の体感確認</td>
+<td>質問文</td>
+<td>検索されたチャンクと回答</td>
+<td>どのチャンクで答えたか見える</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>評価結果を記録・共有したい</td>
+<td>改善の材料にする</td>
+<td>良い/悪いの判定、コメント</td>
+<td>記録が残り、後で集計できる</td>
+<td>方式ごとの評価が一覧できる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d02-D-運用管理者">D. 運用管理者</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>何をしたいか</th>
+<th>きっかけ</th>
+<th>入力</th>
+<th>欲しい結果</th>
+<th>成功の目安</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>社内の文書置き場をまとめて取り込みたい</td>
+<td>初期導入</td>
+<td>取り込み元(フォルダ/サイト)</td>
+<td>全件の前処理完了</td>
+<td>件数・失敗数が報告される</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>更新・追加された文書だけ反映したい</td>
+<td>日々の更新</td>
+<td>変更検知</td>
+<td>差分だけ再処理</td>
+<td>全件再処理せずに済む</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>削除・差し替えされた文書を反映したい</td>
+<td>文書の廃止・改版</td>
+<td>削除/新版</td>
+<td>古い内容が検索に残らない</td>
+<td>旧版が回答に出ない</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>失敗したものを把握し、やり直したい</td>
+<td>一部のファイルが読めなかった</td>
+<td>失敗一覧</td>
+<td>失敗理由の一覧、再実行</td>
+<td>再実行で回復できる</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>取り込み対象から外すものを決めたい</td>
+<td>不要・機密の文書</td>
+<td>除外ルール</td>
+<td>除外が反映される</td>
+<td>意図しない取り込みがない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d02-E-基盤開発者">E. 基盤開発者</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>何をしたいか</th>
+<th>きっかけ</th>
+<th>入力</th>
+<th>欲しい結果</th>
+<th>成功の目安</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>読み取り方式を差し替えたい</td>
+<td>新しい技術・Azureの新機能が出た</td>
+<td>方式の実装</td>
+<td>他の工程に影響せず入れ替わる</td>
+<td>差し替えで他が壊れない</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>途中段階から再処理したい</td>
+<td>チャンク設定を変えたい</td>
+<td>中間ストアの結果</td>
+<td>読み取りをやり直さず再実行</td>
+<td>再処理のコストが小さい</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>出力から元ファイルへ遡りたい</td>
+<td>不具合調査</td>
+<td>チャンクID</td>
+<td>元ファイル・ページ・処理バージョン</td>
+<td>追跡できる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d02-F-将来今回は対象外出口の拡張">F. 将来(今回は対象外・出口の拡張)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>何をしたいか</th>
+<th>メモ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>DB格納向けに項目を抽出したい</td>
+<td>請求書・契約書などの項目抽出。スキーマ定義型の抽出が候補</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>エージェントに渡す形で整形したい</td>
+<td>形式・粒度の要件は未整理</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d02-2-ユースケースから見える要件の増減">2. ユースケースから見える要件の増減</h2>
+<p>前回の要件に対し、次の点が新しく見えました。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>追加・変更</th>
+<th>根拠となるUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>処理状態の管理</strong>(非同期の進捗、失敗理由)</td>
+<td>A4, B3, D4</td>
+</tr>
+<tr>
+<td><strong>削除・差し替えの反映</strong>(旧版を検索から除く)</td>
+<td>D3, A2</td>
+</tr>
+<tr>
+<td><strong>出力設定の外部化</strong>(チャンクサイズ等を設定で変更)</td>
+<td>B2, C3</td>
+</tr>
+<tr>
+<td><strong>独自メタデータの引き継ぎ</strong></td>
+<td>B4</td>
+</tr>
+<tr>
+<td><strong>除外ルール</strong></td>
+<td>D5</td>
+</tr>
+<tr>
+<td><strong>根拠(ページ・位置)の保持</strong></td>
+<td>A3, E3</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d02-3-技術候補の追加-Azure-AI-Content-Understanding">3. 技術候補の追加: Azure AI Content Understanding</h2>
+<p>Document Intelligence とは別に、Content Understanding が候補に加わります。調査結果(Microsoft公式資料が中心)は次のとおりです。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>Document Intelligence</th>
+<th>Content Understanding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位置づけ</td>
+<td>学習済みモデルによる抽出。定型文書に強い</td>
+<td>同じOCR/レイアウト基盤の上に生成AI層を追加</td>
+</tr>
+<tr>
+<td>項目抽出</td>
+<td>事前構築モデル(請求書等)/カスタムモデル</td>
+<td>自分で書いたスキーマに沿って生成AIが抽出</td>
+</tr>
+<tr>
+<td>RAG向け出力</td>
+<td>LayoutでMarkdown出力</td>
+<td>prebuilt-layout でレイアウト対応のMarkdownとチャンク出力</td>
+</tr>
+<tr>
+<td>出力の性質</td>
+<td>決定的</td>
+<td>prebuilt-layout は決定的(言語モデル不使用)。項目抽出は生成AI</td>
+</tr>
+<tr>
+<td>課金</td>
+<td>従量(ページ)</td>
+<td>内容抽出と生成分析を別課金</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ユースケースとの対応(仮)</strong>
+- A1〜A2・D1〜D2(RAG用の読み取り): prebuilt-layout が有力候補
+- F1(将来の項目抽出): Content Understanding のスキーマ抽出が有力候補
+- 「どちらを使うか」は、実測とコスト・APIの安定性を見て決める(E1で差し替え可能にしておく)</p>
+<h2 id="d02-4-未確認要相談">4. 未確認・要相談</h2>
+<ol>
+<li>A1の許容待ち時間(数十秒か、数分か)</li>
+<li>1回にアップロードされるファイルの上限(件数・サイズ)</li>
+<li>D3(削除・差し替え)は、取り込み元の変更をどう検知できるか</li>
+<li>組み込みアプリごとに、チャンク設定やメタデータの要望が異なるか</li>
+</ol>
+<h2 id="d02-参考資料">参考資料</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/choosing-right-ai-tool">Choosing the right AI tool (Microsoft Learn)</a></li>
+<li><a href="https://devblogs.microsoft.com/foundry/choosing-azure-document-intelligence-and-content-understanding/">Choosing between Azure Document Intelligence and Content Understanding (Microsoft DevBlogs)</a></li>
+<li><a href="https://devblogs.microsoft.com/foundry/why-content-extraction-still-matters-in-the-genai-era/">Why content extraction still matters in the GenAI era (Microsoft DevBlogs)</a></li>
+<li><a href="https://azure.microsoft.com/en-us/products/ai-foundry/tools/content-understanding">Azure Content Understanding (Azure product page)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/concept/choose-model-feature">Choose a Document Intelligence model (Microsoft Learn)</a></li>
+</ul></section><section class="doc" id="doc-03"><span class="docno">03_ 文書の型と抽出形.md</span><h1 id="d03-文書の型--取り出したい形第1版">文書の型 × 取り出したい形(第1版)</h1>
+<p>作成日: 2026-12-02 / 状態: 仮説ベースのたたき台
+位置づけ: <code>02_ユースケース詳細.md</code>(役割別)に対し、こちらは「どんな文書を、どんな形で取り出したいか」が主軸。</p>
+<h2 id="d03-1-考え方">1. 考え方</h2>
+<p>文書の種類(請求書、設計書、要件定義書、地図…)は名前で数えると際限がない。そこで<strong>構造の型</strong>で分け、型ごとに「取り出したい形」を定義する。新しい種類が来ても、どの型に近いかで扱いを決められる。</p>
+<h2 id="d03-15-進め方の方針確定">1.5 進め方の方針(確定)</h2>
+<p><strong>まず理想を定義し、どこまでできるかを検証する。難しい部分は、どこまで近づけるかを検討する。</strong>
+- 要件は「理想」として書く(今は実現可否で削らない)。空間情報も理想に含める。
+- 検証の結果、型ごとに「できる/近づけられる範囲/できない」を整理し、現実の要件に落とす。
+- 図面専用アプリなど、専用のアプリが出てくる可能性がある。基盤が全型を担うか、専用アプリと分担するかは、検証後に決める。</p>
+<h2 id="d03-16-型の分布相談元からの感触">1.6 型の分布(相談元からの感触)</h2>
+<ul>
+<li>最も多い: <strong>T2 文章中心</strong></li>
+<li>次に同程度: <strong>T3/T4 図表</strong> と <strong>T1 定型帳票</strong></li>
+<li>図面(T5)は専用アプリの登場もあり、優先度は判断できない。</li>
+<li>優先順位は現時点で確定させず、<strong>T2を軸に、T1・T3・T4を並走して検証する</strong>のを基本線とする。</li>
+</ul>
+<h2 id="d03-2-文書の型">2. 文書の型</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>構造の特徴</th>
+<th>該当する文書の例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1 定型帳票</td>
+<td>項目と位置がほぼ決まっている</td>
+<td>請求書、申込書、納品書、各種申請書</td>
+</tr>
+<tr>
+<td>T2 文章中心</td>
+<td>見出し階層+本文</td>
+<td>規程、マニュアル、報告書、要件定義書、設計書の本文</td>
+</tr>
+<tr>
+<td>T3 表中心</td>
+<td>行×列が主役</td>
+<td>Excel、項目定義書、パラメータシート、一覧表</td>
+</tr>
+<tr>
+<td>T4 図中心</td>
+<td>図が情報を持つ</td>
+<td>構成図、ER図、フロー図、画面設計、グラフ</td>
+</tr>
+<tr>
+<td>T5 地図・図面</td>
+<td>空間・位置が情報</td>
+<td>地図、配置図、設計図面</td>
+</tr>
+<tr>
+<td>T6 スライド</td>
+<td>1ページ=1メッセージ、文字と図の混在</td>
+<td>PowerPointの提案書・説明資料</td>
+</tr>
+<tr>
+<td>T7 やり取り系</td>
+<td>時系列+発言者</td>
+<td>議事録、メール、チャット、問い合わせ履歴</td>
+</tr>
+</tbody>
+</table></div>
+<p>1つの文書が複数の型を含むことが多い(例: 設計書=T2+T3+T4)。<strong>文書単位ではなく、ページ・ブロック単位で型を判定する</strong>前提とする。</p>
+<h2 id="d03-3-型--出口--取り出したい形">3. 型 × 出口 → 取り出したい形</h2>
+<h3 id="d03-RAG向け">RAG向け</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>取り出したい形</th>
+<th>型ならではの注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>項目名と値を対にしたテキスト(検索用)+原本への参照</td>
+<td>項目の意味が位置依存。値だけ切り出すと意味を失う</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>見出し構造を保ったMarkdownを、意味のまとまりで分割。見出しパス・ページを付与</td>
+<td>要件定義書・設計書は<strong>章番号、要件ID、「3.2参照」のような参照</strong>、用語定義、改訂履歴を保持したい</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>表を1塊のMarkdown表として保持。大きい表は、見出し行を各分割に繰り返して付与</td>
+<td>結合セル、複数シート、見出し行が複数段のケース</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>図の説明文(何と何がどうつながるか)+図の画像参照</td>
+<td>図の中の文字、矢印の方向、凡例の意味</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>ラベル・凡例・注記のテキスト+画像参照+説明文。<strong>理想: 空間情報(座標・範囲・位置関係・縮尺)を構造化して保持</strong></td>
+<td>テキスト抽出だけでは位置関係が失われる。空間情報は理想要件として置き、実現範囲は検証で見極める</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>ページ単位で、タイトル+本文+図の説明を1つにまとめる</td>
+<td>ページの流れ(前後のスライド)が文脈になる</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>発言・メールの単位で、発言者・日時を付与</td>
+<td>スレッド・返信関係の保持</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d03-DB向け">DB向け</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>取り出したい形</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>決まった項目のJSON(取引先、金額、日付など)。項目ごとに<strong>根拠位置</strong>と<strong>信頼度</strong>を付ける</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>行×列の構造をそのまま取り出した表データ。見出し行・型(数値/日付/文字)の解釈つき</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>要件ID・名称・内容など、繰り返し出てくる<strong>項目の抜き出し</strong>(例: 要件一覧、API一覧)。※必要になった場合</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>図の要素と関係(ノード・エッジ、凡例項目)の構造化。理想として置く。難度高</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>地物・ラベルと<strong>空間情報(座標、範囲、位置関係)</strong>の構造化。理想として置く。難度高</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>発言者・日時・決定事項・TODOなどの項目</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d03-エージェント向け">エージェント向け</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>取り出したい形</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2/T6</td>
+<td>文書全体のテキスト+章立て+要約。必要な章だけ取得できる単位</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>要約・決定事項・TODO・参加者を構造化したJSON+原文への参照</td>
+</tr>
+<tr>
+<td>共通</td>
+<td>文書ID・版・更新日・出所を必ず付ける</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d03-4-見えてきた要件">4. 見えてきた要件</h2>
+<p>前の要件(R1〜R9)に対する追加・変更。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>追加・変更</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>型の判定</strong></td>
+<td>ページ/ブロックごとに、どの型かを判定する工程が要る</td>
+</tr>
+<tr>
+<td><strong>型別の処理プロファイル</strong></td>
+<td>型ごとに読み取り・分割・出力の設定を持たせる(新しい文書の種類=既存の型に割り当てる)</td>
+</tr>
+<tr>
+<td><strong>図・地図の扱い</strong></td>
+<td>画像そのものを保持し、説明文を生成して添える。画像と説明の対応づけが必要</td>
+</tr>
+<tr>
+<td><strong>参照関係の保持</strong></td>
+<td>「3.2参照」「要件ID」など、文書内外の参照をメタデータとして残す</td>
+</tr>
+<tr>
+<td><strong>構造情報の保持</strong></td>
+<td>見出しパス、章番号、表の見出し行を、チャンクに引き継ぐ</td>
+</tr>
+<tr>
+<td><strong>複数型の混在</strong></td>
+<td>1文書内で型が変わっても処理できる</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d03-5-難所の見立て実測前の仮説">5. 難所の見立て(実測前の仮説)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>難度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1 定型帳票</td>
+<td>低〜中</td>
+<td>事前構築モデルやスキーマ抽出が使える</td>
+</tr>
+<tr>
+<td>T2 文章中心</td>
+<td>低〜中</td>
+<td>見出し構造の取り出しが肝</td>
+</tr>
+<tr>
+<td>T3 表中心</td>
+<td>中</td>
+<td>結合セル、多段見出し、巨大表</td>
+</tr>
+<tr>
+<td>T6 スライド</td>
+<td>中</td>
+<td>配置が意味を持つ</td>
+</tr>
+<tr>
+<td>T7 やり取り系</td>
+<td>低〜中</td>
+<td>形式が揃えば素直</td>
+</tr>
+<tr>
+<td>T4 図中心</td>
+<td>高</td>
+<td>図の意味理解は生成AI頼みで、再現性と検証が課題</td>
+</tr>
+<tr>
+<td>T5 地図・図面</td>
+<td>高</td>
+<td>位置・空間の情報は、テキスト化で失われやすい</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d03-6-未確認要相談">6. 未確認・要相談</h2>
+<ol>
+<li><del>地図・図面の空間情報</del> → <strong>理想要件に含める(要否は検証で見極める)</strong>と決定。地図の種類(案内図/GIS/設計図面)は未確認</li>
+<li><strong>図</strong>: 図の中身をどこまで構造化したいか → 理想は構造化まで。到達度は検証で確認</li>
+<li><strong>要件定義書・設計書</strong>: 要件ID・参照関係を保持したいか。要件の一覧化(DB化)の需要はあるか</li>
+<li><strong>帳票</strong>: 項目は決まっているか。種類はいくつあるか</li>
+<li>型の分布は大まかに把握済み(1.6参照)。相談元別の内訳は未確認</li>
+<li>図面専用アプリとの役割分担(検証後に判断)</li>
+</ol>
+<h2 id="d03-7-次の一歩">7. 次の一歩</h2>
+<ul>
+<li>相談元ごとに、上の型のどれが何割ぐらいかを聞く(→ 優先する型が決まる)</li>
+<li>優先する型について、サンプルを集め、取り出したい形を具体化する</li>
+<li>技術候補(Document Intelligence / Content Understanding / 視覚LLM など)を、型ごとに当てはめる</li>
+</ul></section><section class="doc" id="doc-04"><span class="docno">04_ 到達度の物差し.md</span><h1 id="d04-到達度の物差し第1版">到達度の物差し(第1版)</h1>
+<p>作成日: 2026-12-02 / 状態: たたき台
+位置づけ: <code>03_文書の型と抽出形.md</code> の「理想」に対し、検証で「今どこまで届いたか」を型ごとに言えるようにする。数値の精度基準は別途(検証側で設定)。ここでは<strong>何ができていればその段階か</strong>を定義する。</p>
+<h2 id="d04-1-共通の段階">1. 共通の段階</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>段階</th>
+<th>名前</th>
+<th>意味</th>
+<th>判断の使い方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>取れない</td>
+<td>最低ラインに届かない</td>
+<td>方式を変えるか、その型は対象外にする</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>最低ライン</td>
+<td>情報が欠落なく取り出せる。構造は失われていてもよい</td>
+<td>「探せば見つかる」水準。人手の補正前提なら使える</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>目標</td>
+<td>構造が保たれ、そのままアプリに組み込める</td>
+<td>実用の基準。ここを目指す</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>理想</td>
+<td>参照関係や空間情報まで構造化され、付加価値のある利用ができる</td>
+<td>到達できれば望ましい。届かなくても要件割れではない</td>
+</tr>
+</tbody>
+</table></div>
+<p>判定のルール:
+- <strong>型ごと・観点ごと</strong>に段階をつける(全体で1つにしない)。
+- 段階は「できる/できない」で判定できる文で書く。
+- 検証結果は、型×観点のマスに L0〜L3 を埋めて表にする。</p>
+<h2 id="d04-2-観点">2. 観点</h2>
+<p>各型で、次の観点ごとに段階を定義する。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>何を見るか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文字</td>
+<td>テキストが欠落・誤認なく取れるか(日本語、スキャン、縦書きを含む)</td>
+</tr>
+<tr>
+<td>構造</td>
+<td>見出し階層、段落、読み順が保たれるか</td>
+</tr>
+<tr>
+<td>表</td>
+<td>行列・見出し行・結合セルが保たれるか</td>
+</tr>
+<tr>
+<td>図・画像</td>
+<td>図の存在と中身が扱えるか</td>
+</tr>
+<tr>
+<td>メタデータ</td>
+<td>文書名、版、日付、ページ、見出しパスなどが付くか</td>
+</tr>
+<tr>
+<td>参照</td>
+<td>文書内外の参照(「3.2参照」、要件ID)が保たれるか</td>
+</tr>
+<tr>
+<td>空間</td>
+<td>位置・座標・範囲・位置関係が保たれるか</td>
+</tr>
+<tr>
+<td>追跡</td>
+<td>出力から元ファイル・ページ・位置へ遡れるか</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d04-3-型別の物差し">3. 型別の物差し</h2>
+<h3 id="d04-T2-文章中心規程要件定義書設計書の本文">T2 文章中心(規程、要件定義書、設計書の本文)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>L1 最低ライン</th>
+<th>L2 目標</th>
+<th>L3 理想</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文字</td>
+<td>本文が欠落なく取れる</td>
+<td>脚注・ヘッダー・フッターを本文と区別できる</td>
+<td>旧字・外字・記号も正しく取れる</td>
+</tr>
+<tr>
+<td>構造</td>
+<td>本文が読み順どおりに並ぶ</td>
+<td>見出し階層が復元される</td>
+<td>章番号・箇条書き・番号付きリストの階層まで復元</td>
+</tr>
+<tr>
+<td>表</td>
+<td>表の文字が取れる(崩れてよい)</td>
+<td>表が行列構造で取れる</td>
+<td>結合セル・多段見出しまで復元</td>
+</tr>
+<tr>
+<td>図・画像</td>
+<td>図の位置がわかる</td>
+<td>図に説明文が付く</td>
+<td>図と本文の対応(「図3参照」)がつながる</td>
+</tr>
+<tr>
+<td>メタデータ</td>
+<td>文書名・ページが付く</td>
+<td>見出しパス・版・日付が付く</td>
+<td>改訂履歴・用語定義が別項目で取れる</td>
+</tr>
+<tr>
+<td>参照</td>
+<td>なし</td>
+<td>章番号参照・要件IDが識別できる</td>
+<td>参照先のチャンクへリンクされる</td>
+</tr>
+<tr>
+<td>追跡</td>
+<td>元ファイルまで遡れる</td>
+<td>ページまで遡れる</td>
+<td>該当箇所(位置)まで遡れる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d04-T1-定型帳票">T1 定型帳票</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>L1</th>
+<th>L2</th>
+<th>L3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文字</td>
+<td>帳票内の文字が取れる</td>
+<td>項目名と値が対になって取れる</td>
+<td>手書き・押印・チェック欄も認識</td>
+</tr>
+<tr>
+<td>構造</td>
+<td>項目名と値の位置関係が保たれる</td>
+<td>決まった項目がJSONで出る</td>
+<td>帳票の種類を自動判別して、種類ごとの項目で出る</td>
+</tr>
+<tr>
+<td>表</td>
+<td>明細の文字が取れる</td>
+<td>明細が行ごとに取れる</td>
+<td>明細の合計等と照合できる</td>
+</tr>
+<tr>
+<td>メタデータ</td>
+<td>ページが付く</td>
+<td>項目ごとに根拠位置が付く</td>
+<td>項目ごとに信頼度が付き、低いものを判別できる</td>
+</tr>
+<tr>
+<td>追跡</td>
+<td>元ファイルまで遡れる</td>
+<td>項目から元の位置へ遡れる</td>
+<td>同上+修正履歴</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d04-T3-表中心Excel項目定義書">T3 表中心(Excel、項目定義書)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>L1</th>
+<th>L2</th>
+<th>L3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文字</td>
+<td>セルの値が取れる</td>
+<td>シート名・見出し行が識別される</td>
+<td>数式・コメント・非表示行も扱える</td>
+</tr>
+<tr>
+<td>表</td>
+<td>値が取れる(行列は崩れてよい)</td>
+<td>行列構造・見出し行が保たれる</td>
+<td>結合セル・多段見出し・複数表の分離が正しい</td>
+</tr>
+<tr>
+<td>構造</td>
+<td>シート単位で分かれる</td>
+<td>表単位で分かれる</td>
+<td>表の意味(項目の型、キー列)が解釈される</td>
+</tr>
+<tr>
+<td>大きい表</td>
+<td>取り込める</td>
+<td>分割後も見出し行が各分割に付く</td>
+<td>巨大表でも検索に使える粒度に分かれる</td>
+</tr>
+<tr>
+<td>追跡</td>
+<td>シートまで遡れる</td>
+<td>セル範囲まで遡れる</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d04-T4-図中心構成図ER図フロー図">T4 図中心(構成図、ER図、フロー図)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>L1</th>
+<th>L2</th>
+<th>L3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>図・画像</td>
+<td>図の画像が保存され、元文書の位置がわかる</td>
+<td>図の説明文(何の図か、主な要素)が付く</td>
+<td>要素と関係(ノード・エッジ)が構造化される</td>
+</tr>
+<tr>
+<td>文字</td>
+<td>図中の文字が取れる(位置は問わない)</td>
+<td>文字と要素の対応が取れる</td>
+<td>凡例・注記との対応が取れる</td>
+</tr>
+<tr>
+<td>構造</td>
+<td>なし</td>
+<td>図の種類が判別される</td>
+<td>方向・階層・グルーピングが保たれる</td>
+</tr>
+<tr>
+<td>追跡</td>
+<td>ページまで遡れる</td>
+<td>図の位置まで遡れる</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d04-T5-地図図面空間情報を含む理想">T5 地図・図面(空間情報を含む理想)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>L1</th>
+<th>L2</th>
+<th>L3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>図・画像</td>
+<td>画像が保存され、元文書の位置がわかる</td>
+<td>説明文(何の地図か、主な地物)が付く</td>
+<td>地物が識別される</td>
+</tr>
+<tr>
+<td>文字</td>
+<td>ラベル・凡例・注記の文字が取れる</td>
+<td>ラベルと画像上の位置の対応が取れる</td>
+<td>ラベルと地物の対応が取れる</td>
+</tr>
+<tr>
+<td>空間</td>
+<td>なし</td>
+<td>相対的な位置関係が説明文で表せる</td>
+<td>座標・範囲・縮尺が構造化される</td>
+</tr>
+<tr>
+<td>追跡</td>
+<td>ページまで遡れる</td>
+<td>画像上の領域まで遡れる</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d04-T6-スライド--T7-やり取り系概要">T6 スライド / T7 やり取り系(概要)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>L1</th>
+<th>L2</th>
+<th>L3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T6 スライド</td>
+<td>全ページの文字が取れる</td>
+<td>ページ単位で、タイトル・本文・図の説明がまとまる</td>
+<td>スライド間の流れ(章立て)が復元される</td>
+</tr>
+<tr>
+<td>T7 やり取り系</td>
+<td>本文が取れる</td>
+<td>発言者・日時が分離される</td>
+<td>返信関係・決定事項・TODOが構造化される</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d04-4-検証での使い方">4. 検証での使い方</h2>
+<ol>
+<li><strong>サンプルを型ごとに選ぶ</strong>(型ごとに数件から)</li>
+<li><strong>方式を適用して、結果を観点ごとに見る</strong></li>
+<li><strong>結果表を埋める</strong>(下の形式)</li>
+</ol>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>方式</th>
+<th>文字</th>
+<th>構造</th>
+<th>表</th>
+<th>図</th>
+<th>メタ</th>
+<th>参照</th>
+<th>空間</th>
+<th>追跡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2</td>
+<td>例: Content Understanding prebuilt-layout</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>T2</td>
+<td>例: Document Intelligence Layout</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li><strong>型×観点で「届いた段階」を比べる</strong>。方式ごとの強み・弱みが一目でわかる。</li>
+<li><strong>到達度を要件に反映する</strong>: L2に届いた観点は要件に確定、L1止まりは「近づける検討」の対象、L0は対象外か別方式。</li>
+</ol>
+<h2 id="d04-5-補足">5. 補足</h2>
+<ul>
+<li>段階の文は、現時点の仮説。サンプルを見て、<strong>定義が曖昧・過剰・不足</strong>であれば直す。</li>
+<li>数値による精度基準(一致率など)は、各段階の判定に使う場合に別途決める。</li>
+<li>観点の「空間」は、T5以外の型にも出る可能性がある(例: 設計書の配置図)。その場合はT5の定義を使う。</li>
+</ul></section><section class="doc" id="doc-05"><span class="docno">05_ ストーリーと受け入れ条件.md</span><h1 id="d05-ストーリーと受け入れ条件第1版">ストーリーと受け入れ条件(第1版)</h1>
+<p>作成日: 2026-12-02 / 状態: たたき台</p>
+<h2 id="d05-1-合意事項">1. 合意事項</h2>
+<h3 id="d05-AIレディーとは">AIレディーとは</h3>
+<p>文書が持つ情報(文字・構造・表・図・位置)が<strong>意味を失わずに取り出されていて</strong>、用途に合った形で、<strong>根拠をたどれる状態</strong>で渡せること。
+判定の問い: 「この出力をAIに渡したとき、人が補足や修正をしなくても、正しく使えるか」</p>
+<h3 id="d05-今回の課題スコープ">今回の課題(スコープ)</h3>
+<blockquote>
+<p>文書から意味を保ったまま情報を取り出し(抽出の精度)、構造として整理し(構造化)、RAG・DB・エージェント向けの形で出せる(出力様式)ようにする。出所の追跡は最初から持たせ、更新追従と権限は次のフェーズで扱う。</p>
+</blockquote>
+<h3 id="d05-進め方">進め方</h3>
+<p>まず理想を定義し、どこまでできるか検証する。難しい部分は、どこまで近づけるかを検討する(<code>04_到達度の物差し.md</code> の L0〜L3 で判定)。</p>
+<h2 id="d05-2-ストーリー">2. ストーリー</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>誰が</th>
+<th>I want</th>
+<th>so that</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S0</td>
+<td>全体</td>
+<td>社内の文書を、意味を保ったまま、AIにそのまま渡せる形で取り出したい</td>
+<td>AI活用アプリが文書の中身を取り違えずに使え、回答を信頼して業務で使える</td>
+</tr>
+<tr>
+<td>S1 抽出の精度</td>
+<td>アプリ開発者</td>
+<td>文書の文字・表・図が、欠落や誤りなく取り出されてほしい</td>
+<td>AIが誤った情報にもとづいて答えることがなくなる</td>
+</tr>
+<tr>
+<td>S2 構造化</td>
+<td>アプリ開発者</td>
+<td>見出し、表の行列、項目の対応が、構造として保たれて取り出されてほしい</td>
+<td>前後の文脈や表の対応関係を保ったまま、AIが正しく読み取れ、必要な範囲だけを引ける</td>
+</tr>
+<tr>
+<td>S3 出力様式</td>
+<td>アプリ開発者</td>
+<td>RAG、DB、エージェントそれぞれに合った形で受け取りたい</td>
+<td>アプリ側で形式変換を書かずに、そのまま使える</td>
+</tr>
+<tr>
+<td>S4 追跡</td>
+<td>アプリ開発者</td>
+<td>出力から、元のファイルとページ・位置をたどりたい</td>
+<td>回答の根拠を示せ、間違いがあったときに原因を調べられる</td>
+</tr>
+<tr>
+<td>S5 評価</td>
+<td>評価者</td>
+<td>前処理の結果を段階ごとに見て、方式を比べたい</td>
+<td>精度と限界を把握したうえで、組み込む判断ができる</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d05-3-受け入れ条件たたき台">3. 受け入れ条件(たたき台)</h2>
+<p>各ストーリーが「達成された」と言える条件。数値の基準は、検証で見ながら決める(TBD)。</p>
+<h3 id="d05-S1-抽出の精度">S1 抽出の精度</h3>
+<ul>
+<li>型(T1〜T7)ごとの代表サンプルについて、<strong>文字・表・図の観点で、第1リリースの合格ラインの段階(下記4)に届いている</strong></li>
+<li>欠落・誤認が起きたとき、<strong>どこで起きたかを段階ごとの結果から特定できる</strong>(S5と連動)</li>
+<li>日本語、スキャン文書でも、上の条件を満たす(スキャンが対象に含まれる場合)</li>
+<li>判定は評価セットで行い、<strong>結果が型×観点の表に記録される</strong></li>
+</ul>
+<h3 id="d05-S2-構造化">S2 構造化</h3>
+<ul>
+<li>文章中心(T2)で、<strong>見出し階層が復元され、チャンクに見出しパスが付く</strong>(L2)</li>
+<li>表中心(T3)・文書内の表で、<strong>行列と見出し行が保たれる</strong>(L2)。分割後も見出し行が付く</li>
+<li>帳票(T1)で、<strong>項目名と値が対になって出る</strong>(L2)</li>
+<li>図(T4)・地図(T5)は、<strong>説明文と画像参照が付く</strong>(L2)。ノード・エッジ化や空間情報は理想(L3)として、<strong>到達度を検証で記録する</strong></li>
+<li>構造を取り出せない場合、<strong>取れなかったことが出力から識別できる</strong>(黙って崩れない)</li>
+</ul>
+<h3 id="d05-S3-出力様式">S3 出力様式</h3>
+<ul>
+<li><strong>RAG向け</strong>: チャンクのテキストとメタデータ(文書ID・版・ページ・見出しパス・権限欄)が、決まったスキーマで出る</li>
+<li><strong>DB向け</strong>: 項目ごとの値に、根拠位置と信頼度が付いたJSON、または行列構造の表データで出る</li>
+<li><strong>エージェント向け</strong>: 文書全体のテキスト、章立て、要約、文書ID・更新日・出所が出る(この出口は後続でもよい)</li>
+<li>出力スキーマが<strong>文書として定義</strong>され、開発部隊が参照できる</li>
+<li><strong>同じ処理を、バッチとオンデマンドの両方から呼べる</strong></li>
+<li>権限欄は、<strong>値が空でも出力に存在する</strong></li>
+</ul>
+<h3 id="d05-S4-追跡">S4 追跡</h3>
+<ul>
+<li>すべての出力単位(チャンク・項目)から、<strong>元のファイル・ページに遡れる</strong></li>
+<li>可能なものは、ページ内の位置(領域)まで遡れる</li>
+<li>処理に使った方式とバージョンが、出力に記録される</li>
+</ul>
+<h3 id="d05-S5-評価">S5 評価</h3>
+<ul>
+<li>デモアプリで、<strong>元の見た目/抽出テキスト/表/チャンク/メタデータを並べて見られる</strong></li>
+<li><strong>読み取り方式・チャンク方式を切り替えて、結果を比べられる</strong></li>
+<li>処理時間とコストの目安が見える</li>
+<li>質問を入力して、<strong>どのチャンクが検索され、何が回答に使われたか</strong>が見える</li>
+<li>評価コメントが記録される</li>
+</ul>
+<h2 id="d05-4-第1リリースの合格ライン案">4. 第1リリースの合格ライン(案)</h2>
+<p>型×観点で、どの段階以上を合格にするかの案。実測のあと調整する。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>文字</th>
+<th>構造</th>
+<th>表</th>
+<th>図</th>
+<th>メタ</th>
+<th>追跡</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2 文章中心</td>
+<td>L2</td>
+<td>L2</td>
+<td>L1〜L2</td>
+<td>L1</td>
+<td>L2</td>
+<td>L2</td>
+<td>最優先</td>
+</tr>
+<tr>
+<td>T1 定型帳票</td>
+<td>L2</td>
+<td>L2</td>
+<td>L1</td>
+<td>-</td>
+<td>L2</td>
+<td>L2</td>
+<td></td>
+</tr>
+<tr>
+<td>T3 表中心</td>
+<td>L2</td>
+<td>L2</td>
+<td>L2</td>
+<td>-</td>
+<td>L2</td>
+<td>L2</td>
+<td></td>
+</tr>
+<tr>
+<td>T4 図中心</td>
+<td>L1</td>
+<td>L1</td>
+<td>-</td>
+<td>L2</td>
+<td>L1</td>
+<td>L1</td>
+<td>理想はL3。到達度を記録</td>
+</tr>
+<tr>
+<td>T5 地図・図面</td>
+<td>L1</td>
+<td>-</td>
+<td>-</td>
+<td>L1〜L2</td>
+<td>L1</td>
+<td>L1</td>
+<td>空間はL3を理想とし、到達度を記録</td>
+</tr>
+<tr>
+<td>T6/T7</td>
+<td>L1</td>
+<td>L1〜L2</td>
+<td>-</td>
+<td>-</td>
+<td>L1</td>
+<td>L1</td>
+<td>後続でも可</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>「-」は、その型で重視しない観点。</li>
+<li>合格ラインに届かない型は、<strong>「近づける検討」の対象</strong>として、方針を別途決める。</li>
+</ul>
+<h2 id="d05-5-未確認事項">5. 未確認事項</h2>
+<ol>
+<li>第1リリースの対象型(上表の優先度の合意)</li>
+<li>受け入れの判定者と、判定の場(デモ、サンプルを通した確認など)</li>
+<li>精度の数値基準(検証側で決める)</li>
+<li>オンデマンド処理の許容時間、1回あたりの上限(件数・サイズ)</li>
+<li>出力スキーマの確定(項目の詳細)</li>
+<li><strong>段階の想定と権限</strong>(2026-12-02 確認)
+   - 第1段階: デジタル部で利用。権限は不要(権限欄は空で出力に残す)
+   - 第2段階: 前処理を組み込んだアプリを全社員が利用。部署別の閲覧制限が必要になる可能性がある
+   - 権限は、前処理が<strong>出力に載せて運ぶ</strong>もので、絞り込みは検索側かアプリ側が行う。実装方式(自前で絞るか、検索基盤の機能に任せるか)は第2段階の前に決める
+   - 前処理側の確認事項: 取り込み元から元の権限情報を機械的に取得できるか、出力形式にどう載せるか</li>
+</ol></section><section class="doc" id="doc-06"><span class="docno">06_ 技術調査_全体像.md</span><h1 id="d06-技術調査-全体像第1版">技術調査: 全体像(第1版)</h1>
+<p>調査日: 2026-12-02 / 状態: 一次整理。<strong>精度の実測は未実施</strong>(別途実測する前提)。
+根拠の種別: 公式=公式ドキュメント・リポジトリ、論文、自己=ベンダー自己申告、第三者、ブログ。「未確認」は今回の調査で裏付けを取れなかったことを指し、「できない」の意味ではない。</p>
+<h2 id="d06-1-技術の地図">1. 技術の地図</h2>
+<p>前処理の工程ごとに、使える技術の種類を整理する。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>工程</th>
+<th>技術の種類</th>
+<th>代表例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>読み取り(OCR・レイアウト解析)</td>
+<td>クラウドの文書解析サービス</td>
+<td>Azure Document Intelligence / Content Understanding、Google Document AI、AWS Textract、Mistral OCR、LlamaParse、Reducto</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>OSS・ローカル実行</td>
+<td>Docling、MinerU、Marker、PaddleOCR(-VL)、olmOCR、DeepSeek-OCR、YomiToku、NDLOCR-Lite、Unstructured</td>
+</tr>
+<tr>
+<td>構造化(項目抽出)</td>
+<td>スキーマ指定の抽出、事前構築モデル</td>
+<td>Content Understanding、Document Intelligence、Google・Mistral・LlamaParse・Reducto の Extract 系</td>
+</tr>
+<tr>
+<td>図・地図・図面の理解</td>
+<td>VLMによる説明文生成、要素検出+関係推定、ネイティブ形式の直接解析</td>
+<td>研究・専用パイプライン中心</td>
+</tr>
+<tr>
+<td>チャンク化・出力</td>
+<td>構造単位・再帰分割など</td>
+<td><code>01</code> 参照。今回は未調査</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d06-2-商用クラウドサービス">2. 商用クラウドサービス</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>サービス</th>
+<th>日本語</th>
+<th>出力・構造</th>
+<th>項目抽出</th>
+<th>データ所在</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Content Understanding</td>
+<td>OCR言語・手書き言語に<strong>日本語あり</strong>(公式)。縦書きは未確認</td>
+<td>Markdown、階層セクション、結合セル・複数ページ表、図・チャート・数式、図の説明文(公式)</td>
+<td>スキーマ指定、信頼度・根拠位置(公式)</td>
+<td><strong>日本東部あり</strong>、保存・処理場所の指定可(公式)</td>
+<td>API 2025-11-01 は GA、2026-06-01 版はプレビュー</td>
+</tr>
+<tr>
+<td>Azure Document Intelligence</td>
+<td>未確認(要確認)</td>
+<td>Layoutで図の切り出し・手書き検出(公式)。Markdown出力はブログ・第三者が言及</td>
+<td>事前構築・カスタムモデル(公式)</td>
+<td>未確認</td>
+<td>GA</td>
+</tr>
+<tr>
+<td>Google Document AI</td>
+<td>未確認</td>
+<td>結合セル、見出し階層付きチャンク(公式)。図の説明はプレビュー</td>
+<td>事前学習済みパーサ(公式)</td>
+<td>未確認。一部の新版は居住性の対象外</td>
+<td>版により GA/プレビュー</td>
+</tr>
+<tr>
+<td>AWS Textract</td>
+<td>文字検出・表・レイアウトで対応(公式)。<strong>フォーム抽出・Queries は日本語非対応</strong></td>
+<td>JSON(Block構造)</td>
+<td>日本語では使えない</td>
+<td>東京リージョンで日本語対応(2026-11、ブログ経由)</td>
+<td>未確認</td>
+</tr>
+<tr>
+<td>Mistral OCR</td>
+<td>「40言語以上」のみ。日本語明記は未確認</td>
+<td>ページ単位のJSON(Markdown、表、図のbbox、ブロックbbox)</td>
+<td>スキーマ指定あり</td>
+<td>未確認</td>
+<td>未確認</td>
+</tr>
+<tr>
+<td>LlamaParse</td>
+<td>未確認</td>
+<td>ティア制。Markdownとitems。チャート解析はAgentic以上</td>
+<td>Extract(スキーマ指定)</td>
+<td>未確認</td>
+<td>未確認</td>
+</tr>
+<tr>
+<td>Reducto</td>
+<td>「多言語」(自己)。日本語明記は未確認</td>
+<td>Parse/Extract/Split/Classify</td>
+<td>Extract</td>
+<td>EU/AU居住性、VPC・オンプレは上位プラン</td>
+<td>未確認</td>
+</tr>
+</tbody>
+</table></div>
+<p>料金(参考。出所が公式でないものを含む): Mistral OCR 3は $2/千頁、Google Layout Parser $10/千頁、Reducto Parse $10/千頁、Azure DI Layout 約$10/千頁(第三者)。Content Understandingは<strong>ページ従量に生成モデルのトークン課金が別途</strong>かかる(単価は未確認)。</p>
+<h2 id="d06-3-OSSローカル実行">3. OSS・ローカル実行</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ツール</th>
+<th>ライセンス(社内商用利用)</th>
+<th>日本語</th>
+<th>実行要件</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docling</td>
+<td>MIT(重みは未確認)</td>
+<td>未確認</td>
+<td>CPU可</td>
+<td>活発。Markdown/HTML/JSON。閉域可</td>
+</tr>
+<tr>
+<td>MinerU</td>
+<td>Apache 2.0+追加条件(月間利用者1億人超・月商2,000万ドル超で別途)。通常の社内利用は問題になりにくい</td>
+<td>未確認</td>
+<td>CPU可(基本2GB)。GPU推奨あり</td>
+<td>活発</td>
+</tr>
+<tr>
+<td>Marker</td>
+<td>コードApache 2.0。<strong>重みは独自(規模により有償)</strong></td>
+<td>日本語の個別実績は未確認</td>
+<td>CPU/GPU</td>
+<td>企業規模の確認が必要</td>
+</tr>
+<tr>
+<td>PaddleOCR / -VL</td>
+<td>コード・重みともApache 2.0</td>
+<td>対応言語に日本語を明記。縦書き・表の実績は未確認</td>
+<td>約1Bモデル、CPUフォールバックあり</td>
+<td>活発</td>
+</tr>
+<tr>
+<td>olmOCR</td>
+<td>Apache 2.0(重みは未確認)</td>
+<td>言語リストなし(英語中心)</td>
+<td><strong>GPU必須(VRAM 12GB以上)</strong></td>
+<td>最終リリースが約13か月前</td>
+</tr>
+<tr>
+<td>DeepSeek-OCR / OCR-2</td>
+<td>MIT / Apache 2.0</td>
+<td>「多言語」のみ</td>
+<td>NVIDIA GPU前提</td>
+<td></td>
+</tr>
+<tr>
+<td>YomiToku</td>
+<td><strong>コード・重みとも非商用(CC BY-NC-SA)。業務利用は有償前提</strong></td>
+<td>縦書き・手書き・結合セルを公式に記載</td>
+<td>GPU推奨(liteはCPU)</td>
+<td>活発。日本語特化</td>
+</tr>
+<tr>
+<td>NDLOCR-Lite</td>
+<td>CC BY 4.0(同梱モデルのライセンスにも従う)</td>
+<td>縦書き・縦中横に対応(公式)</td>
+<td><strong>GPU不要</strong></td>
+<td>表構造認識あり。Markdown出力は未確認</td>
+</tr>
+<tr>
+<td>Unstructured</td>
+<td>Apache 2.0</td>
+<td>未確認</td>
+<td>構成による</td>
+<td><strong>テレメトリが既定で有効</strong>(閉域では無効化が必要)</td>
+</tr>
+</tbody>
+</table></div>
+<p>OSSはすべて閉域・オンプレで利用できる(確認できた範囲)。</p>
+<h2 id="d06-4-図地図図面">4. 図・地図・図面</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>領域</th>
+<th>できる</th>
+<th>近づける</th>
+<th>難しい</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>図(構成図・フロー図・チャート)</td>
+<td>説明文の生成、簡単なノード・エッジの構造化</td>
+<td>複雑な図の関係の復元</td>
+<td>完全な関係復元の保証。VLM単体はエッジに弱く、存在しない接続を作る</td>
+</tr>
+<tr>
+<td>地図</td>
+<td>(限定的)</td>
+<td>ラベル・凡例の抽出</td>
+<td>正確な座標・ジオリファレンスの汎用自動化(小規模な結果で位置誤差が平均約1km)</td>
+</tr>
+<tr>
+<td>設計図面</td>
+<td>DXFがあれば確定的に読める</td>
+<td>記号・タグの一覧化</td>
+<td>接続関係・寸法の意味づけの完全自動化。密集・遮蔽・類似記号に弱い</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>定石は「<strong>位置検出→切り出し→読み取り</strong>」の分解。図面全体を一度にVLMに渡すより良い、という報告が複数ある。</li>
+<li><strong>ネイティブ形式(SVG・draw.io・DXF・GeoJSON等)があれば、画像からの推定が不要</strong>になり確実性が上がる。DWGは直接扱えず、変換が前提。</li>
+<li>根拠は論文のスニペット中心で、本文まで確認できていないものが多い。商用製品の精度は未確認。</li>
+</ul>
+<h2 id="d06-5-見えてきたこと">5. 見えてきたこと</h2>
+<ol>
+<li><strong>日本語の裏付けに差がある</strong>
+   - 公式に日本語(手書き含む)と日本リージョンを確認できたのは Content Understanding のみ。
+   - OSSで公式に縦書き等を記載しているのは YomiToku(有償前提)と NDLOCR-Lite。
+   - 縦書きの公式記載は、商用サービスでは全て未確認。<strong>日本語の実力は、自社文書での実測が必須</strong>。日本語の第三者ベンチは見つからなかった。</li>
+<li><strong>ライセンスの落とし穴</strong>: YomiToku(非商用)と Marker(重みが条件付き)は、社内利用でも確認が要る。</li>
+<li><strong>閉域要件の有無が分かれ目</strong>: 外部送信が許されなければOSS・ローカル中心になる。許されるなら Content Understanding を軸に比較できる。</li>
+<li><strong>構造化は二系統</strong>: レイアウト解析で構造を保つ系統と、スキーマ指定で項目を取る生成AI系統。型(T1帳票/T2文章…)により使い分ける。</li>
+<li><strong>図・地図・図面は「ここまで」が決まりにくい</strong>: 理想(空間情報)は研究段階。到達度を記録する方針(<code>05</code>)と整合する。</li>
+</ol>
+<h2 id="d06-6-未確認次に調べること">6. 未確認・次に調べること</h2>
+<ul>
+<li>Azure Document Intelligence の日本語対応範囲と、データ所在の公式記載</li>
+<li>縦書きの扱い(全サービス)</li>
+<li>日本語文書での、各候補の実測(別途実施)</li>
+<li>Docling・MinerU・olmOCR の重みのライセンス</li>
+<li>チャンク化と出力段の技術(今回は未調査)</li>
+<li>他の候補(Unstructured以外の商用、Extend、Landing AI など)は調査していない</li>
+</ul>
+<h2 id="d06-7-確定した前提と候補の絞り込み2026-12-02-追記">7. 確定した前提と、候補の絞り込み(2026-12-02 追記)</h2>
+<h3 id="d06-前提">前提</h3>
+<ul>
+<li><strong>商用サービスを前提とする</strong></li>
+<li><strong>外部接続は Azure と AWS のみ</strong>(Azure Content Understanding の利用が許可されている。それ以外の外部サービスは使えない)</li>
+<li><strong>OSS(自前で動かすもの)は使える</strong></li>
+<li><strong>全社展開を想定する</strong>(要確認: 「全社展開」の解釈)</li>
+</ul>
+<h3 id="d06-全社展開で重みが増す点">全社展開で重みが増す点</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>量とコスト</td>
+<td>ページ従量課金が全社の文書量にそのまま効く。Content Understanding は生成モデルのトークン課金も加わる。<strong>コスト試算が必須</strong></td>
+</tr>
+<tr>
+<td>権限</td>
+<td>「後回し」にしていたが、全社では部署別の閲覧制限が現実の要件になる。入れ物だけの方針は維持しつつ、<strong>次フェーズの優先度を上げて再確認する</strong></td>
+</tr>
+<tr>
+<td>文書の多様さ</td>
+<td>型の幅が広がる。図面専用アプリなど、専用ツールとの役割分担の議論が増える</td>
+</tr>
+<tr>
+<td>ライセンス</td>
+<td>社内利用でも、会社規模により条件が変わるもの(MinerU の規模条件、Marker の重み)は確認が要る。YomiToku は有償前提</td>
+</tr>
+<tr>
+<td>データ所在・運用</td>
+<td>日本リージョンや保存場所の公式記載があるサービスが有利。サポートとSLAも観点に入る</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d06-候補の整理案">候補の整理(案)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>位置づけ</th>
+<th>候補</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>軸の候補</strong></td>
+<td>Azure Content Understanding</td>
+<td>日本語(手書き含む)と日本東部リージョンを公式に確認。外部送信も許可済み</td>
+</tr>
+<tr>
+<td><strong>比較対象(商用)</strong></td>
+<td>Azure Document Intelligence</td>
+<td>構造化・図の扱いが異なる。日本語は実測で確認</td>
+</tr>
+<tr>
+<td><strong>除外(外部接続の制約)</strong></td>
+<td>Google Document AI、Mistral OCR、LlamaParse、Reducto</td>
+<td>2026-12-02 に候補から外す。外部接続は Azure と AWS のみ。2章の調査結果は記録として残す</td>
+</tr>
+<tr>
+<td><strong>優先度を下げる</strong></td>
+<td>AWS Textract</td>
+<td>日本語ではフォーム抽出・Queries が使えない</td>
+</tr>
+<tr>
+<td><strong>補助・基準線</strong></td>
+<td>Docling、PaddleOCR(-VL)、NDLOCR-Lite など</td>
+<td>商用の精度を測る物差しや、縦書きなど特定の弱点の補完に使う。主軸にはしない</td>
+</tr>
+<tr>
+<td><strong>対象外に近い</strong></td>
+<td>YomiToku、Marker</td>
+<td>ライセンス上、全社展開では有償・条件付き</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d06-未確認この前提で追加で必要">未確認(この前提で追加で必要)</h3>
+<ul>
+<li>「全社展開」の規模(利用者数・文書量・部署数)の見積り</li>
+<li>Azure Document Intelligence の日本語対応範囲とデータ所在</li>
+<li>全社で扱うデータの機密区分(外部送信可でも、区分により扱いが変わるか)</li>
+<li>段階の想定: 第1段階はデジタル部の利用(権限不要)、第2段階で組み込みアプリを全社員が利用(権限が必要になる可能性)</li>
+<li>権限は文書解析サービスの機能ではなく、<strong>取り込み元から権限情報を取得できるか</strong>と、検索基盤・アプリ側の絞り込み方式で決まる。検索基盤の製品ごとの対応は未調査</li>
+</ul>
+<h2 id="d06-参考資料主なもの">参考資料(主なもの)</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/language-region-support">Content Understanding 言語・リージョン</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview">Content Understanding 文書の概要</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/layout">Document Intelligence Layout</a></li>
+<li><a href="https://docs.cloud.google.com/document-ai/docs/layout-parse-chunk">Google Document AI Layout Parser</a></li>
+<li><a href="https://docs.aws.amazon.com/textract/latest/dg/supported-languages.html">AWS Textract 対応言語</a></li>
+<li><a href="https://docs.mistral.ai/capabilities/document_ai/basic_ocr">Mistral OCR</a></li>
+<li><a href="https://developers.llamaindex.ai/llamaparse/parse/guides/tiers/">LlamaParse</a></li>
+<li><a href="https://reducto.ai/pricing">Reducto 料金</a></li>
+<li><a href="https://github.com/docling-project/docling">Docling</a></li>
+<li><a href="https://github.com/opendatalab/MinerU">MinerU</a></li>
+<li><a href="https://github.com/datalab-to/marker">Marker</a></li>
+<li><a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a></li>
+<li><a href="https://github.com/allenai/olmocr">olmOCR</a></li>
+<li><a href="https://github.com/kotaro-kinoshita/yomitoku">YomiToku</a></li>
+<li><a href="https://github.com/ndl-lab/ndlocr-lite">NDLOCR-Lite</a></li>
+<li><a href="https://github.com/Unstructured-IO/unstructured">Unstructured</a></li>
+<li><a href="https://arxiv.org/pdf/2608.28701">TopoAgent(図→グラフ)</a></li>
+<li><a href="https://arxiv.org/html/2602.10518">MapVerse(地図)</a></li>
+<li><a href="https://research.chalmers.se/en/publication/549362">BlueprintSymVL(図面)</a></li>
+</ul></section><section class="doc" id="doc-07"><span class="docno">07_ 実測計画.md</span><h1 id="d07-実測計画第1版">実測計画(第1版)</h1>
+<p>作成日: 2026-12-02 / 状態: たたき台
+目的: 商用候補を自社の日本語文書で試し、<code>04</code> の物差し(L0〜L3)で「どの型・観点でどこまで届くか」を記録する。精度の数値基準は、実測する側で決める。</p>
+<h2 id="d07-1-試す候補">1. 試す候補</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>順</th>
+<th>候補</th>
+<th>位置づけ</th>
+<th>試す理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Azure Content Understanding(<code>prebuilt-layout</code> と <code>prebuilt-documentSearch</code> を分けて試す。帳票はドメイン特化とスキーマ抽出)</td>
+<td>軸</td>
+<td>日本語・手書き・日本リージョンを公式に確認済み。外部送信も許可済み。詳細は <code>10</code>・<code>11</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Azure Document Intelligence(Layout)</td>
+<td>比較</td>
+<td>日本語対応範囲が未確認。Content Understanding との差を見る</td>
+</tr>
+<tr>
+<td>除外</td>
+<td>Google Document AI、Mistral OCR</td>
+<td>候補から外す(2026-12-02)</td>
+<td>使えない想定のため。検証しない</td>
+</tr>
+<tr>
+<td>除外</td>
+<td>LlamaParse、Reducto</td>
+<td>候補から外す(2026-12-02)</td>
+<td>外部接続が Azure と AWS のみのため、使えない</td>
+</tr>
+<tr>
+<td>優先度低</td>
+<td>AWS Textract</td>
+<td>試すかは後で判断</td>
+<td>AWSは接続可。ただし日本語ではフォーム抽出・Queries が使えず、優先度は低い</td>
+</tr>
+<tr>
+<td>並走(OSS・CPUで動くもの)</td>
+<td>Docling、NDLOCR-Lite</td>
+<td>候補</td>
+<td>コスト(従量課金なし)と縦書きの観点で比べる。商用の結果が妥当かの物差しにもなる</td>
+</tr>
+<tr>
+<td>候補に記載(GPU系・使わない見込み)</td>
+<td>PaddleOCR-VL、olmOCR、DeepSeek-OCR</td>
+<td>候補(原則は試さない)</td>
+<td>GPUが前提または推奨のため、実行基盤を用意しない方針。環境の事情が変われば追加する</td>
+</tr>
+<tr>
+<td>後から判断</td>
+<td>MinerU、Unstructured</td>
+<td>候補</td>
+<td>結果を見て追加。MinerU は会社規模による条件を確認</td>
+</tr>
+<tr>
+<td>検証しない(商用NG)</td>
+<td>YomiToku、Marker</td>
+<td>検証対象外</td>
+<td>商用利用に制約があり、全社展開に使えないため試さない。記録として候補名だけ残す</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d07-2-サンプル文書">2. サンプル文書</h2>
+<p>出所はデジタル部の文書から選ぶ想定。<strong>型ごとに数件</strong>から始める(まず小さく回す)。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>件数(目安)</th>
+<th>含めたい性質</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2 文章中心</td>
+<td>4〜5</td>
+<td>見出し階層が深い、段組みあり、脚注・ヘッダー・フッターあり、要件定義書・設計書の本文を含める</td>
+</tr>
+<tr>
+<td>T3 表中心</td>
+<td>3〜4</td>
+<td>結合セル、多段見出し、横に広い表、複数シート</td>
+</tr>
+<tr>
+<td>T4 図中心</td>
+<td>3〜4</td>
+<td>構成図、フロー図、ER図、グラフ。画像として貼られたものと、ベクタのもの</td>
+</tr>
+<tr>
+<td>T1 定型帳票</td>
+<td>3〜4</td>
+<td>帳票の種類を2〜3種。手書き・押印を含むものを1件</td>
+</tr>
+<tr>
+<td>日本語の弱点</td>
+<td>3〜4</td>
+<td><strong>縦書き(必須。公式に記載なし)</strong>、スキャン画像、手書き混在、斜め・低解像度</td>
+</tr>
+<tr>
+<td>長い文書</td>
+<td>1〜2</td>
+<td><strong>6ページ以上</strong>(同期は5ページまで。非同期での動きと待ち時間の確認用)</td>
+</tr>
+<tr>
+<td>T5 地図・図面</td>
+<td>2〜3</td>
+<td>地図1、図面1(取れる範囲の確認が目的。合格判定はしない)</td>
+</tr>
+</tbody>
+</table></div>
+<p>条件:
+- 機密区分の高いものは避ける、または外部送信の可否を確認してから使う。
+- 元の形式(Word/Excel/PDF/スキャン)をそのまま使う。変換してから渡さない。
+- <strong>各サンプルについて、正解を一部だけ人手で作る</strong>(見出し構造、表1つ、項目数個など)。全部は作らない。</p>
+<h2 id="d07-3-観点と記録">3. 観点と記録</h2>
+<p><code>04</code> の観点ごとに、段階(L0〜L3)と所見を記録する。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>サンプル</th>
+<th>型</th>
+<th>候補</th>
+<th>文字</th>
+<th>構造</th>
+<th>表</th>
+<th>図</th>
+<th>メタ</th>
+<th>参照</th>
+<th>空間</th>
+<th>追跡</th>
+<th>処理時間</th>
+<th>所見</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>追加で記録するもの:
+- <strong>失敗の種類</strong>: 欠落、誤認、順序の乱れ、表の崩れ、幻覚(存在しない内容)
+- <strong>コスト</strong>: 1ページあたりの概算(Content Understanding は生成モデル分も含む)
+- <strong>扱いやすさ</strong>: 出力形式、APIの使いやすさ、エラーの出方</p>
+<h2 id="d07-4-進め方">4. 進め方</h2>
+<ol>
+<li><strong>サンプルを集める</strong>(型ごとに数件。正解の一部を作る)</li>
+<li><strong>候補1(Content Understanding)だけで一周する</strong>
+   - 各サンプルを通し、観点ごとにL0〜L3をつける
+   - ここで「評価の仕方自体」を調整する(物差しの文が合わなければ直す)</li>
+<li><strong>候補2〜3を同じサンプルで回し、並べて比べる</strong></li>
+<li><strong>型ごとの結論をまとめる</strong>: 「どの候補が、どの型・観点でL2に届いたか」</li>
+<li><strong>結果を要件へ戻す</strong>: L2に届いた観点は要件に確定し、L1止まりは近づける検討、L0は対象外か別方式</li>
+</ol>
+<h2 id="d07-45-Content-Understanding-の試し方公式仕様の確認結果を反映">4.5 Content Understanding の試し方(公式仕様の確認結果を反映)</h2>
+<p>詳細は <code>10_CU公式仕様メモ.md</code>、<code>11_CUアナライザカタログと組み方.md</code>。</p>
+<ol>
+<li><strong>APIバージョンはGA(<code>2025-11-01</code>)に固定</strong>する。playground の「View code」は <code>2026-06-01-preview</code> で出るため、コードの <code>api_version</code> を書き換える。プレビュー機能(署名検出、agentic モード、同期インライン)は<strong>別枠で記録</strong>する。</li>
+<li><strong>アナライザを分けて、同じサンプルを通す</strong>。
+   - <code>prebuilt-layout</code>: 構造・表・図の種類と位置(言語モデル不要。基準線)
+   - <code>prebuilt-documentSearch</code>: 図の説明、chart.js / mermaid.js 化、要約、チャンク出力(RAG向けの本命)
+   - <code>prebuilt-read</code>: 文字だけの確認用(必要な場合のみ)
+   - 帳票(T1): ドメイン特化(<code>prebuilt-invoice</code>、<code>receipt</code>、<code>purchaseOrder</code>、<code>contract</code> など)。<strong>日本の帳票への適合が公式に未確認</strong>なので、まず試す。合わなければカスタムアナライザ(基底 <code>prebuilt-document</code> から)</li>
+<li><strong>非同期で回す</strong>。同期は5ページまでで、超えると最初の5ページのみ処理される。<strong>待ち時間も記録</strong>する。</li>
+<li><strong><code>usage</code> を記録</strong>する(<code>documentPagesMinimal/Basic/Standard</code>、<code>contextualizationTokens</code>、モデルごとの <code>tokens</code>)。<code>documentSearch</code> は生成モデルのトークンが Foundry 側にも出るため、<strong>両方を見る</strong>。</li>
+<li><strong>事前設定を済ませてから始める</strong>: Foundry の生成モデルのデプロイと、既定値(3つのエイリアス)の設定。未設定だとエラーになる。<strong>Cognitive Services User</strong> ロールも要る。</li>
+<li><strong>認証はテストならAPIキー可、ただしキーやエンドポイントは記録・リポジトリに残さない</strong>。</li>
+<li>結果は<strong>最大24時間CU側に保持</strong>される。機密文書を使う場合は、削除(<code>delete_result</code>)するか、使ってよい範囲を確認する。</li>
+<li><strong>公式で未確認だった項目を、実測で確認する</strong>(<code>09</code> の 8章)。</li>
+</ol>
+<h2 id="d07-5-判断の目安">5. 判断の目安</h2>
+<ul>
+<li><strong>候補を絞る基準</strong>: 日本語の縦書き・スキャン・表で、L1を下回る候補は外す。</li>
+<li><strong>軸を決める基準</strong>: 型を広くカバーし、L2に届く観点が多い候補を軸にする。</li>
+<li><strong>組み合わせの検討</strong>: 単独で全型をカバーできない場合は、型ごとに別の候補を使う構成(型の判定→処理プロファイル切り替え)を検討する。</li>
+<li><strong>図・地図・図面</strong>: 到達度の記録が目的。届かなくても、要件割れとは扱わない。</li>
+</ul>
+<h2 id="d07-6-確認が必要なこと実測の前に">6. 確認が必要なこと(実測の前に)</h2>
+<ol>
+<li>サンプルとして外部サービスに送ってよい文書の範囲(機密区分)</li>
+<li>各サービスの試用アカウント・APIの用意(Azure は利用許可済み。Google・Mistral は候補から外したため不要)</li>
+<li>実測を行う担当(精度を触って確認するのは、あなたの側という理解でよいか)</li>
+<li>結果の共有のしかた(この表をどこに置くか)</li>
+<li>Foundry リソースの事前設定(モデルのデプロイ、既定値、ロール)が済んでいるか</li>
+<li>結果をCU側に残してよいか(最大24時間の保持)、サンプルの機密区分との関係</li>
+</ol></section><section class="doc" id="doc-08"><span class="docno">08_ 出力スキーマ案.md</span><h1 id="d08-出力スキーマ案第1版">出力スキーマ案(第1版)</h1>
+<p>作成日: 2026-12-02 / 状態: たたき台(項目名・構造は仮)
+位置づけ: <code>05</code> のS3(出力様式)・S4(追跡)に対応。RAG向けを最優先で具体化し、DB向け・エージェント向けは骨格のみ。</p>
+<h2 id="d08-1-設計方針">1. 設計方針</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方針</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>共通の外枠</td>
+<td>3つの出口で共通する情報(文書・出所・権限・処理情報)を、同じ形で持つ</td>
+</tr>
+<tr>
+<td>追跡を最初から</td>
+<td>すべての出力単位が、元ファイル・ページ・位置・処理方式に遡れる</td>
+</tr>
+<tr>
+<td>権限は入れ物だけ</td>
+<td>欄は必ず存在し、第1段階では空または「全員可」</td>
+</tr>
+<tr>
+<td>取れなかったことを隠さない</td>
+<td>構造や図を取れなかった場合、出力に<strong>品質フラグ</strong>で残す(黙って崩れない)</td>
+</tr>
+<tr>
+<td>方式に依存しない</td>
+<td>読み取り方式を差し替えても、出力の形が変わらない</td>
+</tr>
+<tr>
+<td>版を持つ</td>
+<td>スキーマ自体にバージョンを付ける</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d08-2-全体像">2. 全体像</h2>
+<pre><code>[文書]  document            … 1ファイル=1件
+  └─ [ブロック] blocks       … 読み取り結果の最小単位(見出し・段落・表・図 など)。中間ストアに保存
+        ├─→ [RAG] chunks     … ブロックを束ねた検索単位
+        ├─→ [DB]  records    … 項目抽出の結果(将来)
+        └─→ [Agent] view     … 文書全体の整形ビュー(将来)
+</code></pre>
+<ul>
+<li><strong>ブロック</strong>を中間ストアの正とし、出口ごとの出力はそこから作る。方式やチャンク設定を変えても、読み取りからやり直さずに再生成できる(<code>03</code>・<code>01</code> の方針)。</li>
+</ul>
+<h2 id="d08-3-共通項目">3. 共通項目</h2>
+<h3 id="d08-31-document文書">3.1 document(文書)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>doc_id</td>
+<td>文書を一意に識別するID</td>
+<td><code>doc_8f3a…</code></td>
+</tr>
+<tr>
+<td>source</td>
+<td>取り込み元(種別・場所)</td>
+<td><code>{type:"sharepoint", uri:"…"}</code></td>
+</tr>
+<tr>
+<td>file_name / file_type</td>
+<td>ファイル名、形式</td>
+<td><code>要件定義書_v2.docx</code> / <code>docx</code></td>
+</tr>
+<tr>
+<td>title</td>
+<td>文書タイトル(取れれば)</td>
+<td></td>
+</tr>
+<tr>
+<td>version</td>
+<td>文書の版(取れれば)</td>
+<td><code>2.1</code></td>
+</tr>
+<tr>
+<td>modified_at</td>
+<td>元ファイルの更新日時</td>
+<td></td>
+</tr>
+<tr>
+<td>doc_type</td>
+<td>文書の型の判定結果(<code>03</code> のT1〜T7。複数可)</td>
+<td><code>["T2","T3"]</code></td>
+</tr>
+<tr>
+<td>language</td>
+<td>主な言語</td>
+<td><code>ja</code></td>
+</tr>
+<tr>
+<td>permissions</td>
+<td><strong>権限欄</strong>(下記)</td>
+<td></td>
+</tr>
+<tr>
+<td>processing</td>
+<td>処理情報(下記)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d08-32-permissions権限欄">3.2 permissions(権限欄)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mode</td>
+<td><code>none</code>(権限未設定)/ <code>acl</code>(権限あり)</td>
+</tr>
+<tr>
+<td>allowed_principals</td>
+<td>閲覧を許可する主体(ユーザー・グループのID)。第1段階は空</td>
+</tr>
+<tr>
+<td>sensitivity</td>
+<td>機密区分。第1段階は空</td>
+</tr>
+<tr>
+<td>source_acl_ref</td>
+<td>取り込み元の権限情報への参照(取得できる場合)</td>
+</tr>
+</tbody>
+</table></div>
+<p>第1段階では <code>mode: "none"</code> を入れる。欄の形は変えず、第2段階で値を入れる。</p>
+<h3 id="d08-33-processing処理情報">3.3 processing(処理情報)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pipeline_version</td>
+<td>前処理基盤のバージョン</td>
+</tr>
+<tr>
+<td>extractor</td>
+<td>読み取り方式と版(例: <code>azure-cu/prebuilt-layout@2026-06-01</code>)</td>
+</tr>
+<tr>
+<td>chunker</td>
+<td>チャンク化の方式と設定(例: <code>structure+recursive, max_tokens=512</code>)</td>
+</tr>
+<tr>
+<td>processed_at</td>
+<td>処理日時</td>
+</tr>
+<tr>
+<td>status</td>
+<td><code>ok</code> / <code>partial</code> / <code>failed</code></td>
+</tr>
+<tr>
+<td>quality_flags</td>
+<td>文書全体の品質フラグ(下記)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d08-34-provenance出所追跡出力単位ごと">3.4 provenance(出所・追跡。出力単位ごと)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>doc_id</td>
+<td>元文書</td>
+</tr>
+<tr>
+<td>pages</td>
+<td>該当ページ(複数可)</td>
+</tr>
+<tr>
+<td>regions</td>
+<td>ページ内の位置(座標の矩形。取れる場合)</td>
+</tr>
+<tr>
+<td>block_ids</td>
+<td>元になったブロックのID</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d08-35-quality_flags品質フラグ">3.5 quality_flags(品質フラグ)</h3>
+<p>取れなかったこと・自信がないことを識別できるようにする。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>フラグ(案)</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ocr_low_confidence</code></td>
+<td>OCRの信頼度が低い</td>
+</tr>
+<tr>
+<td><code>table_structure_uncertain</code></td>
+<td>表の構造が崩れている可能性</td>
+</tr>
+<tr>
+<td><code>figure_not_interpreted</code></td>
+<td>図の中身は読めていない(画像参照のみ)</td>
+</tr>
+<tr>
+<td><code>reading_order_uncertain</code></td>
+<td>読み順に自信がない</td>
+</tr>
+<tr>
+<td><code>unsupported_content</code></td>
+<td>非対応の内容(図面・地図の空間情報など)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d08-4-blocks中間ストア">4. blocks(中間ストア)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>block_id</td>
+<td>ブロックID</td>
+</tr>
+<tr>
+<td>doc_id</td>
+<td>文書ID</td>
+</tr>
+<tr>
+<td>type</td>
+<td><code>heading</code> / <code>paragraph</code> / <code>list</code> / <code>table</code> / <code>figure</code> / <code>caption</code> / <code>header_footer</code> / <code>footnote</code> / <code>formula</code> ほか</td>
+</tr>
+<tr>
+<td>order</td>
+<td>文書内の読み順</td>
+</tr>
+<tr>
+<td>level</td>
+<td>見出しの階層(見出しの場合)</td>
+</tr>
+<tr>
+<td>text</td>
+<td>テキスト(Markdown)</td>
+</tr>
+<tr>
+<td>table</td>
+<td>表の場合: 行・列・見出し行・結合セル(構造データ)</td>
+</tr>
+<tr>
+<td>figure</td>
+<td>図の場合: 画像参照、説明文、図内テキスト。理想として、要素と関係(ノード・エッジ)、空間情報(座標・範囲など)の欄を<strong>予約</strong></td>
+</tr>
+<tr>
+<td>provenance</td>
+<td>ページ・位置</td>
+</tr>
+<tr>
+<td>confidence</td>
+<td>信頼度(取れれば)</td>
+</tr>
+<tr>
+<td>flags</td>
+<td>品質フラグ</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d08-5-RAG向け-chunks">5. RAG向け: chunks</h2>
+<h3 id="d08-51-項目">5.1 項目</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chunk_id</td>
+<td>チャンクID</td>
+</tr>
+<tr>
+<td>doc_id</td>
+<td>文書ID</td>
+</tr>
+<tr>
+<td>text</td>
+<td>検索対象のテキスト(Markdown。表は表のまま)</td>
+</tr>
+<tr>
+<td>text_for_embedding</td>
+<td>埋め込み用のテキスト(見出しパスを先頭に添えるなど、方式で変える場合)</td>
+</tr>
+<tr>
+<td>heading_path</td>
+<td>見出しパス(例: <code>["3 機能要件","3.2 認証"]</code>)</td>
+</tr>
+<tr>
+<td>section_number</td>
+<td>章番号(取れれば)</td>
+</tr>
+<tr>
+<td>chunk_type</td>
+<td><code>text</code> / <code>table</code> / <code>figure</code> / <code>mixed</code></td>
+</tr>
+<tr>
+<td>pages / regions</td>
+<td>出所(3.4)</td>
+</tr>
+<tr>
+<td>block_ids</td>
+<td>元ブロック</td>
+</tr>
+<tr>
+<td>refs</td>
+<td>文書内の参照(例: <code>[{"text":"3.2参照","target_chunk_id":"…"}]</code>)。取れなければ空</td>
+</tr>
+<tr>
+<td>doc</td>
+<td>文書情報の写し(title、version、modified_at、doc_type)。検索時の絞り込み用</td>
+</tr>
+<tr>
+<td>permissions</td>
+<td>権限欄(3.2の写し)</td>
+</tr>
+<tr>
+<td>custom_metadata</td>
+<td>アプリが付ける独自属性(S1のB4)</td>
+</tr>
+<tr>
+<td>flags</td>
+<td>品質フラグ</td>
+</tr>
+<tr>
+<td>token_count</td>
+<td>トークン数</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d08-52-例文章中心の文書の1チャンク">5.2 例(文章中心の文書の1チャンク)</h3>
+<pre><code class="language-json">{
+  &quot;schema_version&quot;: &quot;0.1&quot;,
+  &quot;chunk_id&quot;: &quot;doc_8f3a#c0042&quot;,
+  &quot;doc_id&quot;: &quot;doc_8f3a&quot;,
+  &quot;text&quot;: &quot;## 3.2 認証\nユーザーは社内アカウントでログインする。…&quot;,
+  &quot;heading_path&quot;: [&quot;3 機能要件&quot;, &quot;3.2 認証&quot;],
+  &quot;section_number&quot;: &quot;3.2&quot;,
+  &quot;chunk_type&quot;: &quot;text&quot;,
+  &quot;pages&quot;: [14, 15],
+  &quot;regions&quot;: [{&quot;page&quot;: 14, &quot;bbox&quot;: [72, 120, 520, 610]}],
+  &quot;block_ids&quot;: [&quot;b0311&quot;, &quot;b0312&quot;, &quot;b0313&quot;],
+  &quot;refs&quot;: [{&quot;text&quot;: &quot;5.1参照&quot;, &quot;target_chunk_id&quot;: &quot;doc_8f3a#c0077&quot;}],
+  &quot;doc&quot;: {&quot;title&quot;: &quot;要件定義書&quot;, &quot;version&quot;: &quot;2.1&quot;, &quot;modified_at&quot;: &quot;2026-11-20&quot;, &quot;doc_type&quot;: [&quot;T2&quot;]},
+  &quot;permissions&quot;: {&quot;mode&quot;: &quot;none&quot;, &quot;allowed_principals&quot;: [], &quot;sensitivity&quot;: null},
+  &quot;custom_metadata&quot;: {},
+  &quot;flags&quot;: [],
+  &quot;token_count&quot;: 412
+}
+</code></pre>
+<h3 id="d08-53-チャンク化の方針初期案">5.3 チャンク化の方針(初期案)</h3>
+<ul>
+<li>基本は<strong>構造単位(見出し)を境界</strong>にし、長すぎる場合は再帰分割(目安300〜512トークン)する(<code>01</code> の調査から)。</li>
+<li><strong>表は分割せず1チャンク</strong>を基本にする。大きい表は、分割後も見出し行を各チャンクに付ける。</li>
+<li><strong>図は、説明文を持つチャンク</strong>として、元の図の画像参照と対応づける。</li>
+<li>チャンク設定は<strong>設定で変えられる</strong>(S1のB2)。方式の比較が、読み取りのやり直しなしでできる(blocksから再生成)。</li>
+</ul>
+<h2 id="d08-6-DB向け-records骨格">6. DB向け: records(骨格)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>record_id / doc_id</td>
+<td>ID</td>
+</tr>
+<tr>
+<td>schema_name</td>
+<td>項目定義の名前(例: <code>invoice</code>)</td>
+</tr>
+<tr>
+<td>fields</td>
+<td>項目ごとの <code>{name, value, type, confidence, provenance}</code></td>
+</tr>
+<tr>
+<td>tables</td>
+<td>表データの場合: 行×列、見出し行、列の型</td>
+</tr>
+<tr>
+<td>flags</td>
+<td>品質フラグ</td>
+</tr>
+<tr>
+<td>permissions</td>
+<td>権限欄</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>各項目に<strong>根拠位置(provenance)と信頼度</strong>を付ける(S2・S3の条件)。</li>
+<li>項目定義(スキーマ)は、文書の種類ごとに別途定義する。今回は対象外。</li>
+</ul>
+<h2 id="d08-7-エージェント向け-view骨格">7. エージェント向け: view(骨格)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>doc_id</td>
+<td>文書ID</td>
+</tr>
+<tr>
+<td>outline</td>
+<td>章立て(見出しパスとページ)</td>
+</tr>
+<tr>
+<td>summary</td>
+<td>要約(生成する場合は、生成したことと元の範囲を記録)</td>
+</tr>
+<tr>
+<td>sections</td>
+<td>章ごとのテキストへの参照(必要な章だけ取得できる単位)</td>
+</tr>
+<tr>
+<td>doc</td>
+<td>文書情報(title、version、modified_at、出所)</td>
+</tr>
+<tr>
+<td>permissions</td>
+<td>権限欄</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>要約など<strong>生成した内容には、生成物であることと元の範囲を必ず記録する</strong>(元の文書の情報と区別できるように)。</li>
+</ul>
+<h2 id="d08-8-図地図図面の予約欄">8. 図・地図・図面の予約欄</h2>
+<p>理想(要素と関係の構造化、空間情報)に備え、<strong>欄だけを先に用意</strong>する。第1段階では空でよい。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>欄</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>figure.elements</td>
+<td>図の要素(ノード、記号、地物)のリスト。ラベル・種別・位置</td>
+</tr>
+<tr>
+<td>figure.relations</td>
+<td>要素間の関係(エッジ)。方向を含む</td>
+</tr>
+<tr>
+<td>figure.spatial</td>
+<td>座標系、縮尺、範囲、要素の座標(取れる場合)</td>
+</tr>
+<tr>
+<td>figure.native_ref</td>
+<td>ネイティブ形式(SVG・DXF・GeoJSON等)が手元にある場合の参照</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d08-9-未決事項要確認">9. 未決事項・要確認</h2>
+<ol>
+<li><strong>IDの付け方</strong>【仮決定: 安定IDにする】
+   - <code>doc_id</code> は<strong>取り込み元の場所(URIなど)から決める</strong>。改版されても同じ文書として扱い、版は <code>version</code> で区別する
+   - <code>chunk_id</code> は<strong>doc_idと内容のハッシュから決める</strong>。内容が変わらないチャンクは同じIDになり、再処理でも上書きでき、変わったものだけを差し替えられる(埋め込みの再計算も省ける)
+   - 理由: 差分更新と、削除・差し替えの反映(<code>02</code>のD2・D3)で効く。連番IDだと、途中に1つ挿入されただけで後続が全部変わる</li>
+<li><strong>スキーマ名と項目名</strong>: 日本語か英語か。開発部隊の慣習に合わせる</li>
+<li><strong>出力の渡し方</strong>【仮決定: JSONを標準にし、インデックス投入は出口側の変換にする】
+   - 標準はこのスキーマのJSON(API応答でもファイルでも同じ形)
+   - 検索基盤(Azure AI Search 等)への投入は、JSONを基盤の形式に変換する<strong>別の部品</strong>として用意する
+   - 理由: 検索基盤が未定で、複数のアプリが組み込む想定のため。スキーマを基盤に依存させず、検索基盤を変えても前処理を直さずに済む</li>
+<li><strong>中間ストアの置き場所と形式</strong>: 実装の設計時に決める</li>
+<li><strong>DB向けの項目定義</strong>: 文書の種類ごとに、誰が・どこで定義するか</li>
+<li><strong>品質フラグの一覧</strong>: 実測で出てくる失敗の種類に合わせて整える(<code>07</code> の記録から)</li>
+<li>検索基盤(Azure AI Search 等)のインデックス項目との対応づけ(今回は未調査)</li>
+</ol></section><section class="doc" id="doc-09"><span class="docno">09_ 実測記録シート.md</span><h1 id="d09-実測記録シート">実測記録シート</h1>
+<p>実施者: 　　　　　 / 開始日: 　　　　　 / 関連: <code>04</code>(物差し)、<code>07</code>(実測計画)</p>
+<h2 id="d09-0-凡例">0. 凡例</h2>
+<p><strong>段階</strong>: <code>L0</code> 取れない / <code>L1</code> 最低ライン(欠落なく取れる。構造は崩れてよい) / <code>L2</code> 目標(構造が保たれ、そのまま組み込める) / <code>L3</code> 理想
+<strong>対象外</strong>: その型・サンプルに該当しない観点は <code>-</code>、試していないものは空欄
+<strong>観点</strong>: 文字 / 構造 / 表 / 図 / メタ(メタデータ)/ 参照 / 空間 / 追跡
+<strong>失敗の種類(コード)</strong>: <code>欠落</code> <code>誤認</code> <code>順序</code> <code>表崩れ</code> <code>幻覚</code> <code>構造消失</code> <code>図未解釈</code> <code>その他</code></p>
+<h2 id="d09-1-サンプル一覧">1. サンプル一覧</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>型</th>
+<th>ファイル名(機密に注意)</th>
+<th>形式</th>
+<th>ページ数</th>
+<th>含まれる性質(縦書き・スキャン・結合セル・手書き等)</th>
+<th>正解を作った範囲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S01</td>
+<td>T2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S02</td>
+<td>T2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S03</td>
+<td>T3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S04</td>
+<td>T4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S05</td>
+<td>T1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S06</td>
+<td>日本語の弱点</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S07</td>
+<td>T5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d09-2-結果サンプル候補ごとに1行">2. 結果(サンプル×候補ごとに1行)</h2>
+<p>候補: <code>CU-L</code>=Content Understanding <code>prebuilt-layout</code> / <code>CU-DS</code>=同 <code>prebuilt-documentSearch</code> / <code>CU-R</code>=同 <code>prebuilt-read</code> / <code>CU-DOM</code>=同 ドメイン特化(設定欄にアナライザIDを書く) / <code>CU-CUS</code>=同 カスタムアナライザ / <code>DI</code>=Document Intelligence / <code>DOCL</code>=Docling / <code>NDL</code>=NDLOCR-Lite</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>サンプル</th>
+<th>候補</th>
+<th>設定(モデル・版)</th>
+<th>文字</th>
+<th>構造</th>
+<th>表</th>
+<th>図</th>
+<th>メタ</th>
+<th>参照</th>
+<th>空間</th>
+<th>追跡</th>
+<th>処理時間</th>
+<th>コスト概算</th>
+<th>失敗の種類</th>
+<th>所見</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S01</td>
+<td>CU-L</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S01</td>
+<td>DI</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S01</td>
+<td>DOCL</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S01</td>
+<td>CU-DS</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>(行は必要に応じて増やす。まず <code>CU-L</code> と <code>CU-DS</code> で全サンプルを一周する。設定欄には APIバージョン(原則 <code>2025-11-01</code>)と、同期/非同期の別を書く)</p>
+<h3 id="d09-25-CUの利用量usageと待ち時間">2.5 CUの利用量(<code>usage</code>)と待ち時間</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>サンプル</th>
+<th>候補</th>
+<th>ページ数</th>
+<th>同期/非同期</th>
+<th>待ち時間</th>
+<th>documentPagesMinimal</th>
+<th>documentPagesBasic</th>
+<th>documentPagesStandard</th>
+<th>contextualizationTokens</th>
+<th>モデルのトークン(入力/出力)</th>
+<th>概算コスト</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S01</td>
+<td>CU-L</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S01</td>
+<td>CU-DS</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>CU-L</code>(<code>layout</code>)は言語モデル不要のため、contextualization とモデルのトークンは0のはず。0でなければ備考に書く。</li>
+<li>モデルのトークンは Foundry 側に出る。CUの請求とは別に確認する。</li>
+</ul>
+<h2 id="d09-3-失敗ログ気づいた失敗を1件ずつ">3. 失敗ログ(気づいた失敗を1件ずつ)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>サンプル</th>
+<th>候補</th>
+<th>ページ・箇所</th>
+<th>失敗の種類</th>
+<th>内容</th>
+<th>影響(AIに渡すとどうなるか)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d09-4-型ごとの総括一周ごとに更新">4. 型ごとの総括(一周ごとに更新)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>届いた段階(観点別の要約)</th>
+<th>有力な候補</th>
+<th>課題・近づける検討が必要なもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2 文章中心</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>T3 表中心</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>T4 図中心</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>T1 定型帳票</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>T5 地図・図面</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>日本語の弱点(縦書き・スキャン・手書き)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d09-5-物差し04で合わなかった点">5. 物差し(<code>04</code>)で合わなかった点</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型・観点</th>
+<th>段階</th>
+<th>問題(曖昧・過剰・不足)</th>
+<th>直す案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d09-6-運用面の気づき">6. 運用面の気づき</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>候補</th>
+<th>出力形式・APIの使いやすさ</th>
+<th>エラーの出方</th>
+<th>制限(サイズ・ページ数・レート)</th>
+<th>その他</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CU</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d09-7-持ち帰るものチェック">7. 持ち帰るもの(チェック)</h2>
+<ul>
+<li class="task"><input type="checkbox" disabled> 型×観点ごとの到達度(2・4)</li>
+<li class="task"><input type="checkbox" disabled> 失敗の種類と件数(3)→ <code>08</code> の品質フラグの整理に使う</li>
+<li class="task"><input type="checkbox" disabled> コストと処理時間の概算(2)</li>
+<li class="task"><input type="checkbox" disabled> 物差しの修正点(5)</li>
+<li class="task"><input type="checkbox" disabled> CUの利用量と待ち時間(2.5)</li>
+<li class="task"><input type="checkbox" disabled> 公式仕様で未確認だった項目の確認結果(8)</li>
+</ul>
+<h2 id="d09-8-公式仕様で未確認だった項目の確認欄1011-より">8. 公式仕様で未確認だった項目の確認欄(<code>10</code>・<code>11</code> より)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>確認すること</th>
+<th>結果</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>縦書きの文書を正しく読めるか(公式に記載なし)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>prebuilt-read</code> / <code>prebuilt-layout</code> は Markdown を返すか</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>prebuilt-documentSearch</code> は、GA(<code>2025-11-01</code>)で使えるか</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>段落・図・表の単位で、位置(座標)が取れるか(追跡の粒度)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>図の切り出し画像・座標の形式</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>図の mermaid.js / chart.js 化の精度(ノード・エッジの正しさ)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>表の多段見出し・ページ跨ぎ表の扱い</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>8</td>
+<td>日本の帳票に、ドメイン特化アナライザ(<code>invoice</code>、<code>receipt</code> など)が合うか</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>prebuilt-procurement</code> の振り分け先と、日本の調達書類での動き</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>documentSearch</code> のチャンク出力は、そのまま使えるか、自前チャンク化のほうがよいか</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>11</td>
+<td>要約・図の説明など生成された内容に、誤り(幻覚)がないか</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>12</td>
+<td>スキャン・手書き・斜め/低解像度での動き</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>13</td>
+<td>同期(5ページまで)と非同期の動き、待ち時間</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>14</td>
+<td>結果の保持(最大24時間)と削除の動作</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div></section><section class="doc" id="doc-10"><span class="docno">10_ CU公式仕様メモ.md</span><h1 id="d10-Azure-AI-Content-Understanding-公式仕様メモ文書機能">Azure AI Content Understanding 公式仕様メモ(文書機能)</h1>
+<p>確認日: 2026-12-02 / 根拠: Microsoft Learn の公開ページ(末尾に一覧)。ページに記載がないことは「記載なし」とし、推測で埋めていない。
+注意: 概要・制限・言語/リージョン・料金・アナライザ一覧の確認が中心。<strong>スキーマ(項目定義)の文法と、根拠位置の出力形式は未読</strong>。プレイグラウンドの例は社内サインインが必要なため未確認。</p>
+<h2 id="d10-1-アナライザの違いRAG向けの前処理で関係するもの">1. アナライザの違い(RAG向けの前処理で関係するもの)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>アナライザ</th>
+<th>返すもの</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prebuilt-read</code></td>
+<td>単語、段落、数式、バーコード(基本のOCR)</td>
+<td>レイアウト解析なし。言語モデル不要</td>
+</tr>
+<tr>
+<td><code>prebuilt-layout</code></td>
+<td>単語、段落、<strong>表</strong>、<strong>図</strong>(種類の検出と位置。PDFのみ)、セクション・書式などの構造、ハイパーリンク、注釈(デジタルPDFのみ)</td>
+<td>署名検出は <code>2026-06-01-preview</code> のみ。言語モデル不要</td>
+</tr>
+<tr>
+<td><code>prebuilt-digitalParse</code></td>
+<td>デジタルPDFなどの内部構造から直接取り出す</td>
+<td>スキャン画像には read/layout を使う</td>
+</tr>
+<tr>
+<td><strong><code>prebuilt-documentSearch</code></strong></td>
+<td>段落・表・図の抽出に加え、<strong>図の詳細な説明文</strong>(PDF・画像のみ)、<strong>チャートは chart.js、図表は mermaid.js 形式</strong>(PDF・画像のみ)、手書き注釈、文書全体の一段落要約、<strong>埋め込み用のチャンク出力</strong>(固定サイズとレイアウト考慮の意味的分割に対応)</td>
+<td><strong>RAGの文書取り込みで推奨</strong>と公式が記載</td>
+</tr>
+<tr>
+<td><code>prebuilt-invoice</code> / <code>-receipt</code> / <code>-contract</code> / <code>-idDocument</code> ほか</td>
+<td>ドメイン特化の項目抽出</td>
+<td>定型書類向け</td>
+</tr>
+<tr>
+<td><code>prebuilt-documentFieldSchema</code> / <code>-documentFields</code></td>
+<td>スキーマ案の提案 / キーと値の抽出</td>
+<td>ユーティリティ</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Markdown出力: <code>documentSearch</code> に「layout as markdown」とあり、概要には「clean Markdown」とある。<strong>read/layout が Markdown を返すかは、読んだページでは明記なし</strong>(実測で確認)。</li>
+<li>基底アナライザ(<code>prebuilt-document</code> など)から、自分用のアナライザを作れる。<strong>prebuilt の定義は API バージョン間で変わり得るため、本番ではコピーして使うことが推奨</strong>されている。</li>
+</ul>
+<h2 id="d10-2-入力と制限">2. 入力と制限</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>形式</th>
+<th>同期</th>
+<th>非同期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PDF、TIFF、JPEG、PNG、BMP、HEIF/HEIC</td>
+<td>10MB以下、<strong>5ページ以下</strong></td>
+<td>200MB以下、<strong>2000ページ以下</strong></td>
+</tr>
+<tr>
+<td>DOCX、XLSX、PPTX ほかOffice系</td>
+<td>10MB以下、3万文字以下</td>
+<td>200MB以下、1000万文字以下</td>
+</tr>
+<tr>
+<td>TXT、HTML、MD、RTF、XML、JSON、CSV など</td>
+<td>10MB以下、3万文字以下</td>
+<td>200MB以下、1000万文字以下</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>同期で5ページを超えると、<strong>最初の5ページだけ</strong>が処理される(ページ範囲の指定は可)。</li>
+<li>画像の解像度: 50×50〜1万×1万ピクセル。</li>
+<li>全体: 1分あたり1,000ページ/画像、1分あたり3,000操作(Standard S0)。同時実行数の記載は見つからず。</li>
+<li><strong>設計への影響</strong>: 5ページを超える文書のオンデマンド処理(<code>02</code> のA1)は、<strong>非同期を前提</strong>にする。</li>
+</ul>
+<h2 id="d10-3-日本語リージョンデータ">3. 日本語・リージョン・データ</h2>
+<ul>
+<li><strong>日本語(<code>ja</code>)</strong>: OCR対応言語に含まれる。<strong>手書き文字の対応言語にも含まれる</strong>。</li>
+<li><strong>縦書き</strong>: 読んだ3ページでは<strong>記載なし</strong>。実測で確認する。</li>
+<li><strong>リージョン</strong>: <strong><code>japaneast</code></strong> を含む(他に eastus、westeurope など)。</li>
+<li><strong>データ</strong>: 保存データは選択リージョンに置かれる。処理場所(processing location)を指定できる。日本東部での処理の詳細(データゾーン等)は未確認。</li>
+<li>プライバシー・データ保護のページは未読(<code>ai-foundry/responsible-ai/content-understanding/data-privacy</code>)。</li>
+</ul>
+<h2 id="d10-4-提供状態GA--プレビュー">4. 提供状態(GA / プレビュー)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>APIバージョン</th>
+<th>状態</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2025-11-01</code></td>
+<td><strong>GA</strong></td>
+<td>実測の基本線にする</td>
+</tr>
+<tr>
+<td><code>2026-06-01-preview</code></td>
+<td><strong>プレビュー</strong>(SLAなし、本番非推奨と明記)</td>
+<td>署名検出、agentic モード(1リクエスト1ファイル)、read/layout がメタデータを返す(GAは digitalParse のみ)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d10-5-図地図図面">5. 図・地図・図面</h2>
+<ul>
+<li><code>layout</code>: 図の種類(チャート、図表、写真、アイコンなど)の検出と位置(PDFのみ)。</li>
+<li><code>documentSearch</code>: 図の説明文、チャートの chart.js 化、図表の mermaid.js 化(PDF・画像のみ)。</li>
+<li><strong>画像の切り出し、座標の具体的な形式</strong>: 記載なし。</li>
+<li><strong>地図・図面(CAD等)</strong>: 記載なし。</li>
+<li>示唆: <code>mermaid.js</code> 化は、<code>03</code>・<code>04</code> の「図(T4)でノード・エッジまで構造化」に近い機能。<strong>実測で最初に見る価値が高い</strong>。</li>
+</ul>
+<h2 id="d10-6-表">6. 表</h2>
+<ul>
+<li>「結合セル(spanning cells)と複数ページにまたがる表」に対応すると記載(概要)。</li>
+<li>見出し階層はセクションの階層として記載。表の多段見出しの扱い、ページ跨ぎ表の結合方法の詳細は記載なし(実測で確認)。</li>
+</ul>
+<h2 id="d10-7-料金の仕組み">7. 料金の仕組み</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>構成</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内容抽出(文書は1,000ページ単位)</td>
+<td><strong>Minimal</strong>(DOCX・XLSX・HTML・TXT など、OCRもレイアウト処理も不要)/ <strong>Basic</strong>(画像ベースでOCRのみ)/ <strong>Standard</strong>(画像ベースでレイアウト解析まで)。<strong>アナライザ名ではなく、実際に行われた処理で決まる</strong></td>
+</tr>
+<tr>
+<td>Contextualization(生成機能を使う場合)</td>
+<td>1ページあたり1,000トークン。standard は100万トークンあたり$1、advanced は$3</td>
+</tr>
+<tr>
+<td>生成モデルのトークン</td>
+<td>Foundry側のモデルデプロイに対する入出力トークン。<strong>Content Understanding の請求には含まれず、Foundry側に出る</strong></td>
+</tr>
+<tr>
+<td>その他</td>
+<td>埋め込み(学習でラベル付きデータを使う場合のみ)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>read</code> と <code>layout</code> は言語モデル不要で、contextualization 課金なし。<code>documentSearch</code> は contextualization 課金がかかる。</li>
+<li><strong>内容抽出の単価そのものは、このページに記載なし</strong>(Azureの料金ページを参照)。</li>
+<li>400エラーなどで失敗した場合、内容抽出と contextualization は課金されない(Foundryの補完呼び出しが成功していた分は別)。</li>
+<li><strong>見積もりの手順(公式)</strong>: 実際のファイルで小さくテストし、API応答の <code>usage</code>(例: <code>documentPagesStandard</code>、<code>contextualizationTokens</code>、モデルごとの <code>tokens</code>)を確認して単価を掛ける。</li>
+<li>生成モデルを変えても、内容抽出と contextualization の料金は変わらない。コスト最適化として、mini モデル、globalデプロイ、根拠位置(source grounding)・信頼度(confidence)を必要なときだけ有効にすること、が挙げられている(有効にするとトークンが増える)。</li>
+</ul>
+<h2 id="d10-8-Document-Intelligence-との使い分け公式の説明">8. Document Intelligence との使い分け(公式の説明)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>場面</th>
+<th>公式の推奨</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OCR・レイアウト抽出のみ</td>
+<td><strong>CU <code>prebuilt-read</code> / <code>prebuilt-layout</code></strong>(理由:「Lower cost and richer layout extractions」)</td>
+</tr>
+<tr>
+<td>マルチモーダル、RAG前処理</td>
+<td>CU(prebuilt または custom)</td>
+</tr>
+<tr>
+<td>請求書・領収書・ID・税務・住宅ローンなどの定型書類</td>
+<td>DI の prebuilt モデル</td>
+</tr>
+<tr>
+<td>契約書などの半構造化・非構造化</td>
+<td>CU <code>prebuilt-contract</code></td>
+</tr>
+<tr>
+<td>ラベルなしの自由記述の抽出</td>
+<td>CU custom(zero-shot または knowledge source)</td>
+</tr>
+<tr>
+<td>ラベル付きで高度に構造化された文書</td>
+<td>DI custom モデル(最低5サンプル程度)</td>
+</tr>
+<tr>
+<td><strong>オンプレ・エアギャップ環境</strong></td>
+<td><strong>DI containers(現時点で唯一の選択肢)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>CUは、DIの機能も含めた統合サービスとして説明されている。既にDIを本番で使っている場合、API・エンドポイント・SDK・課金は変わらず、移行は不要。</li>
+<li>生成AI・LLMを使うCUは「多様なレイアウト、マルチモーダル、推論が必要な項目」向き。DIは「一般的なテンプレートで一貫性、低レイテンシ、実績ある精度が重要な場合」向き。</li>
+</ul>
+<h2 id="d10-9-実測計画07への影響">9. 実測計画(<code>07</code>)への影響</h2>
+<ol>
+<li><strong>アナライザを分けて試す</strong>: 同じサンプルを <code>prebuilt-layout</code> と <code>prebuilt-documentSearch</code> の両方で通し、差(図の説明、チャンク、要約)を見る。<code>read</code> は文字だけの確認用。</li>
+<li><strong>GA版(<code>2025-11-01</code>)を基本線</strong>にする。プレビューの機能(署名検出、agentic)は別枠で記録する。</li>
+<li><strong>同期/非同期</strong>: 5ページを超えるサンプルは非同期で回す。オンデマンドの待ち時間も記録する。</li>
+<li><strong>コストは <code>usage</code> を記録</strong>する(<code>09</code> のコスト欄に、メーターごとのページ数とトークン数を書く)。</li>
+<li><strong>縦書き</strong>を、サンプルに必ず含める(公式に記載なしのため)。</li>
+<li><strong>Markdown出力の有無</strong>(read/layout)と、<strong>図の座標・切り出しの形式</strong>、<strong>根拠位置の形式</strong>を、実測で確認する項目に加える。</li>
+<li><strong>DIとの比較の位置づけ</strong>: 公式は「OCR・レイアウトのみならCU」と推奨している。DIは、<strong>定型帳票(T1)のprebuilt</strong>と、<strong>オンプレ・閉域が必要になった場合の手段</strong>として比較する。</li>
+</ol>
+<h2 id="d10-10-未確認次に読むもの">10. 未確認(次に読むもの)</h2>
+<ul>
+<li>スキーマ(項目定義)の書き方、型、extraction/classification/generation の違い(tutorial「create-custom-analyzer」)</li>
+<li>根拠位置(source grounding)の出力形式</li>
+<li>対応する生成モデルの一覧(service-limits の「Supported generative models」)</li>
+<li>データ・プライバシーのページ(日本東部の処理場所、データゾーン)</li>
+<li>内容抽出の単価(Azureの料金ページ)</li>
+<li>プレイグラウンドのサンプル(社内サインイン後の画面。内容をテキストやスクリーンショットで共有してもらえれば反映する)</li>
+</ul>
+<h2 id="d10-読んだページ">読んだページ</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview">Document overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/service-limits">Service limits</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/language-region-support">Language and region support</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers">Prebuilt analyzers</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/pricing-explainer">Pricing explainer</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/choosing-right-ai-tool">Choosing the right AI tool</a></li>
+</ul></section><section class="doc" id="doc-11"><span class="docno">11_ CUアナライザカタログと組み方.md</span><h1 id="d11-Content-Understanding-アナライザカタログと組み方第1版">Content Understanding: アナライザカタログと組み方(第1版)</h1>
+<p>確認日: 2026-12-02 / 根拠: Microsoft Learn(prebuilt-analyzers、更新表記2026-10-29)、Python SDK の README(GitHub)、REST クイックスタート。
+注意: ページに記載のないことは「記載なし」「要確認」とした。<strong>コードは公式の記載を組み合わせたもので、実行は未確認</strong>。エンドポイントやキーは、すべてプレースホルダに置き換えている(実際の値はリポジトリに入れない)。</p>
+<h2 id="d11-1-アナライザカタログユニークID-92件">1. アナライザカタログ(ユニークID 92件)</h2>
+<p>ページ上の一覧と照合済み(取りこぼしなし)。ページはアナライザ単位の<strong>提供状態(GA/プレビュー)・APIバージョン・日本語対応を書いていない</strong>(プレビューと明記があるのは5件のみ)。</p>
+<h3 id="d11-11-内容抽出基底RAGユーティリティ13件">1.1 内容抽出・基底・RAG・ユーティリティ(13件)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>分類</th>
+<th>ID</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内容抽出</td>
+<td><code>prebuilt-read</code></td>
+<td>基本OCR(単語、段落、数式、バーコード)。レイアウト解析なし</td>
+</tr>
+<tr>
+<td>内容抽出</td>
+<td><code>prebuilt-layout</code></td>
+<td>単語、図、段落、表、構造、ハイパーリンク、注釈、図の種類(PDFのみ)。署名検出は <code>2026-06-01-preview</code> のみ</td>
+</tr>
+<tr>
+<td>内容抽出</td>
+<td><code>prebuilt-digitalParse</code></td>
+<td>電子ファイルの内部構造から直接抽出。スキャンには不向き</td>
+</tr>
+<tr>
+<td>基底</td>
+<td><code>prebuilt-document</code> / <code>-image</code> / <code>-audio</code> / <code>-video</code></td>
+<td>カスタムアナライザの親(<code>baseAnalyzerId</code>)。この4つだけが派生元にできる</td>
+</tr>
+<tr>
+<td>RAG向け</td>
+<td><code>prebuilt-documentSearch</code></td>
+<td>文書・画像向け。図の説明文、chart.js / mermaid.js 化、手書き注記、一段落の要約、埋め込み用チャンク(固定サイズ・レイアウト考慮の両方)</td>
+</tr>
+<tr>
+<td>RAG向け</td>
+<td><code>prebuilt-imageSearch</code> / <code>-audioSearch</code> / <code>-videoSearch</code></td>
+<td>画像の説明/音声・動画の文字起こしと要約/動画の分割(今回は対象外)</td>
+</tr>
+<tr>
+<td>ユーティリティ</td>
+<td><code>prebuilt-documentFieldSchema</code></td>
+<td>文書からフィールドスキーマを提案(新しい文書種の構造探索)</td>
+</tr>
+<tr>
+<td>ユーティリティ</td>
+<td><code>prebuilt-documentFields</code></td>
+<td>キーと値の抽出(対応する定義がない場合に内部で使用)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d11-12-ドメイン特化79件">1.2 ドメイン特化(79件)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>分類</th>
+<th>ID(件数)</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>調達書類(8)</td>
+<td><code>prebuilt-procurement</code>(<strong>合成</strong>)</td>
+<td>調達書類を<strong>分類し、適切なアナライザに振り分けて</strong>抽出する合成アナライザ。<strong>振り分け先の一覧はページに記載なし</strong>(スキーマのGitHubに記載の見込み、未読)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>prebuilt-invoice</code></td>
+<td>請求書、公共料金請求書、販売注文書、発注書</td>
+</tr>
+<tr>
+<td></td>
+<td><code>prebuilt-receipt</code>、<code>.generic</code>、<code>.hotel</code></td>
+<td>小売・飲食の領収書、一般の領収書、ホテルの領収書</td>
+</tr>
+<tr>
+<td></td>
+<td><code>prebuilt-utilityBill</code>、<code>prebuilt-purchaseOrder</code>、<code>prebuilt-creditMemo</code></td>
+<td>公共料金請求書(電気・水道・ガス・通信)、発注書、クレジットメモ</td>
+</tr>
+<tr>
+<td>法務(1)</td>
+<td><code>prebuilt-contract</code></td>
+<td>事業契約と合意書</td>
+</tr>
+<tr>
+<td>本人確認(4)</td>
+<td><code>prebuilt-idDocument</code>、<code>.generic</code>、<code>.passport</code>、<code>prebuilt-healthInsuranceCard.us</code></td>
+<td>免許証・ID・パスポート(世界)ほか。医療保険証は米国</td>
+</tr>
+<tr>
+<td>金融(3)</td>
+<td><code>prebuilt-creditCard</code>、<code>prebuilt-check.us</code>、<code>prebuilt-bankStatement.us</code></td>
+<td>クレジットカード明細、米国の小切手、米国の銀行取引明細</td>
+</tr>
+<tr>
+<td>個人記録(2)</td>
+<td><code>prebuilt-payStub.us</code>、<code>prebuilt-marriageCertificate.us</code></td>
+<td>米国の給与明細、婚姻証明書</td>
+</tr>
+<tr>
+<td>住宅ローン(米国・6)</td>
+<td><code>prebuilt-mortgage.us</code>(<strong>合成</strong>)、<code>.1003</code>、<code>.1004</code>、<code>.1005</code>、<code>.1008</code>、<code>.closingDisclosure</code></td>
+<td>米国の住宅ローン関連書類</td>
+</tr>
+<tr>
+<td>米国税務(54)</td>
+<td><code>prebuilt-tax.us</code>(<strong>合成</strong>)、<code>.1040</code> 系(Senior、Schedule 1/2/3/8812/A/B/C/D/E/EIC/F/H/J/R/SE)、<code>.1099</code> 系(Combo、A、B、C、CAP、DA、DIV、G、H、INT、K、LS、LTC、MISC、NEC、OID、PATR、Q、QA、R、S、SA、SB、SSA)、<code>.1098</code>(無印、E、T)、<code>.1095</code>(A、C)、<code>.w2</code>、<code>.w4</code>、<code>.1041ScheduleK1</code>、<code>.1120SScheduleK1</code>、<code>.1065ScheduleK1</code>、<code>.8865ScheduleK1</code>、<code>.mn.m1</code></td>
+<td>米国の税務書類。<strong>K-1の4件と <code>mn.m1</code> はプレビューと明記</strong></td>
+</tr>
+<tr>
+<td>その他(1)</td>
+<td><code>prebuilt-callCenter</code></td>
+<td>通話録音から、トピック・感情・主要な洞察(音声。今回は対象外)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d11-13-カタログから見えること">1.3 カタログから見えること</h3>
+<ul>
+<li>一覧のドメイン特化は、<strong>米国の書類が大半</strong>。日本語・日本の書類への言及は<strong>全件で記載なし</strong>。日本の帳票(請求書、納品書、申請書など)にそのまま使えるかは、<strong>実測しないとわからない</strong>。</li>
+<li>日本の帳票に合わなければ、基底(<code>prebuilt-document</code>)からの<strong>カスタムアナライザ</strong>で項目を定義する。</li>
+<li><strong>合成アナライザ</strong>(<code>procurement</code>、<code>tax.us</code>、<code>mortgage.us</code>)は、「分類して振り分ける」パターン。<strong>自前の「型の判定→処理の切り替え」(<code>04</code>・<code>03</code>)のヒント</strong>になる。</li>
+<li>対象外にするものも、<strong>カタログには残す</strong>(「取り込めるだけ取り込む」方針)。使うかどうかは、設定の有効/無効で切り替える(後述)。</li>
+</ul>
+<h2 id="d11-2-どれを使うか仮の割り当て実測で確定">2. どれを使うか(仮の割り当て・実測で確定)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>第一候補</th>
+<th>次の候補</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2 文章中心</td>
+<td><code>prebuilt-documentSearch</code></td>
+<td><code>prebuilt-layout</code>+自前チャンク化</td>
+<td>チャンクや要約を公式が出す。<strong>出来栄えと制御のしやすさを比較</strong></td>
+</tr>
+<tr>
+<td>T3 表中心</td>
+<td><code>prebuilt-layout</code></td>
+<td><code>prebuilt-documentSearch</code></td>
+<td>結合セル・ページ跨ぎは記載あり、多段見出しは実測</td>
+</tr>
+<tr>
+<td>T4 図中心</td>
+<td><code>prebuilt-documentSearch</code></td>
+<td><code>prebuilt-layout</code>(種類と位置のみ)</td>
+<td>図の説明文、mermaid.js / chart.js 化に期待。ノード・エッジの精度は実測</td>
+</tr>
+<tr>
+<td>T1 定型帳票</td>
+<td>ドメイン特化(<code>invoice</code>、<code>receipt</code>、<code>purchaseOrder</code> など)</td>
+<td>カスタムアナライザ</td>
+<td><strong>日本の帳票への適合が未確認</strong>。合わなければカスタム</td>
+</tr>
+<tr>
+<td>契約書(T2の一種)</td>
+<td><code>prebuilt-contract</code></td>
+<td><code>prebuilt-documentSearch</code></td>
+<td>項目抽出の需要があれば</td>
+</tr>
+<tr>
+<td>調達書類</td>
+<td><code>prebuilt-procurement</code></td>
+<td>個別アナライザ</td>
+<td>振り分け先は未確認</td>
+</tr>
+<tr>
+<td>T6 スライド</td>
+<td><code>prebuilt-documentSearch</code></td>
+<td><code>prebuilt-layout</code></td>
+<td>PPTXの扱いは実測</td>
+</tr>
+<tr>
+<td>T7 やり取り系</td>
+<td><code>prebuilt-documentSearch</code>(テキスト/メール形式の場合)</td>
+<td>—</td>
+<td>EML/MSGの入力は可。構造化は実測</td>
+</tr>
+<tr>
+<td>T5 地図・図面</td>
+<td><strong>該当アナライザなし(記載なし)</strong></td>
+<td><code>prebuilt-documentSearch</code> の図の説明で近似</td>
+<td>空間情報は別手段(<code>06</code> 参照)</td>
+</tr>
+<tr>
+<td>初期の型判定</td>
+<td><code>prebuilt-documentFieldSchema</code>(新種の探索)、分類機能</td>
+<td>自前の判定</td>
+<td>CUの分類(categorization)機能も候補</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d11-3-組み方全体像">3. 組み方(全体像)</h2>
+<pre><code>[入力]  ファイル(URL / バイト列)
+   │
+   ▼
+[① 型の判定]      ページ・ブロック単位で T1〜T7 を判定。まず文書単位で簡易判定でも可
+   │
+   ▼
+[② アナライザ選択] カタログ(設定)から、型・用途に合うアナライザIDとAPIバージョンを引く
+   │
+   ▼
+[③ CU呼び出し]    begin_analyze / begin_analyze_binary → poller → result
+   │               (5ページ超・大きいファイルは非同期。結果は一時的にCU側にも保持される)
+   ▼
+[④ アダプタ]      CUの結果(markdown / pages / tables / fields …)を blocks(`08`)へ正規化
+   │               ← CU以外の方式(OSS等)に差し替えても、ここから後は変わらない
+   ▼
+[⑤ 中間ストア]    blocks を保存(再処理の起点)
+   │
+   ▼
+[⑥ チャンク化・出力] RAG向け chunks(`08`)、将来は DB向け・エージェント向け
+</code></pre>
+<ul>
+<li>①②が「<strong>型別の処理プロファイル</strong>」(<code>03</code>)、③④が「<strong>読み取り方式の差し替え可能な部品</strong>」(<code>03</code>のE1)に当たる。</li>
+<li><strong>カタログ(設定)で動かす</strong>: アナライザの追加・差し替えを、コードを変えずに設定で行えるようにする。</li>
+</ul>
+<h3 id="d11-31-カタログ設定のイメージ">3.1 カタログ(設定)のイメージ</h3>
+<pre><code class="language-yaml">analyzers:
+  - id: prebuilt-documentSearch
+    role: rag_default            # 用途
+    doc_types: [T2, T3, T4, T6]  # 向く型
+    api_version: &quot;2025-11-01&quot;    # GA固定。プレビュー機能が要る場合のみ別指定
+    status: enabled              # enabled / disabled / experimental
+    notes: &quot;チャンク・要約・図の説明まで返す。出来栄えを実測で確認&quot;
+  - id: prebuilt-layout
+    role: layout_only
+    doc_types: [T2, T3]
+    api_version: &quot;2025-11-01&quot;
+    status: enabled
+  - id: prebuilt-invoice
+    role: form_extraction
+    doc_types: [T1]
+    api_version: &quot;2025-11-01&quot;
+    status: experimental         # 日本の帳票への適合を実測してから
+  - id: prebuilt-tax.us.1040
+    role: form_extraction
+    doc_types: [T1]
+    status: disabled             # 米国書類。カタログには残すが、有効化しない
+</code></pre>
+<ul>
+<li>92件すべてを <code>catalog</code> に登録しておき、<code>status</code> で出し入れする。</li>
+<li>提供状態(GA/プレビュー)は、ページに記載がないため、実際の呼び出しで確認して <code>status</code> に反映する。</li>
+</ul>
+<h2 id="d11-4-SDKでの呼び出し方Python">4. SDKでの呼び出し方(Python)</h2>
+<h3 id="d11-41-パッケージと版">4.1 パッケージと版</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GA版</td>
+<td><code>pip install azure-ai-contentunderstanding</code>(1.1.0、サービスAPI <code>2025-11-01</code>)</td>
+</tr>
+<tr>
+<td>プレビュー版</td>
+<td><code>pip install --pre azure-ai-contentunderstanding</code>(1.2.0b3、既定は <code>2026-06-01-preview</code>)</td>
+</tr>
+<tr>
+<td>認証</td>
+<td><code>pip install azure-identity</code></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>README は <strong>3.10以上</strong>、Learn のクイックスタートは3.9以上(食い違い。3.10以上を使う)</td>
+</tr>
+<tr>
+<td>版の固定</td>
+<td><code>api_version="2025-11-01"</code> を引数で指定すると、GAの挙動に固定できる</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>playground の「View code」のサンプルは、プレビューAPI(<code>2026-06-01-preview</code>)で書かれている。</strong> 実測の基本線はGA(<code>2025-11-01</code>)とするため、コードは <code>api_version</code> を明示して書き換える。</p>
+<h3 id="d11-42-URL指定playgroundのサンプルと同じ形">4.2 URL指定(playgroundのサンプルと同じ形)</h3>
+<pre><code class="language-python">import os, json
+from azure.ai.contentunderstanding import ContentUnderstandingClient
+from azure.ai.contentunderstanding.models import AnalysisInput
+from azure.identity import DefaultAzureCredential
+
+client = ContentUnderstandingClient(
+    endpoint=os.environ[&quot;CONTENTUNDERSTANDING_ENDPOINT&quot;],   # 例: https://&lt;your-foundry-resource&gt;.services.ai.azure.com/
+    credential=DefaultAzureCredential(),                    # 本番はEntra ID。キーはテスト用のみ
+    api_version=&quot;2025-11-01&quot;,                               # GAに固定
+)
+
+poller = client.begin_analyze(
+    analyzer_id=&quot;prebuilt-documentSearch&quot;,
+    inputs=[AnalysisInput(url=&quot;&lt;ファイルのURL&gt;&quot;)],
+)
+result = poller.result()          # 完了まで待つ(長時間処理のため非同期)
+print(json.dumps(result.as_dict(), ensure_ascii=False, indent=2)[:3000])
+</code></pre>
+<h3 id="d11-43-ローカルファイルバイト列">4.3 ローカルファイル(バイト列)</h3>
+<pre><code class="language-python">with open(&quot;sample.pdf&quot;, &quot;rb&quot;) as f:
+    poller = client.begin_analyze_binary(
+        analyzer_id=&quot;prebuilt-documentSearch&quot;,
+        binary_input=f.read(),
+    )
+result = poller.result()
+</code></pre>
+<p>(README の例。<strong>要確認</strong>: 実行未確認。ファイルサイズ・形式の上限は <code>10</code> の制限値に従う)</p>
+<h3 id="d11-44-そのほかの呼び出し">4.4 そのほかの呼び出し</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>目的</th>
+<th>方法</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ページ範囲の指定</td>
+<td><code>AnalysisInput(url=..., content_range="2-3,5")</code></td>
+<td>URL指定のみ</td>
+</tr>
+<tr>
+<td>同期の即時応答</td>
+<td><code>analyze_inline</code> / <code>analyze_binary_inline</code></td>
+<td><strong><code>2026-06-01-preview</code> のみ</strong>。上限は未確認</td>
+</tr>
+<tr>
+<td>非同期クライアント</td>
+<td><code>azure.ai.contentunderstanding.aio</code> の <code>ContentUnderstandingClient</code>(<code>azure.identity.aio</code> を併用、<code>aiohttp</code> が別途必要)</td>
+<td>バッチの並列処理に使う</td>
+</tr>
+<tr>
+<td>LLM向け変換</td>
+<td><code>to_llm_input(result)</code></td>
+<td>YAMLのfront matter+markdown。README ではプレビュー表記</td>
+</tr>
+<tr>
+<td>結果の削除</td>
+<td><code>delete_result*</code>(<code>operation_id</code> を使う)</td>
+<td>結果は<strong>最大24時間または削除まで保持</strong>される</td>
+</tr>
+<tr>
+<td>アナライザの管理</td>
+<td>取得・一覧・更新・コピー・削除、カスタム作成</td>
+<td>SDKのメソッド名は<strong>記載なし(要確認)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d11-45-事前設定Foundry側">4.5 事前設定(Foundry側)</h3>
+<ol>
+<li>Foundry リソースを作成(Contributor 以上)</li>
+<li>生成モデルをデプロイ(README の例は <code>gpt-5.2</code>、埋め込みは <code>text-embedding-3-large</code>)</li>
+<li><strong>既定値の設定を、リソースごとに1回</strong>行う(Studio の settings、<code>sample_update_defaults.py</code>、または REST の <code>PATCH .../contentunderstanding/defaults</code>)
+   - エイリアス3つ: <code>prebuilt-analyzer-completion</code>(多くの prebuilt、<code>invoice</code> を含む)、<code>prebuilt-analyzer-completion-mini</code>(<code>*Search</code> 系)、<code>prebuilt-analyzer-embedding</code>
+   - 未設定だと「Default model deployment not configured」系のエラー</li>
+<li>利用者に <strong>Cognitive Services User</strong> ロールが必要(作成者本人を含む)</li>
+</ol>
+<h3 id="d11-46-認証の方針">4.6 認証の方針</h3>
+<ul>
+<li>テスト: APIキー(README も「テスト用途のみ」と明記)</li>
+<li><strong>本番・全社展開: Entra ID(<code>DefaultAzureCredential</code>)を推奨</strong>。キーをコードや設定ファイルに書かない。マネージドIDの個別記載は読んだ範囲ではなし(<code>DefaultAzureCredential</code> の中で扱われる想定。要確認)</li>
+<li><strong>サンプルコードに含まれる実際のエンドポイントやキーは、リポジトリ(GitHub)に入れない</strong></li>
+</ul>
+<h2 id="d11-5-結果の構造と出力スキーマ08への対応">5. 結果の構造と、出力スキーマ(<code>08</code>)への対応</h2>
+<h3 id="d11-51-CUの結果読めた範囲">5.1 CUの結果(読めた範囲)</h3>
+<ul>
+<li><code>result.contents[]</code> の配列。文書は <code>DocumentContent</code>。</li>
+<li>共通: <code>markdown</code>、<code>fields</code>、<code>kind</code>、<code>mimeType</code>、<code>analyzerId</code>。</li>
+<li>文書: <code>unit</code>、<code>startPageNumber</code>、<code>endPageNumber</code>、<code>pages</code>(<code>width</code>、<code>height</code>、<code>words</code>、<code>lines</code>、<code>selectionMarks</code>、<code>barcodes</code>、<code>formulas</code>)、<code>tables</code>。段落(paragraphs)と図(figures)は、プロパティ名・JSON例とも<strong>記載なし(要確認)</strong>。</li>
+<li><code>fields</code>: 各項目が <code>type</code>(string/number/date/object/array)、<code>valueString</code> などの値、<code>confidence</code>、<code>spans</code>(markdown内の位置)、<code>source</code>(RESTでは <code>D(page,x,y,…)</code> 形式の文字列。SDKでは <code>sources</code> として <code>pageNumber</code>、<code>boundingBox</code>、<code>polygon</code> に解析される)。</li>
+<li><code>usage</code>: <code>documentPagesStandard</code>、<code>contextualizationTokens</code>、モデルごとの <code>tokens</code> など(<strong>コストの記録元</strong>)。</li>
+</ul>
+<h3 id="d11-52-対応づけ案要確認">5.2 対応づけ(案・要確認)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>出力スキーマ(<code>08</code>)</th>
+<th>CUの結果</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blocks[].text</code>(Markdown)</td>
+<td><code>contents[].markdown</code></td>
+<td>対応づけ可</td>
+</tr>
+<tr>
+<td><code>blocks[].type</code>(見出し・段落・表・図)</td>
+<td>markdown内の構造、<code>tables</code>、段落・図の項目</td>
+<td>段落・図は<strong>要確認</strong></td>
+</tr>
+<tr>
+<td><code>blocks[].table</code></td>
+<td><code>tables</code></td>
+<td>構造は実測で確認</td>
+</tr>
+<tr>
+<td><code>provenance.pages</code>、<code>regions</code></td>
+<td><code>pages</code>、<code>fields[].source(s)</code></td>
+<td>項目は取れる。<strong>段落・表単位の座標は要確認</strong></td>
+</tr>
+<tr>
+<td><code>records.fields[]</code>(DB向け)</td>
+<td><code>fields</code>(値、<code>confidence</code>、<code>spans</code>、<code>source</code>)</td>
+<td>ほぼ直接対応</td>
+</tr>
+<tr>
+<td><code>processing.extractor</code></td>
+<td><code>analyzerId</code>、使用したAPIバージョン</td>
+<td>対応づけ可</td>
+</tr>
+<tr>
+<td>コスト記録</td>
+<td><code>usage</code></td>
+<td>対応づけ可</td>
+</tr>
+<tr>
+<td><code>chunks</code>(RAG)</td>
+<td><code>documentSearch</code> のチャンク出力、または <code>markdown</code> から自前で分割</td>
+<td><strong>どちらにするかは実測で決定</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d11-6-未確認実測で確認すること">6. 未確認・実測で確認すること</h2>
+<ol>
+<li><code>prebuilt-procurement</code> の振り分け先(スキーマのGitHub: <code>Azure/content-understanding-toolkit</code> の <code>prebuilt-schema</code>)</li>
+<li>日本の帳票(請求書・領収書・発注書など)への、ドメイン特化アナライザの適合</li>
+<li>アナライザごとの提供状態(GA/プレビュー)。<code>documentSearch</code> がGA(<code>2025-11-01</code>)で使えるか</li>
+<li>段落・図・表単位の座標が取れるか(追跡の粒度)</li>
+<li><code>read</code>/<code>layout</code> が Markdown を返すか</li>
+<li>縦書き(公式に記載なし)</li>
+<li>SDKのアナライザ管理のメソッド名、カスタムアナライザの作り方</li>
+<li>同期インラインの上限(プレビュー)</li>
+<li>結果の保持(最大24時間)が、機密区分の扱いに影響しないか(データ・プライバシーのページは未読)</li>
+</ol>
+<h2 id="d11-参考資料">参考資料</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers">Prebuilt analyzers</a></li>
+<li><a href="https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/contentunderstanding/azure-ai-contentunderstanding">Python SDK README (azure-ai-contentunderstanding)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/quickstart/use-rest-api">REST クイックスタート</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/service-limits">Service limits</a></li>
+<li><code>10_CU公式仕様メモ.md</code>(制限値、料金、言語・リージョン)</li>
+</ul></section><section class="doc" id="doc-12"><span class="docno">12_ 実測手順.md</span><h1 id="d12-実測手順社内端末で実施">実測手順(社内端末で実施)</h1>
+<p>作成日: 2026-12-02 / 状態: 初版
+対象: Azure AI Content Understanding の文書解析(<code>07</code> の計画、<code>09</code> の記録シート、<code>measure/</code> の計測コード)</p>
+<h2 id="d12-0-全体の流れ">0. 全体の流れ</h2>
+<pre><code>準備(1回だけ) → サンプルを置く → 動作確認(1件) → 第1周(全件×layout/documentSearch)
+   → 結果を見て L0〜L3 を付ける → 第2周(帳票・カスタム・必要なら他候補) → 09 に記録 → push
+</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>担当</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>コード(<code>measure/</code>)</td>
+<td>解析の実行、生の結果の保存、時間・件数・usage の集計、09に貼る表の下書き</td>
+</tr>
+<tr>
+<td><strong>人</strong></td>
+<td><strong>サンプルの選定、L0〜L3 の判定、失敗の種類、所見、正解の用意</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>コードは<strong>計測だけ</strong>を行う。精度(L0〜L3)は、保存された結果を人が見て判断する。</p>
+<h2 id="d12-1-準備最初の1回">1. 準備(最初の1回)</h2>
+<h3 id="d12-11-Azure-側11-の-45-を参照">1.1 Azure 側(<code>11</code> の 4.5 を参照)</h3>
+<ul>
+<li class="task"><input type="checkbox" disabled> Foundry リソースがある(エンドポイントを把握している)</li>
+<li class="task"><input type="checkbox" disabled> 生成モデルがデプロイ済み(<code>documentSearch</code> や項目抽出に必要)</li>
+<li class="task"><input type="checkbox" disabled> <strong>既定値の設定</strong>(3つのエイリアス: <code>prebuilt-analyzer-completion</code> / <code>-completion-mini</code> / <code>-embedding</code>)が済んでいる。未設定だと「Default model deployment not configured」系のエラーになる</li>
+<li class="task"><input type="checkbox" disabled> 自分に <strong>Cognitive Services User</strong> ロールが付いている</li>
+</ul>
+<p><code>prebuilt-layout</code> は言語モデルを使わないため、<strong>既定値の設定が未了でも動く可能性がある</strong>(未確認)。先に <code>layout</code> だけで動作確認し、<code>documentSearch</code> はその後に試してもよい。</p>
+<h3 id="d12-12-端末側">1.2 端末側</h3>
+<pre><code class="language-powershell"># リポジトリを取得(初回)
+git clone https://github.com/ryosuke-0430/document_intelligence.git
+cd document_intelligence
+
+# 仮想環境(Python 3.10 以上)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r measure/requirements.txt
+</code></pre>
+<ul>
+<li>社内ネットから PyPI に接続できない場合は、社内のミラー(プロキシ設定)を使う。接続方法は社内の決まりに従う。</li>
+<li><code>measure/requirements.txt</code> は GA 版(<code>azure-ai-contentunderstanding==1.1.0</code>、サービスAPI <code>2025-11-01</code>)に固定している。</li>
+</ul>
+<h3 id="d12-13-認証と接続先値はコードやファイルに書かない">1.3 認証と接続先(<strong>値はコードやファイルに書かない</strong>)</h3>
+<pre><code class="language-powershell"># エンドポイント(このセッションだけの環境変数)
+$env:CONTENTUNDERSTANDING_ENDPOINT = &quot;https://&lt;your-foundry-resource&gt;.services.ai.azure.com/&quot;
+
+# 認証: 次のどちらか
+az login                                   # Entra ID(推奨。キー不要)
+# $env:CONTENTUNDERSTANDING_KEY = &quot;&lt;キー&gt;&quot;  # テスト用のみ。設定した場合はキーが優先される
+</code></pre>
+<ul>
+<li>画面共有・ログ・スクリーンショット・コミットに、エンドポイントやキーを出さない。</li>
+<li>実測が終わったら、環境変数を消す(PowerShell を閉じる、または <code>Remove-Item Env:CONTENTUNDERSTANDING_KEY</code>)。</li>
+</ul>
+<h2 id="d12-2-サンプルの置き方">2. サンプルの置き方</h2>
+<p><code>measure/samples/</code>(Git管理外。<code>.gitignore</code> 済み)に、<strong>型ごとのサブフォルダ</strong>を作って置く。</p>
+<pre><code>measure/samples/
+├─ T2/   S01_規程.pdf   S02_要件定義書.docx
+├─ T3/   S03_項目定義書.xlsx
+├─ T4/   S04_構成図.pdf
+├─ T1/   S05_請求書.pdf
+├─ JP/   S06_縦書き.pdf   S06b_スキャン.pdf      ← 日本語の弱点
+├─ LONG/ S08_長い文書.pdf                          ← 6ページ以上
+└─ T5/   S07_地図.pdf
+</code></pre>
+<ul>
+<li>ファイル名は <code>S番号_内容</code> にする(<code>09</code> の ID と揃える)。<strong>機密に注意</strong>し、必要なら内容のわかる名前を避けて ID のみにする。</li>
+<li><strong>元の形式のまま</strong>置く(変換してから渡さない)。</li>
+<li>機密区分の高い文書は使わない(結果は CU 側に最大24時間残る。<code>10</code> 参照)。</li>
+<li>フォルダ名が、結果の「型」欄に記録される。</li>
+</ul>
+<h2 id="d12-3-実行">3. 実行</h2>
+<p>作業ディレクトリは、リポジトリの直下。</p>
+<h3 id="d12-31-動作確認必ず最初に1件だけ">3.1 動作確認(必ず最初に1件だけ)</h3>
+<pre><code class="language-powershell">python measure/run_cu.py --samples measure/samples --analyzers layout --only S01 --out measure/results
+</code></pre>
+<p>確認すること:
+- [ ] エラーなく <code>[ok]</code> になる
+- [ ] <code>measure/results/&lt;日時&gt;/raw/</code> に JSON が保存される
+- [ ] <strong>JSON を開いて、構造を確認する</strong>(次の「3.3 初回に必ず確認すること」)</p>
+<p>接続せず、コードの流れだけを確認したい場合は <code>--mock</code> を付ける。</p>
+<h3 id="d12-32-第1周全サンプル--layout--documentSearch">3.2 第1周(全サンプル × layout / documentSearch)</h3>
+<pre><code class="language-powershell">python measure/run_cu.py --samples measure/samples --analyzers layout,documentSearch --out measure/results
+python measure/to_md.py measure/results/&lt;日時&gt;/summary.csv
+</code></pre>
+<ul>
+<li><code>summary.csv</code>(集計)と <code>summary.md</code>(<code>09</code> に貼る表の下書き)が <code>measure/results/&lt;日時&gt;/</code> にできる。</li>
+<li>失敗した件は <code>status=error</code> として記録され、残りの処理は続行される。</li>
+</ul>
+<h3 id="d12-33-初回に必ず確認することコードの前提の検証">3.3 初回に必ず確認すること(コードの前提の検証)</h3>
+<p>計測コードは、公式ドキュメントから推測した構造(<code>contents[].markdown</code>、<code>usage</code>、<code>tables</code>、<code>figures</code>、<code>paragraphs</code> など)を、<strong>防御的に探す形</strong>で書いてある。実サービスの結果で、次を確認する。</p>
+<ul>
+<li class="task"><input type="checkbox" disabled> <code>raw/*.json</code> に <strong><code>contents</code></strong> があり、<strong><code>markdown</code></strong> が入っている</li>
+<li class="task"><input type="checkbox" disabled> <strong><code>usage</code></strong> が JSON のどこにあるか。<code>summary.csv</code> の <code>usage_json</code> が空なら、JSON 内の場所を探し、<code>measure/run_cu.py</code> の <code>extract_metrics</code> を直す</li>
+<li class="task"><input type="checkbox" disabled> 表・図・段落の項目名(<code>tables</code> / <code>figures</code> / <code>paragraphs</code>)。件数が 0 のまま、JSON 内に表や図がある場合は、項目名が違う</li>
+<li class="task"><input type="checkbox" disabled> <code>begin_analyze_binary</code> の引数名(<code>analyzer_id</code>、<code>binary_input</code>)でエラーが出ないか。出る場合は、エラーメッセージのとおりに直す</li>
+</ul>
+<p>ここで見つけた違いは、<code>11</code>・<code>09</code> の「要確認」に反映する(記録する)。</p>
+<h3 id="d12-34-第2周帳票カスタムその他">3.4 第2周(帳票・カスタム・その他)</h3>
+<pre><code class="language-powershell"># 帳票(T1)にドメイン特化のアナライザを当てる
+python measure/run_cu.py --samples measure/samples/T1 --analyzers invoice,receipt,purchaseOrder --out measure/results
+
+# 契約書など
+python measure/run_cu.py --samples measure/samples/T2 --only 契約 --analyzers contract --out measure/results
+
+# カスタムアナライザ(@ を付けて指定)
+python measure/run_cu.py --samples measure/samples/T1 --analyzers @my-analyzer --out measure/results
+</code></pre>
+<ul>
+<li>アナライザ名は、<code>layout</code> のように <code>prebuilt-</code> を省略できる。<code>receipt.hotel</code> も可。</li>
+<li><strong>日本の帳票に合うかを見る</strong>のが目的。合わなければ、カスタムアナライザの検討に進む(作り方は <code>11</code> の未確認事項)。</li>
+</ul>
+<h2 id="d12-4-結果の見方とL0L3-の付け方">4. 結果の見方と、L0〜L3 の付け方</h2>
+<p>保存物: <code>raw/</code>(生のJSON)、<code>md/</code>(抽出された Markdown)、<code>summary.csv</code> / <code>summary.md</code>。</p>
+<h3 id="d12-41-見る順序">4.1 見る順序</h3>
+<ol>
+<li><strong>元の文書と <code>md/*.md</code> を並べて見る</strong>(目視)。観点(<code>04</code>)ごとに、下の表の問いに答える。</li>
+<li>必要なら <code>raw/*.json</code> で、座標・信頼度・構造を確認する。</li>
+<li>型ごとの <code>04</code> の定義に照らして、観点ごとに L0〜L3 を付ける。</li>
+<li>失敗が見つかったら、<code>09</code> の失敗ログ(3章)に1件ずつ書く。</li>
+</ol>
+<h3 id="d12-42-観点ごとの確認のしかた">4.2 観点ごとの確認のしかた</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th><code>md</code> / <code>raw</code> で見ること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文字</td>
+<td>元の文書の文字が欠落・誤認なく出ているか。<strong>正解として用意した範囲</strong>(ページ1の段落3つ、表1つなど)と突き合わせる。縦書き・手書き・スキャンは特に</td>
+</tr>
+<tr>
+<td>構造</td>
+<td>見出しが <code>#</code> の階層で出ているか。読み順が正しいか(段組み、ヘッダー・フッターの混入)</td>
+</tr>
+<tr>
+<td>表</td>
+<td>表が Markdown 表(または <code>tables</code>)になっているか。行列、見出し行、結合セルが元と一致するか。ページ跨ぎの表が分断されていないか</td>
+</tr>
+<tr>
+<td>図</td>
+<td>図の種類が検出されているか(<code>layout</code>)。<code>documentSearch</code> では、説明文・mermaid.js / chart.js が出ているか、内容が図と合っているか(<strong>幻覚に注意</strong>)</td>
+</tr>
+<tr>
+<td>メタ</td>
+<td>文書名、ページ、タイトル、作成者などが取れているか(プレビューのみ取れるものもある)</td>
+</tr>
+<tr>
+<td>参照</td>
+<td>「3.2参照」などの文字が、本文に残っているか(自動でリンクはされない。残っていれば L2 の前提)</td>
+</tr>
+<tr>
+<td>空間</td>
+<td>図・地図の座標・位置関係。取れているか、取れていなければ「取れない」と記録</td>
+</tr>
+<tr>
+<td>追跡</td>
+<td><code>raw</code> に、ページ・座標(<code>pages</code>、<code>source</code> など)があるか。段落・表・図の単位で取れるか</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d12-43-正解期待値の作り方">4.3 正解(期待値)の作り方</h3>
+<p><strong>全部は作らない。</strong> サンプルごとに、次の範囲だけ人手で用意する(<code>09</code> の「正解を作った範囲」に書く)。
+- 見出し構造: 先頭の見出し5つ程度
+- 表: 1つ(行列と見出し行)
+- 文字: 1ページの段落2〜3個
+- 帳票: 項目5つ程度(項目名と値)</p>
+<p>正解は、元の文書を見ながら、メモ(テキスト)に書く。リポジトリには入れない。</p>
+<h3 id="d12-44-記録09-への転記">4.4 記録(<code>09</code> への転記)</h3>
+<ol>
+<li><code>summary.md</code> の「2.5」の表を、<code>09</code> の 2.5 に貼る。</li>
+<li>「2. 結果表の下書き」を貼り、<strong>L0〜L3、失敗の種類、所見の列を人が埋める</strong>。</li>
+<li>失敗一覧を <code>09</code> の 3章に貼る。</li>
+<li>型ごとの総括(4章)と、<code>04</code> の定義で合わなかった点(5章)、未確認項目の確認結果(8章)を書く。</li>
+<li><strong>機密に触れる内容(文書名、本文の引用)を書かない</strong>。必要なら ID のみで記録する。</li>
+</ol>
+<h2 id="d12-5-後始末とリポジトリへの反映">5. 後始末とリポジトリへの反映</h2>
+<ul>
+<li class="task"><input type="checkbox" disabled> CU 側に残る結果を削除する(最大24時間で消えるが、機密性の高い文書を使った場合は早めに削除。SDKの <code>delete_result*</code> で削除できる。メソッド名は要確認)</li>
+<li class="task"><input type="checkbox" disabled> 環境変数(エンドポイント、キー)を消す</li>
+<li class="task"><input type="checkbox" disabled> <code>measure/samples/</code>、<code>measure/results/</code> は <strong>Git に入れない</strong>(<code>.gitignore</code> 済み。<code>git status</code> で出てこないことを確認)</li>
+<li class="task"><input type="checkbox" disabled> <code>09</code> の記録(機密を含まない形)を push する</li>
+<li class="task"><input type="checkbox" disabled> コード(<code>measure/*.py</code>)を直した場合は、その変更も push する</li>
+</ul>
+<pre><code class="language-powershell">git status          # samples / results が出ていないこと
+git add 09_実測記録シート.md measure/
+git commit -m &quot;実測結果の記録とコードの修正&quot;
+git push
+</code></pre>
+<h2 id="d12-6-トラブルシュート公式ドキュメントに記載のあったもの">6. トラブルシュート(公式ドキュメントに記載のあったもの)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>確認すること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>アクセス拒否(<code>Access denied due to invalid subscription key or wrong API endpoint</code>)</td>
+<td>エンドポイント、キー、<strong>Cognitive Services User</strong> ロール</td>
+</tr>
+<tr>
+<td><code>Default model deployment not configured</code> / <code>Model deployment not found</code></td>
+<td>Foundry の<strong>既定値(3つのエイリアス)</strong>の設定、モデルのデプロイ</td>
+</tr>
+<tr>
+<td><code>Operation failed</code> / タイムアウト</td>
+<td>長時間処理は待つ必要がある(<code>poller.result()</code>)。ファイルが大きい、非同期の待ち時間が長い場合は、1件ずつ試す</td>
+</tr>
+<tr>
+<td>デバッグしたい</td>
+<td>クライアント作成時に <code>logging_enable=True</code> を付け、<code>logging.basicConfig(level=logging.DEBUG)</code> を設定する(<strong>ログにエンドポイントが出るため、共有しない</strong>)</td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError</code></td>
+<td>仮想環境が有効か、<code>pip install -r measure/requirements.txt</code> を実行したか</td>
+</tr>
+<tr>
+<td>日本語ファイル名が文字化けする</td>
+<td>保存された <code>raw/</code> <code>md/</code> のファイル自体は UTF-8 で正しい。コンソール表示だけの問題</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d12-7-後で拡張するもの今回は未実装">7. 後で拡張するもの(今回は未実装)</h2>
+<ul>
+<li>Document Intelligence などの他候補の呼び出し(第1周の結果を見て、必要になったら追加。Google Document AI と Mistral OCR は候補から除外済み)</li>
+<li>正解との自動比較(文字一致率、表の一致率)。精度を数値で見る場合に追加する</li>
+<li>結果から <code>08</code> の出力スキーマ(blocks / chunks)への変換(アダプタ)の試作</li>
+<li>非同期クライアントを使った並列実行(件数が増えたとき)</li>
+</ul></section>
+</div></main>
+</div>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav.side a[data-doc]'));
+  var secs=[].slice.call(document.querySelectorAll('section.doc'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){
+        links.forEach(function(a){a.classList.toggle('active',a.getAttribute('data-doc')===e.target.id)});
+      }});
+    },{rootMargin:'-10% 0px -80% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  var tb=document.getElementById('toggleTheme');
+  if(tb) tb.onclick=function(){
+    var cur=root.getAttribute('data-theme');
+    var dark=(cur==='dark')||(!cur&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem('theme',next);}catch(e){}
+  };
+  var open=document.getElementById('openAll'), close=document.getElementById('closeAll');
+  if(open) open.onclick=function(){document.querySelectorAll('nav.side details').forEach(function(d){d.open=true})};
+  if(close) close.onclick=function(){document.querySelectorAll('nav.side details').forEach(function(d){d.open=false})};
+})();
+</script>
+</body>
+</html>
