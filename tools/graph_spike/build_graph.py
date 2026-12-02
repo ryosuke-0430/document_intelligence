@@ -196,7 +196,13 @@ def parse_blocks(md: str, furigana: bool = False):
             blocks.append({"type": "paragraph", "text": m.group(2).strip(), "caption": True, "_last": -1})
             i += 1
         elif m:
-            blocks.append({"type": "heading", "level": len(m.group(1)), "text": m.group(2)})
+            # 2段組みのPDFでは「第一章 総則 (目的)」「第一節 … (認定)」と、条の見出し語が章・節の見出しの行末に付く
+            tm = TRAILING_CAPTION.match(m.group(2).strip())
+            if tm:
+                blocks.append({"type": "heading", "level": len(m.group(1)), "text": tm.group(1)})
+                blocks.append({"type": "paragraph", "text": tm.group(2), "caption": True, "_last": -1})
+            else:
+                blocks.append({"type": "heading", "level": len(m.group(1)), "text": m.group(2)})
             i += 1
         elif ln.lstrip().lower().startswith("<table"):
             j = i
@@ -228,6 +234,10 @@ def parse_blocks(md: str, furigana: bool = False):
             continue
         else:
             txt, prev = ln.strip(), (blocks[-1] if blocks else None)
+            # 狭い段で、条の見出し語が2行に折れる「(利用者の真偽の確認に関する情報の適」+「正な使用)」
+            if re.match(r"^[（(][^）)]*$", txt) and i + 1 < len(lines) and re.fullmatch(r"[^（(）)]{1,30}[）)]", lines[i + 1].strip()) and len(txt) <= 40:
+                txt = txt + lines[i + 1].strip()
+                i += 1
             if CAPTION.match(txt):
                 blocks.append({"type": "paragraph", "text": txt, "caption": True, "_last": -1})
                 i += 1
@@ -283,6 +293,7 @@ def norm_num(main: str, suffix: str = "") -> str:
 
 
 CLAUSE = re.compile(rf"^(?:（[^）]*）\s*)?第({NUM})条((?:の{NUM})*)(?![第はがをにへとでも及又並若、，,・]|から|まで|また|または|並び|の規定|の定め|の適用|の例|の各号|のうち|のほか)")  # 「（契約の目的） 第1条…」の形も条とみなす
+TRAILING_CAPTION = re.compile(r"^(第[0-9０-９〇一二三四五六七八九十百]+[章節編款].*?)\s+([（(][^）)]{1,40}[）)])$")
 CHAPTER = re.compile(rf"^第({NUM})章")
 SECTION_JP = re.compile(rf"^第({NUM})節")
 _CAPTION_SHAPE = re.compile(r"^[（(][^）)]{1,40}[）)]$")     # 条の見出し語: 「（目的）」「(定義)」
