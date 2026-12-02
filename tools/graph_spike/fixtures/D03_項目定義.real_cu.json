@@ -1,0 +1,16 @@
+{
+ "_note": "実CU(prebuilt-layout, 2025-11-01)の出力の抜粋。ダミー文書のみ。words/座標は除外",
+ "usage": {
+  "documentPagesMinimal": 1
+ },
+ "result": {
+  "contents": [
+   {
+    "kind": "document",
+    "markdown": "# 項目定義書(ダミー)\n\n顧客テーブルの項目定義を示す。\n\n<table>\n<tr>\n<td>項目名</td>\n<td>型</td>\n<td>必須</td>\n<td>備考</td>\n</tr>\n<tr>\n<td>顧客ID</td>\n<td>文字列</td>\n<td>○</td>\n<td>主キー</td>\n</tr>\n<tr>\n<td>氏名</td>\n<td>文字列</td>\n<td>○</td>\n<td rowspan=\"2\">結合セルのメモ</td>\n</tr>\n<tr>\n<td>登録日</td>\n<td>日付</td>\n<td></td>\n</tr>\n</table>\n",
+    "startPageNumber": 1,
+    "endPageNumber": 1
+   }
+  ]
+ }
+}

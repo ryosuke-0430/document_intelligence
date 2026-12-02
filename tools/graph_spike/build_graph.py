@@ -156,6 +156,8 @@ def build_structure(doc_id: str, blocks, pages=()):
                 "provenance": {"doc_id": doc_id, "block_id": nid,
                                 "pages": [pg] if (pg := page_of(b.get("offset", -1), pages)) else None,
                                 "span": {"start": b.get("offset"), "end": b.get("end")}}}
+        if b["type"] == "table":
+            node["rows"] = b["rows"]  # 行×列(rowspan展開済み)。下流(項目抽出など)で使う
         if b["type"] == "heading":
             # 実CUは同じ種類の見出しでも # の数が揺れる(第1章は##、第2章は#)ため、番号体系から階層を決める
             if CHAPTER.match(b["text"]):
@@ -288,6 +290,28 @@ def resolve_references(nodes, edges, md=""):
     return unresolved
 
 
+FIELD_HEADERS = {"項目名": "name", "型": "data_type", "必須": "required", "備考": "note", "桁数": "length",
+                 "データ型": "data_type", "説明": "note"}
+
+
+def link_fields(doc_id, nodes, edges):
+    """「項目名」列を持つ表(項目定義書)から、項目(Field)ノードを作る。
+    見出し行は <th> でなく <td> のことがある(実CUのWord)ので、先頭行を見出しとして扱う。"""
+    for n in [n for n in nodes if n["type"] == "Table" and n.get("rows")]:
+        hdr = n["rows"][0]
+        if "項目名" not in hdr:
+            continue
+        ni = hdr.index("項目名")
+        for r in n["rows"][1:]:
+            if len(r) <= ni or not r[ni]:
+                continue
+            attrs = {FIELD_HEADERS[h]: r[i] for i, h in enumerate(hdr) if h in FIELD_HEADERS and h != "項目名" and i < len(r)}
+            fid = f"{doc_id}#field:{r[ni]}"
+            nodes.append({"id": fid, "type": "Field", "name": r[ni], **attrs,
+                          "provenance": dict(n["provenance"])})
+            edges.append(edge(n["id"], fid, "DEFINES_FIELD", "rule", "resolved", n["id"]))
+
+
 def link_terms(doc_id, nodes, edges, blocks_by_id):
     terms = []
     for n in nodes:
@@ -305,8 +329,9 @@ def link_terms(doc_id, nodes, edges, blocks_by_id):
                               "provenance": {"doc_id": doc_id, "block_id": n["id"], "pages": None}})
                 edges.append(edge(n["id"], tid, "DEFINES", "rule", "resolved", n["id"]))
                 terms.append((r[ti], tid))
+    link_fields(doc_id, nodes, edges)
     for n in list(nodes):
-        if n["type"] in ("Document", "Table", "Term") or "text" not in n:
+        if n["type"] in ("Document", "Table", "Term", "Field") or "text" not in n:
             continue
         for name, tid in terms:
             if name in n["text"]:
