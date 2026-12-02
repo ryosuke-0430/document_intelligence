@@ -174,7 +174,7 @@ def edge(src, dst, typ, method, status, block_id, **extra):
 
 REF_PATTERNS = [
     # (正規表現, 参照先の kind, 番号の取り出し)
-    (re.compile(r"第(\d+)条"), "clause"),
+    (re.compile(r"第(\d+)条(?:第(\d+)項)?"), "clause"),  # 「第3条第1項」は第3条へ辺を張り、項番号は ref.paragraph に残す
     (re.compile(r"第(\d+)章"), "chapter"),
     (re.compile(r"(\d+(?:\.\d+)+)\s*(?:を|に)?\s*参照"), "section"),
     (re.compile(r"\b(REQ-\d+)\b"), "requirement"),
@@ -234,6 +234,8 @@ def resolve_references(nodes, edges, md=""):
                 else:
                     target = index.get((kind, key))
                 ev = {"matched": m.group(0), "span": abs_span(n, m.group(0))}
+                if kind == "clause" and m.group(2):
+                    ev["paragraph"] = int(m.group(2))
                 if target and target != n["id"]:
                     edges.append(edge(n["id"], target, "REFERS_TO", "rule", "resolved", n["id"], ref=ev))
                 elif not target:
