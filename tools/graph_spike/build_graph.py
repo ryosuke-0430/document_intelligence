@@ -169,7 +169,9 @@ def parse_blocks(md: str, furigana: bool = False):
                 # 1行1列の表は、表ではなく枠付きの本文。実CUのWord契約書では1つの条がこの形になっていた
                 blocks.append({"type": "paragraph", "text": rows[0][0], "_last": -1})
             else:
-                blocks.append({"type": "table", "rows": rows, "text": " / ".join(" | ".join(r) for r in rows)})
+                cm = re.search(r"<caption>(.*?)</caption>", html, re.S | re.I)
+                blocks.append({"type": "table", "rows": rows, "text": " / ".join(" | ".join(r) for r in rows),
+                               "table_caption": re.sub(r"\s+", " ", cm.group(1)).strip() if cm else None})
             i = j + 1
         elif ln.lstrip().startswith("|"):
             j = i
@@ -314,6 +316,8 @@ def build_structure(doc_id: str, blocks, pages=()):
                                 "pages": [pg] if (pg := page_of(b.get("offset", -1), pages)) else None,
                                 "span": {"start": b.get("offset"), "end": b.get("end")}}}
         if b["type"] == "table":
+            if b.get("table_caption"):
+                node["caption"] = b["table_caption"]  # <caption>「表 2-2 …(2/4)」
             node["rows"] = b["rows"]  # 行×列(rowspan展開済み)。下流(項目抽出など)で使う
         if b["text"].startswith("!["):
             node["type"] = "Figure"  # 図(CUが図中の文字を代替テキストとして本文に出す)。抽出・参照の対象にしない
@@ -399,21 +403,25 @@ REF_PATTERNS = [
     (re.compile(r"(\d+(?:\.\d+)+)\s*(?:を|に)?\s*参照"), "section"),
     (re.compile(r"\b(REQ-\d+)\b"), "requirement"),
     (re.compile(r"(別紙\s*\d+)"), "label"),
-    (re.compile(r"(表\s*\d+|図\s*\d+)"), "label"),
+    (re.compile(r"((?:表|図)\s*\d+(?:[.\-－]\d+)*)"), "label"),
     (re.compile(r"機能\s*ID\s*([0-9]{7})"), "function"),
     (re.compile(r"(前条|前項)"), "prev"),
     (re.compile(r"(次条|次項)"), "next"),
 ]
 RANGE_REF = re.compile(rf"第({NUM})条\s*(?:から|〜|~|ないし)\s*第({NUM})条")
-LABEL_HEAD = re.compile(r"^(?:#+\s*)?((?:別紙|表|図)\s*\d+)")
+LABEL_HEAD = re.compile(r"^(?:#+\s*)?((?:別紙|表|図)\s*\d+(?:[.\-－]\d+)*)")
+
+
+def label_key(x):
+    return re.sub(r"\s", "", x).replace("－", "-")
 
 
 def resolve_references(nodes, edges, md=""):
     index = {}
     for n in nodes:
-        lm = LABEL_HEAD.match(n.get("text", ""))
+        lm = LABEL_HEAD.match(n.get("text", "")) or (LABEL_HEAD.match(n["caption"]) if n["type"] == "Table" and n.get("caption") else None)
         if lm:
-            index[("label", re.sub(r"\s", "", lm.group(1)))] = n["id"]
+            index[("label", label_key(lm.group(1)))] = n["id"]
         if n.get("function_id"):
             index[("function", n["function_id"])] = n["id"]
         if n.get("number"):
@@ -447,7 +455,7 @@ def resolve_references(nodes, edges, md=""):
                 elif kind == "chapter":
                     key = str(to_int(m.group(1)))
                 elif kind == "label":
-                    key = re.sub(r"\s", "", m.group(1))
+                    key = label_key(m.group(1))
                 else:
                     key = m.group(1)
                 hm = CLAUSE.match(text)
@@ -455,7 +463,7 @@ def resolve_references(nodes, edges, md=""):
                     continue  # 自分自身の見出し番号(「第1条 …」「（目的） 第1条…」の先頭)は参照ではない
                 if n.get("number") == key and kind == "requirement" and text.startswith(m.group(0)):
                     continue
-                if kind == "label" and LABEL_HEAD.match(text) and re.sub(r"\s", "", LABEL_HEAD.match(text).group(1)) == key:
+                if kind == "label" and LABEL_HEAD.match(text) and label_key(LABEL_HEAD.match(text).group(1)) == key:
                     continue  # 見出し(キャプション)自身
                 if kind == "prev":
                     # 直前の条(Clause)を相対参照として解決する。条でなければ未解決
@@ -492,6 +500,23 @@ FUNC_DEF = re.compile(r"(.{2,60}?)\s*[（(]\s*機能\s*ID\s*([0-9]{7})\s*[）)]"
 FIELD_HEADERS = {"型": "data_type", "必須": "required", "備考": "note", "桁数": "length",
                  "データ型": "data_type", "説明": "note", "データ項目ID": "item_id", "項目ID": "item_id",
                  "繰り返し": "repeat", "連携頻度": "frequency", "データ集合名": "dataset"}
+
+
+def link_continuations(doc_id, nodes, edges):
+    """ページをまたいだ表: キャプションが同じ(「(2/4)」を除く)か、見出し行が同じ表を、直前の表の続きとして結ぶ。
+    CUはページごとに別の表として返す。結合はせず CONTINUES で結ぶ(元の分割を残す)。"""
+    prev = None
+    norm = lambda c: re.sub(r"\s*[（(]\d+/\d+[）)]\s*$", "", c or "").strip()
+    for n in [n for n in nodes if n["type"] == "Table"]:
+        if prev and n.get("rows") and prev.get("rows"):
+            same_cap = n.get("caption") and norm(n["caption"]) == norm(prev.get("caption"))
+            same_hdr = n["rows"][0] == prev["rows"][0] and len(n["rows"][0]) >= 3
+            pn = (n.get("provenance") or {}).get("pages"); pp = (prev.get("provenance") or {}).get("pages")
+            adjacent = pn and pp and pn[0] == pp[-1] + 1
+            if (same_cap or same_hdr) and adjacent:
+                edges.append(edge(n["id"], prev["id"], "CONTINUES", "rule", "resolved", n["id"]))
+                n["continued_from"] = prev["id"]
+        prev = n
 
 
 def link_fields(doc_id, nodes, edges):
@@ -584,6 +609,7 @@ def link_terms(doc_id, nodes, edges, blocks_by_id):
                 edges.append(edge(n["id"], tid, "DEFINES", "rule", "resolved", n["id"]))
                 terms.append((r[ti], tid))
     link_fields(doc_id, nodes, edges)
+    link_continuations(doc_id, nodes, edges)
     terms += collect_defined_terms(doc_id, nodes, edges)
     for n in list(nodes):
         if n["type"] in ("Document", "Table", "Term", "Field", "TocEntry", "Figure") or "text" not in n:
