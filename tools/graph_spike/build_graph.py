@@ -277,6 +277,17 @@ def mark_toc(blocks):
             continue
         if not in_toc:
             continue
+        if b["type"] == "table":
+            rows = b.get("rows") or []
+            paged = [r for r in rows if r and re.fullmatch(r"\d{1,4}", r[-1].strip() or "x")]
+            if rows and len(paged) / len(rows) >= 0.7:  # 目次の表: 最終列がページ番号
+                b["toc"] = True
+                continue
+            in_toc = False  # 目次ではない表。ここで目次は終わり
+            continue
+        if b["type"] == "paragraph" and len(t) > 60 and "。" in t:
+            in_toc = False  # 普通の長い文が出たら目次は終わり
+            continue
         if CLAUSE.match(t) and re.match(rf"^第({NUM})条((?:の{NUM})*)[ 　]", t):
             in_toc = False  # 本文の最初の条
             continue
@@ -304,6 +315,10 @@ def build_structure(doc_id: str, blocks, pages=()):
                                 "span": {"start": b.get("offset"), "end": b.get("end")}}}
         if b["type"] == "table":
             node["rows"] = b["rows"]  # 行×列(rowspan展開済み)。下流(項目抽出など)で使う
+        if b["text"].startswith("!["):
+            node["type"] = "Figure"  # 図(CUが図中の文字を代替テキストとして本文に出す)。抽出・参照の対象にしない
+        elif (fm := FUNC_DEF.search(b["text"])):
+            node.update(function_id=fm.group(2), function_name=re.sub(r"^[0-9０-９]+[ 　.．]?", "", fm.group(1)).strip())
         if b["type"] == "heading":
             # 実CUは同じ種類の見出しでも # の数が揺れる(第1章は##、第2章は#)ため、番号体系から階層を決める
             if CHAPTER.match(b["text"]):
@@ -385,6 +400,7 @@ REF_PATTERNS = [
     (re.compile(r"\b(REQ-\d+)\b"), "requirement"),
     (re.compile(r"(別紙\s*\d+)"), "label"),
     (re.compile(r"(表\s*\d+|図\s*\d+)"), "label"),
+    (re.compile(r"機能\s*ID\s*([0-9]{7})"), "function"),
     (re.compile(r"(前条|前項)"), "prev"),
     (re.compile(r"(次条|次項)"), "next"),
 ]
@@ -398,6 +414,8 @@ def resolve_references(nodes, edges, md=""):
         lm = LABEL_HEAD.match(n.get("text", ""))
         if lm:
             index[("label", re.sub(r"\s", "", lm.group(1)))] = n["id"]
+        if n.get("function_id"):
+            index[("function", n["function_id"])] = n["id"]
         if n.get("number"):
             kind = {"Clause": "clause", "Requirement": "requirement"}.get(n["type"]) or n.get("kind")
             index[(kind, n["number"])] = n["id"]
@@ -414,7 +432,7 @@ def resolve_references(nodes, edges, md=""):
 
     for n in nodes:
         text = n.get("text", "")
-        if n["type"] in ("Document", "Table", "TocEntry"):
+        if n["type"] in ("Document", "Table", "TocEntry", "Figure"):
             continue
         for m in RANGE_REF.finditer(text):  # 「第2条から第5条」→ 範囲内に実在する条すべてへ
             a, b = to_int(m.group(1)), to_int(m.group(2))
@@ -468,6 +486,9 @@ def resolve_references(nodes, edges, md=""):
     return unresolved
 
 
+FUNC_DEF = re.compile(r"(.{2,60}?)\s*[（(]\s*機能\s*ID\s*([0-9]{7})\s*[）)]")  # 「…情報受信(機能 ID 0310003)」
+
+
 FIELD_HEADERS = {"型": "data_type", "必須": "required", "備考": "note", "桁数": "length",
                  "データ型": "data_type", "説明": "note", "データ項目ID": "item_id", "項目ID": "item_id",
                  "繰り返し": "repeat", "連携頻度": "frequency", "データ集合名": "dataset"}
@@ -497,6 +518,54 @@ def link_fields(doc_id, nodes, edges):
             edges.append(edge(n["id"], fid, "DEFINES_FIELD", "rule", "resolved", n["id"]))
 
 
+INLINE_DEF = re.compile(r"(?:以下|以下単に)「([^」]{1,20})」(?:と|という|と総称)")
+TERM_HEAD = re.compile(r"^(?:#+\s*)?([0-9０-９]{1,3})[ 　]+([^\s。、]{1,25})$")  # 「1 本件ソフトウェア」(定義条の用語行)
+
+
+def collect_defined_terms(doc_id, nodes, edges):
+    """契約書・規程の定義語を拾う。
+    (1) 定義条(見出し語か本文に「定義」)の下の、番号付きの「用語」行と、その直後の定義文
+    (2) 本文中の「(以下「甲」という。)」「(以下「本契約」という。)」(定義の対象は直前の語句)
+    実CUは(1)の用語行を見出し(###)にしたり普通の行にしたりと不揃いなので、どちらも拾う。"""
+    terms, seen = [], set()
+    in_def = None
+    order = [n for n in nodes if n.get("order")]
+    order.sort(key=lambda n: n["order"])
+    for idx, n in enumerate(order):
+        if n["type"] == "Clause":
+            in_def = n if ("定義" in (n.get("caption") or "") or "定義" in n["text"][:30]) else None
+            continue
+        if n["type"] in ("Section", "Paragraph") and in_def is not None:
+            m = TERM_HEAD.match(n["text"].strip())
+            if m and "。" not in n["text"]:
+                nxt = next((x for x in order[idx + 1:idx + 3] if x["type"] == "Paragraph"), None)
+                tid = f"{doc_id}#term:{m.group(2)}"
+                if tid not in seen:
+                    seen.add(tid)
+                    nodes.append({"id": tid, "type": "Term", "name": m.group(2), "definition": nxt["text"] if nxt else None,
+                                  "provenance": dict(n["provenance"])})
+                    edges.append(edge(in_def["id"], tid, "DEFINES", "rule", "resolved", n["id"]))
+                    terms.append((m.group(2), tid))
+    for n in order:
+        if n["type"] not in ("Paragraph", "Clause"):
+            continue
+        for m in INLINE_DEF.finditer(n["text"]):
+            name = m.group(1)
+            tid = f"{doc_id}#term:{name}"
+            if tid in seen:
+                continue
+            seen.add(tid)
+            before = n["text"][:m.start()].rstrip("(（ ").rstrip()
+            cut = max(before.rfind(x) + len(x) for x in ("。)", "。）", "」という。)", "、", "。", "：", ":") if x in before) if any(
+                x in before for x in ("。)", "。）", "、", "。")) else 0
+            definition = re.sub(r"^(?:と|を|は|が)\s*", "", before[cut:].strip())
+            nodes.append({"id": tid, "type": "Term", "name": name, "definition": definition[-60:], "inline": True,
+                          "provenance": dict(n["provenance"])})
+            edges.append(edge(n["id"], tid, "DEFINES", "rule", "resolved", n["id"]))
+            terms.append((name, tid))
+    return terms
+
+
 def link_terms(doc_id, nodes, edges, blocks_by_id):
     terms = []
     for n in nodes:
@@ -515,11 +584,21 @@ def link_terms(doc_id, nodes, edges, blocks_by_id):
                 edges.append(edge(n["id"], tid, "DEFINES", "rule", "resolved", n["id"]))
                 terms.append((r[ti], tid))
     link_fields(doc_id, nodes, edges)
+    terms += collect_defined_terms(doc_id, nodes, edges)
     for n in list(nodes):
-        if n["type"] in ("Document", "Table", "Term", "Field") or "text" not in n:
+        if n["type"] in ("Document", "Table", "Term", "Field", "TocEntry", "Figure") or "text" not in n:
             continue
+        hits = []
         for name, tid in terms:
-            if name in n["text"]:
+            # 1文字の語(甲・乙)は、漢字に挟まれた別の語の一部を拾わないようにする
+            pat = rf"(?<![一-鿿]){re.escape(name)}(?![一-鿿])" if len(name) == 1 else re.escape(name)
+            for m in re.finditer(pat, n["text"]):
+                hits.append((m.start(), m.end(), name, tid))
+        # 長い語を優先: 他の語の範囲に完全に含まれる合致は捨てる(「要件定義書」の中の「要件定義」)
+        hits = [h for h in hits if not any(o is not h and o[0] <= h[0] and h[1] <= o[1] and (o[1] - o[0]) > (h[1] - h[0]) for o in hits)]
+        defined_here = {e["target"] for e in edges if e["type"] == "DEFINES" and e["evidence"]["block_id"] == n["id"]}
+        for tid in dict.fromkeys(h[3] for h in hits):
+            if tid not in defined_here and tid != n["id"]:  # その語を定義している行自身は使用としない
                 edges.append(edge(n["id"], tid, "USES_TERM", "rule", "resolved", n["id"]))
 
 
