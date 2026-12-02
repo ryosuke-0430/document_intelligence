@@ -13,3 +13,6 @@ measure/results/
 __pycache__/
 .venv/
 *.pyc
+
+# グラフ化スパイクの生成物
+tools/graph_spike/out/
