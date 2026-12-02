@@ -1,0 +1,10 @@
+# OSS(Docling / NDLOCR-Lite)の計測用。CU用(requirements.txt)とは別の仮想環境にすること(依存が大きく異なる)。
+# Docling を使う場合(PyTorch を含み、環境は約1.6GB)
+docling
+# NDLOCR-Lite を使う場合は、リポジトリの requirements.txt のうち、GUI用の flet を除いた推論用ライブラリで足りる。
+# 例: onnxruntime numpy opencv-python-headless pillow lxml networkx ordered-set PyYAML tqdm dill protobuf pyparsing pypdf reportlab markdown-it-py
+# PDF を扱うため、pypdfium2 は 4.30.0 に固定する(最新版は API が違い、PDF が処理できない)
+pypdfium2==4.30.0
+# 計測・比較用
+psutil
+rapidfuzz

@@ -62,12 +62,12 @@ del{color:var(--muted)}
 <div class="layout">
 <nav class="side">
 <h1>AIレディーデータ<br>前処理の設計・検討資料</h1>
-<div class="gen">生成: 2026-12-02 / 14資料</div>
+<div class="gen">生成: 2026-12-02 / 18資料</div>
 <div class="tools"><button id="openAll" type="button">すべて開く</button><button id="closeAll" type="button">閉じる</button><button id="toggleTheme" type="button">明暗</button></div>
-<ol><li><a href="#top">一覧</a></li><li><details><summary><a href="#doc-01" data-doc="doc-01">01 AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></summary><ol><li><a href="#d01-1-前提仮説">1. 前提(仮説)</a></li><li><a href="#d01-2-ユースケース">2. ユースケース</a></li><li><a href="#d01-3-要件機能ユースケース">3. 要件(機能×ユースケース)</a></li><li><a href="#d01-4-技術調査">4. 技術調査</a></li><li><a href="#d01-5-精度の測り方案">5. 精度の測り方(案)</a></li><li><a href="#d01-6-未確認事項と次の調査">6. 未確認事項と次の調査</a></li><li><a href="#d01-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-02" data-doc="doc-02">02 ユースケース詳細(第1版)</a></summary><ol><li><a href="#d02-0-登場人物">0. 登場人物</a></li><li><a href="#d02-1-ユースケース一覧役割別">1. ユースケース一覧(役割別)</a></li><li><a href="#d02-2-ユースケースから見える要件の増減">2. ユースケースから見える要件の増減</a></li><li><a href="#d02-3-技術候補の追加-Azure-AI-Content-Understanding">3. 技術候補の追加: Azure AI Content Understanding</a></li><li><a href="#d02-4-未確認要相談">4. 未確認・要相談</a></li><li><a href="#d02-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-03" data-doc="doc-03">03 文書の型 × 取り出したい形(第1版)</a></summary><ol><li><a href="#d03-1-考え方">1. 考え方</a></li><li><a href="#d03-15-進め方の方針確定">1.5 進め方の方針(確定)</a></li><li><a href="#d03-16-型の分布相談元からの感触">1.6 型の分布(相談元からの感触)</a></li><li><a href="#d03-2-文書の型">2. 文書の型</a></li><li><a href="#d03-3-型--出口--取り出したい形">3. 型 × 出口 → 取り出したい形</a></li><li><a href="#d03-4-見えてきた要件">4. 見えてきた要件</a></li><li><a href="#d03-5-難所の見立て実測前の仮説">5. 難所の見立て(実測前の仮説)</a></li><li><a href="#d03-6-未確認要相談">6. 未確認・要相談</a></li><li><a href="#d03-7-次の一歩">7. 次の一歩</a></li></ol></details></li><li><details><summary><a href="#doc-04" data-doc="doc-04">04 到達度の物差し(第1版)</a></summary><ol><li><a href="#d04-1-共通の段階">1. 共通の段階</a></li><li><a href="#d04-2-観点">2. 観点</a></li><li><a href="#d04-3-型別の物差し">3. 型別の物差し</a></li><li><a href="#d04-4-検証での使い方">4. 検証での使い方</a></li><li><a href="#d04-5-補足">5. 補足</a></li></ol></details></li><li><details><summary><a href="#doc-05" data-doc="doc-05">05 ストーリーと受け入れ条件(第1版)</a></summary><ol><li><a href="#d05-1-合意事項">1. 合意事項</a></li><li><a href="#d05-2-ストーリー">2. ストーリー</a></li><li><a href="#d05-3-受け入れ条件たたき台">3. 受け入れ条件(たたき台)</a></li><li><a href="#d05-4-第1リリースの合格ライン案">4. 第1リリースの合格ライン(案)</a></li><li><a href="#d05-5-未確認事項">5. 未確認事項</a></li></ol></details></li><li><details><summary><a href="#doc-06" data-doc="doc-06">06 技術調査: 全体像(第1版)</a></summary><ol><li><a href="#d06-1-技術の地図">1. 技術の地図</a></li><li><a href="#d06-2-商用クラウドサービス">2. 商用クラウドサービス</a></li><li><a href="#d06-3-OSSローカル実行">3. OSS・ローカル実行</a></li><li><a href="#d06-4-図地図図面">4. 図・地図・図面</a></li><li><a href="#d06-5-見えてきたこと">5. 見えてきたこと</a></li><li><a href="#d06-6-未確認次に調べること">6. 未確認・次に調べること</a></li><li><a href="#d06-7-確定した前提と候補の絞り込み2026-12-02-追記">7. 確定した前提と、候補の絞り込み(2026-12-02 追記)</a></li><li><a href="#d06-参考資料主なもの">参考資料(主なもの)</a></li></ol></details></li><li><details><summary><a href="#doc-07" data-doc="doc-07">07 実測計画(第1版)</a></summary><ol><li><a href="#d07-1-試す候補">1. 試す候補</a></li><li><a href="#d07-2-サンプル文書">2. サンプル文書</a></li><li><a href="#d07-3-観点と記録">3. 観点と記録</a></li><li><a href="#d07-4-進め方">4. 進め方</a></li><li><a href="#d07-45-Content-Understanding-の試し方公式仕様の確認結果を反映">4.5 Content Understanding の試し方(公式仕様の確認結果を反映)</a></li><li><a href="#d07-5-判断の目安">5. 判断の目安</a></li><li><a href="#d07-6-確認が必要なこと実測の前に">6. 確認が必要なこと(実測の前に)</a></li></ol></details></li><li><details><summary><a href="#doc-08" data-doc="doc-08">08 出力スキーマ案(第1版)</a></summary><ol><li><a href="#d08-1-設計方針">1. 設計方針</a></li><li><a href="#d08-2-全体像">2. 全体像</a></li><li><a href="#d08-3-共通項目">3. 共通項目</a></li><li><a href="#d08-4-blocks中間ストア">4. blocks(中間ストア)</a></li><li><a href="#d08-5-RAG向け-chunks">5. RAG向け: chunks</a></li><li><a href="#d08-6-DB向け-records骨格">6. DB向け: records(骨格)</a></li><li><a href="#d08-7-エージェント向け-view骨格">7. エージェント向け: view(骨格)</a></li><li><a href="#d08-8-図地図図面の予約欄">8. 図・地図・図面の予約欄</a></li><li><a href="#d08-9-未決事項要確認">9. 未決事項・要確認</a></li></ol></details></li><li><details><summary><a href="#doc-09" data-doc="doc-09">09 実測記録シート</a></summary><ol><li><a href="#d09-0-凡例">0. 凡例</a></li><li><a href="#d09-1-サンプル一覧">1. サンプル一覧</a></li><li><a href="#d09-2-結果サンプル候補ごとに1行">2. 結果(サンプル×候補ごとに1行)</a></li><li><a href="#d09-3-失敗ログ気づいた失敗を1件ずつ">3. 失敗ログ(気づいた失敗を1件ずつ)</a></li><li><a href="#d09-4-型ごとの総括一周ごとに更新">4. 型ごとの総括(一周ごとに更新)</a></li><li><a href="#d09-5-物差し04で合わなかった点">5. 物差し(04)で合わなかった点</a></li><li><a href="#d09-6-運用面の気づき">6. 運用面の気づき</a></li><li><a href="#d09-7-持ち帰るものチェック">7. 持ち帰るもの(チェック)</a></li><li><a href="#d09-8-公式仕様で未確認だった項目の確認欄1011-より">8. 公式仕様で未確認だった項目の確認欄(10・11 より)</a></li></ol></details></li><li><details><summary><a href="#doc-10" data-doc="doc-10">10 Azure AI Content Understanding 公式仕様メモ(文書機能)</a></summary><ol><li><a href="#d10-1-アナライザの違いRAG向けの前処理で関係するもの">1. アナライザの違い(RAG向けの前処理で関係するもの)</a></li><li><a href="#d10-2-入力と制限">2. 入力と制限</a></li><li><a href="#d10-3-日本語リージョンデータ">3. 日本語・リージョン・データ</a></li><li><a href="#d10-4-提供状態GA--プレビュー">4. 提供状態(GA / プレビュー)</a></li><li><a href="#d10-5-図地図図面">5. 図・地図・図面</a></li><li><a href="#d10-6-表">6. 表</a></li><li><a href="#d10-7-料金の仕組み">7. 料金の仕組み</a></li><li><a href="#d10-8-Document-Intelligence-との使い分け公式の説明">8. Document Intelligence との使い分け(公式の説明)</a></li><li><a href="#d10-9-実測計画07への影響">9. 実測計画(07)への影響</a></li><li><a href="#d10-10-未確認次に読むもの">10. 未確認(次に読むもの)</a></li><li><a href="#d10-読んだページ">読んだページ</a></li></ol></details></li><li><details><summary><a href="#doc-11" data-doc="doc-11">11 Content Understanding: アナライザカタログと組み方(第1版)</a></summary><ol><li><a href="#d11-1-アナライザカタログユニークID-92件">1. アナライザカタログ(ユニークID 92件)</a></li><li><a href="#d11-2-どれを使うか仮の割り当て実測で確定">2. どれを使うか(仮の割り当て・実測で確定)</a></li><li><a href="#d11-3-組み方全体像">3. 組み方(全体像)</a></li><li><a href="#d11-4-SDKでの呼び出し方Python">4. SDKでの呼び出し方(Python)</a></li><li><a href="#d11-5-結果の構造と出力スキーマ08への対応">5. 結果の構造と、出力スキーマ(08)への対応</a></li><li><a href="#d11-6-未確認実測で確認すること">6. 未確認・実測で確認すること</a></li><li><a href="#d11-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-12" data-doc="doc-12">12 実測手順(社内端末で実施)</a></summary><ol><li><a href="#d12-0-全体の流れ">0. 全体の流れ</a></li><li><a href="#d12-1-準備最初の1回">1. 準備(最初の1回)</a></li><li><a href="#d12-2-サンプルの置き方">2. サンプルの置き方</a></li><li><a href="#d12-3-実行">3. 実行</a></li><li><a href="#d12-4-結果の見方とL0L3-の付け方">4. 結果の見方と、L0〜L3 の付け方</a></li><li><a href="#d12-5-後始末とリポジトリへの反映">5. 後始末とリポジトリへの反映</a></li><li><a href="#d12-6-トラブルシュート公式ドキュメントに記載のあったもの">6. トラブルシュート(公式ドキュメントに記載のあったもの)</a></li><li><a href="#d12-7-後で拡張するもの今回は未実装">7. 後で拡張するもの(今回は未実装)</a></li></ol></details></li><li><details><summary><a href="#doc-13" data-doc="doc-13">13 実測前の追加調査結果</a></summary><ol><li><a href="#d13-1-結論先に">1. 結論(先に)</a></li><li><a href="#d13-2-Content-Understanding-SDKの正確な情報">2. Content Understanding: SDKの正確な情報</a></li><li><a href="#d13-3-Content-Understanding-前提設定とデータの扱い">3. Content Understanding: 前提設定とデータの扱い</a></li><li><a href="#d13-4-Azure-Document-IntelligenceLayout">4. Azure Document Intelligence(Layout)</a></li><li><a href="#d13-5-OSSDoclingNDLOCR-Lite-導入とオフライン運用">5. OSS(Docling・NDLOCR-Lite): 導入とオフライン運用</a></li><li><a href="#d13-6-実測前に決めること確認すること">6. 実測前に決めること・確認すること</a></li><li><a href="#d13-7-読んだ主な出典">7. 読んだ主な出典</a></li></ol></details></li><li><details><summary><a href="#doc-14" data-doc="doc-14">14 OSS試行メモ: NDLOCR-Lite(設計用PCで実行)</a></summary><ol><li><a href="#d14-1-結論">1. 結論</a></li><li><a href="#d14-2-試した結果">2. 試した結果</a></li><li><a href="#d14-3-出力の構造コードの前提に使う">3. 出力の構造(コードの前提に使う)</a></li><li><a href="#d14-4-出力スキーマ08への対応づけNDLOCR-Lite">4. 出力スキーマ(08)への対応づけ(NDLOCR-Lite)</a></li><li><a href="#d14-5-実測計画への影響">5. 実測計画への影響</a></li><li><a href="#d14-6-配布サンプルへの追加について未決">6. 配布サンプルへの追加について(未決)</a></li><li><a href="#d14-7-未了次にやること">7. 未了・次にやること</a></li></ol></details></li></ol>
+<ol><li><a href="#top">一覧</a></li><li><details><summary><a href="#doc-01" data-doc="doc-01">01 AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></summary><ol><li><a href="#d01-1-前提仮説">1. 前提(仮説)</a></li><li><a href="#d01-2-ユースケース">2. ユースケース</a></li><li><a href="#d01-3-要件機能ユースケース">3. 要件(機能×ユースケース)</a></li><li><a href="#d01-4-技術調査">4. 技術調査</a></li><li><a href="#d01-5-精度の測り方案">5. 精度の測り方(案)</a></li><li><a href="#d01-6-未確認事項と次の調査">6. 未確認事項と次の調査</a></li><li><a href="#d01-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-02" data-doc="doc-02">02 ユースケース詳細(第1版)</a></summary><ol><li><a href="#d02-0-登場人物">0. 登場人物</a></li><li><a href="#d02-1-ユースケース一覧役割別">1. ユースケース一覧(役割別)</a></li><li><a href="#d02-2-ユースケースから見える要件の増減">2. ユースケースから見える要件の増減</a></li><li><a href="#d02-3-技術候補の追加-Azure-AI-Content-Understanding">3. 技術候補の追加: Azure AI Content Understanding</a></li><li><a href="#d02-4-未確認要相談">4. 未確認・要相談</a></li><li><a href="#d02-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-03" data-doc="doc-03">03 文書の型 × 取り出したい形(第1版)</a></summary><ol><li><a href="#d03-1-考え方">1. 考え方</a></li><li><a href="#d03-15-進め方の方針確定">1.5 進め方の方針(確定)</a></li><li><a href="#d03-16-型の分布相談元からの感触">1.6 型の分布(相談元からの感触)</a></li><li><a href="#d03-2-文書の型">2. 文書の型</a></li><li><a href="#d03-3-型--出口--取り出したい形">3. 型 × 出口 → 取り出したい形</a></li><li><a href="#d03-4-見えてきた要件">4. 見えてきた要件</a></li><li><a href="#d03-5-難所の見立て実測前の仮説">5. 難所の見立て(実測前の仮説)</a></li><li><a href="#d03-6-未確認要相談">6. 未確認・要相談</a></li><li><a href="#d03-7-次の一歩">7. 次の一歩</a></li></ol></details></li><li><details><summary><a href="#doc-04" data-doc="doc-04">04 到達度の物差し(第1版)</a></summary><ol><li><a href="#d04-1-共通の段階">1. 共通の段階</a></li><li><a href="#d04-2-観点">2. 観点</a></li><li><a href="#d04-3-型別の物差し">3. 型別の物差し</a></li><li><a href="#d04-4-検証での使い方">4. 検証での使い方</a></li><li><a href="#d04-5-補足">5. 補足</a></li></ol></details></li><li><details><summary><a href="#doc-05" data-doc="doc-05">05 ストーリーと受け入れ条件(第1版)</a></summary><ol><li><a href="#d05-1-合意事項">1. 合意事項</a></li><li><a href="#d05-2-ストーリー">2. ストーリー</a></li><li><a href="#d05-3-受け入れ条件たたき台">3. 受け入れ条件(たたき台)</a></li><li><a href="#d05-4-第1リリースの合格ライン案">4. 第1リリースの合格ライン(案)</a></li><li><a href="#d05-5-未確認事項">5. 未確認事項</a></li></ol></details></li><li><details><summary><a href="#doc-06" data-doc="doc-06">06 技術調査: 全体像(第1版)</a></summary><ol><li><a href="#d06-1-技術の地図">1. 技術の地図</a></li><li><a href="#d06-2-商用クラウドサービス">2. 商用クラウドサービス</a></li><li><a href="#d06-3-OSSローカル実行">3. OSS・ローカル実行</a></li><li><a href="#d06-4-図地図図面">4. 図・地図・図面</a></li><li><a href="#d06-5-見えてきたこと">5. 見えてきたこと</a></li><li><a href="#d06-6-未確認次に調べること">6. 未確認・次に調べること</a></li><li><a href="#d06-7-確定した前提と候補の絞り込み2026-12-02-追記">7. 確定した前提と、候補の絞り込み(2026-12-02 追記)</a></li><li><a href="#d06-参考資料主なもの">参考資料(主なもの)</a></li></ol></details></li><li><details><summary><a href="#doc-07" data-doc="doc-07">07 実測計画(第1版)</a></summary><ol><li><a href="#d07-1-試す候補">1. 試す候補</a></li><li><a href="#d07-2-サンプル文書">2. サンプル文書</a></li><li><a href="#d07-3-観点と記録">3. 観点と記録</a></li><li><a href="#d07-4-進め方">4. 進め方</a></li><li><a href="#d07-45-Content-Understanding-の試し方公式仕様の確認結果を反映">4.5 Content Understanding の試し方(公式仕様の確認結果を反映)</a></li><li><a href="#d07-5-判断の目安">5. 判断の目安</a></li><li><a href="#d07-6-確認が必要なこと実測の前に">6. 確認が必要なこと(実測の前に)</a></li></ol></details></li><li><details><summary><a href="#doc-08" data-doc="doc-08">08 出力スキーマ案(第1版)</a></summary><ol><li><a href="#d08-1-設計方針">1. 設計方針</a></li><li><a href="#d08-2-全体像">2. 全体像</a></li><li><a href="#d08-3-共通項目">3. 共通項目</a></li><li><a href="#d08-4-blocks中間ストア">4. blocks(中間ストア)</a></li><li><a href="#d08-5-RAG向け-chunks">5. RAG向け: chunks</a></li><li><a href="#d08-6-DB向け-records骨格">6. DB向け: records(骨格)</a></li><li><a href="#d08-7-エージェント向け-view骨格">7. エージェント向け: view(骨格)</a></li><li><a href="#d08-8-図地図図面の予約欄">8. 図・地図・図面の予約欄</a></li><li><a href="#d08-9-未決事項要確認">9. 未決事項・要確認</a></li></ol></details></li><li><details><summary><a href="#doc-09" data-doc="doc-09">09 実測記録シート</a></summary><ol><li><a href="#d09-0-凡例">0. 凡例</a></li><li><a href="#d09-1-サンプル一覧">1. サンプル一覧</a></li><li><a href="#d09-2-結果サンプル候補ごとに1行">2. 結果(サンプル×候補ごとに1行)</a></li><li><a href="#d09-3-失敗ログ気づいた失敗を1件ずつ">3. 失敗ログ(気づいた失敗を1件ずつ)</a></li><li><a href="#d09-4-型ごとの総括一周ごとに更新">4. 型ごとの総括(一周ごとに更新)</a></li><li><a href="#d09-5-物差し04で合わなかった点">5. 物差し(04)で合わなかった点</a></li><li><a href="#d09-6-運用面の気づき">6. 運用面の気づき</a></li><li><a href="#d09-7-持ち帰るものチェック">7. 持ち帰るもの(チェック)</a></li><li><a href="#d09-8-公式仕様で未確認だった項目の確認欄1011-より">8. 公式仕様で未確認だった項目の確認欄(10・11 より)</a></li></ol></details></li><li><details><summary><a href="#doc-10" data-doc="doc-10">10 Azure AI Content Understanding 公式仕様メモ(文書機能)</a></summary><ol><li><a href="#d10-1-アナライザの違いRAG向けの前処理で関係するもの">1. アナライザの違い(RAG向けの前処理で関係するもの)</a></li><li><a href="#d10-2-入力と制限">2. 入力と制限</a></li><li><a href="#d10-3-日本語リージョンデータ">3. 日本語・リージョン・データ</a></li><li><a href="#d10-4-提供状態GA--プレビュー">4. 提供状態(GA / プレビュー)</a></li><li><a href="#d10-5-図地図図面">5. 図・地図・図面</a></li><li><a href="#d10-6-表">6. 表</a></li><li><a href="#d10-7-料金の仕組み">7. 料金の仕組み</a></li><li><a href="#d10-8-Document-Intelligence-との使い分け公式の説明">8. Document Intelligence との使い分け(公式の説明)</a></li><li><a href="#d10-9-実測計画07への影響">9. 実測計画(07)への影響</a></li><li><a href="#d10-10-未確認次に読むもの">10. 未確認(次に読むもの)</a></li><li><a href="#d10-読んだページ">読んだページ</a></li></ol></details></li><li><details><summary><a href="#doc-11" data-doc="doc-11">11 Content Understanding: アナライザカタログと組み方(第1版)</a></summary><ol><li><a href="#d11-1-アナライザカタログユニークID-92件">1. アナライザカタログ(ユニークID 92件)</a></li><li><a href="#d11-2-どれを使うか仮の割り当て実測で確定">2. どれを使うか(仮の割り当て・実測で確定)</a></li><li><a href="#d11-3-組み方全体像">3. 組み方(全体像)</a></li><li><a href="#d11-4-SDKでの呼び出し方Python">4. SDKでの呼び出し方(Python)</a></li><li><a href="#d11-5-結果の構造と出力スキーマ08への対応">5. 結果の構造と、出力スキーマ(08)への対応</a></li><li><a href="#d11-6-未確認実測で確認すること">6. 未確認・実測で確認すること</a></li><li><a href="#d11-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-12" data-doc="doc-12">12 実測手順(社内端末で実施)</a></summary><ol><li><a href="#d12-0-全体の流れ">0. 全体の流れ</a></li><li><a href="#d12-1-準備最初の1回">1. 準備(最初の1回)</a></li><li><a href="#d12-2-サンプルの置き方">2. サンプルの置き方</a></li><li><a href="#d12-3-実行">3. 実行</a></li><li><a href="#d12-4-結果の見方とL0L3-の付け方">4. 結果の見方と、L0〜L3 の付け方</a></li><li><a href="#d12-5-後始末とリポジトリへの反映">5. 後始末とリポジトリへの反映</a></li><li><a href="#d12-6-トラブルシュート公式ドキュメントに記載のあったもの">6. トラブルシュート(公式ドキュメントに記載のあったもの)</a></li><li><a href="#d12-7-後で拡張するもの今回は未実装">7. 後で拡張するもの(今回は未実装)</a></li></ol></details></li><li><details><summary><a href="#doc-13" data-doc="doc-13">13 実測前の追加調査結果</a></summary><ol><li><a href="#d13-1-結論先に">1. 結論(先に)</a></li><li><a href="#d13-2-Content-Understanding-SDKの正確な情報">2. Content Understanding: SDKの正確な情報</a></li><li><a href="#d13-3-Content-Understanding-前提設定とデータの扱い">3. Content Understanding: 前提設定とデータの扱い</a></li><li><a href="#d13-4-Azure-Document-IntelligenceLayout">4. Azure Document Intelligence(Layout)</a></li><li><a href="#d13-5-OSSDoclingNDLOCR-Lite-導入とオフライン運用">5. OSS(Docling・NDLOCR-Lite): 導入とオフライン運用</a></li><li><a href="#d13-6-実測前に決めること確認すること">6. 実測前に決めること・確認すること</a></li><li><a href="#d13-7-読んだ主な出典">7. 読んだ主な出典</a></li></ol></details></li><li><details><summary><a href="#doc-14" data-doc="doc-14">14 OSS試行メモ: NDLOCR-Lite と Docling(設計用PCで実行)</a></summary><ol><li><a href="#d14-1-結論">1. 結論</a></li><li><a href="#d14-2-試した結果">2. 試した結果</a></li><li><a href="#d14-3-出力の構造コードの前提に使う">3. 出力の構造(コードの前提に使う)</a></li><li><a href="#d14-4-出力スキーマ08への対応づけNDLOCR-Lite">4. 出力スキーマ(08)への対応づけ(NDLOCR-Lite)</a></li><li><a href="#d14-5-実測計画への影響">5. 実測計画への影響</a></li><li><a href="#d14-6-配布サンプルへの追加について未決">6. 配布サンプルへの追加について(未決)</a></li><li><a href="#d14-7-未了次にやること">7. 未了・次にやること</a></li><li><a href="#d14-8-Docling-の試行">8. Docling の試行</a></li><li><a href="#d14-9-NDLOCR-Lite-と-Docling-の比較同じダミー文書1サンプルずつの観察">9. NDLOCR-Lite と Docling の比較(同じダミー文書、1サンプルずつの観察)</a></li><li><a href="#d14-10-モデルの取得タイミングとライセンス2026-12-02-確認">10. モデルの取得タイミングとライセンス(2026-12-02 確認)</a></li></ol></details></li><li><details><summary><a href="#doc-15" data-doc="doc-15">15 文書グラフ化の調査と試作(スパイク)</a></summary><ol><li><a href="#d15-1-位置づけ">1. 位置づけ</a></li><li><a href="#d15-2-先行事例の確認結果2026-12-02-時点で検索確認">2. 先行事例の確認結果(2026-12-02 時点で検索確認)</a></li><li><a href="#d15-3-ILDGS-から採用したい点">3. ILDGS から採用したい点</a></li><li><a href="#d15-4-試作の範囲toolsgraph_spikebuild_graphpy">4. 試作の範囲(tools/graph_spike/build_graph.py)</a></li><li><a href="#d15-45-L3LLM抽出の試作toolsgraph_spikeextract_l3py">4.5 L3(LLM抽出)の試作(tools/graph_spike/extract_l3.py)</a></li><li><a href="#d15-46-実CUprebuilt-layoutの出力で確認したこと2026-12-02">4.6 実CU(prebuilt-layout)の出力で確認したこと(2026-12-02)</a></li><li><a href="#d15-5-次にやること">5. 次にやること</a></li><li><a href="#d15-6-追加実装2026-12-02実文書の評価後">6. 追加実装(2026-12-02、実文書の評価後)</a></li><li><a href="#d15-7-RAG前処理としての評価2026-12-02toolsgraph_spikemake_chunkspy--toolsevalrag_evalpy">7. RAG前処理としての評価(2026-12-02、tools/graph_spike/make_chunks.py / tools/eval/rag_eval.py)</a></li></ol></details></li><li><details><summary><a href="#doc-16" data-doc="doc-16">16 評価用文書の候補と入手状況</a></summary><ol><li><a href="#d16-1-評価に向く文書の条件">1. 評価に向く文書の条件</a></li><li><a href="#d16-2-候補と入手状況">2. 候補と入手状況</a></li><li><a href="#d16-3-評価の進め方案">3. 評価の進め方(案)</a></li><li><a href="#d16-35-評価結果2026-12-02CU-prebuilt-layout">3.5 評価結果(2026-12-02、CU prebuilt-layout)</a></li><li><a href="#d16-36-実際の法令PDFでの評価2026-12-02CU-prebuilt-layoutStandard-計6頁">3.6 実際の法令PDFでの評価(2026-12-02、CU prebuilt-layout、Standard 計6頁)</a></li><li><a href="#d16-37-契約書PDF仕様書PDFでの評価2026-12-02CU-prebuilt-layoutStandard-計5頁">3.7 契約書PDF・仕様書PDFでの評価(2026-12-02、CU prebuilt-layout、Standard 計5頁)</a></li><li><a href="#d16-38-表図のページ2026-12-02CU-prebuilt-layoutStandard-計5頁">3.8 表・図のページ(2026-12-02、CU prebuilt-layout、Standard 計5頁)</a></li><li><a href="#d16-39-2段組みPDF2026-12-02CU-prebuilt-layoutStandard-3頁">3.9 2段組みPDF(2026-12-02、CU prebuilt-layout、Standard 3頁)</a></li><li><a href="#d16-4-評価で先に見つかっていた弱点状況">4. 評価で先に見つかっていた弱点(状況)</a></li><li><a href="#d16-5-費用の方針">5. 費用の方針</a></li><li><a href="#d16-6-出典加工の表記再配布するときの注意">6. 出典・加工の表記(再配布するときの注意)</a></li></ol></details></li><li><details><summary><a href="#doc-17" data-doc="doc-17">17 サーバ・Webアプリ化を前提とした候補の優先順位</a></summary><ol><li><a href="#d17-1-評価の観点サーバ化の視点">1. 評価の観点(サーバ化の視点)</a></li><li><a href="#d17-2-OSS-の実測設計用PC">2. OSS の実測(設計用PC)</a></li><li><a href="#d17-3-候補の優先順位サーバWebアプリ化の視点">3. 候補の優先順位(サーバ・Webアプリ化の視点)</a></li><li><a href="#d17-4-サーバ化の設計への示唆">4. サーバ化の設計への示唆</a></li><li><a href="#d17-5-実測計画への反映">5. 実測計画への反映</a></li><li><a href="#d17-6-観察の限界">6. 観察の限界</a></li></ol></details></li><li><details><summary><a href="#doc-18" data-doc="doc-18">18 OSS(Docling・NDLOCR-Lite)のセキュリティ確認</a></summary><ol><li><a href="#d18-1-結論">1. 結論</a></li><li><a href="#d18-2-確認できたこと詳細">2. 確認できたこと(詳細)</a></li><li><a href="#d18-3-持ち込み運用で必要な対応推奨">3. 持ち込み・運用で必要な対応(推奨)</a></li><li><a href="#d18-4-方法と限界">4. 方法と限界</a></li><li><a href="#d18-5-未確認">5. 未確認</a></li><li><a href="#d18-6-確認ツール">6. 確認ツール</a></li></ol></details></li></ol>
 </nav>
 <main><div class="wrap">
-<section class="doc" id="top"><h1>設計・検討資料(一覧)</h1><p class="note">リポジトリの Markdown(NN_*.md)を1ページにまとめたものです。元は Markdown で、このHTMLは自動生成です。内容を直すときは Markdown を直して、<code>python tools/build_html.py</code> で作り直してください。</p><div class="tw index"><table><thead><tr><th>No.</th><th>資料</th><th>内容</th></tr></thead><tbody><tr><td><a href="#doc-01">01</a></td><td><a href="#doc-01">AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></td><td>要件・ユースケースの初期整理と、技術調査の初版</td></tr><tr><td><a href="#doc-02">02</a></td><td><a href="#doc-02">ユースケース詳細(第1版)</a></td><td>役割別のユースケース(参考)</td></tr><tr><td><a href="#doc-03">03</a></td><td><a href="#doc-03">文書の型 × 取り出したい形(第1版)</a></td><td>文書の型(T1〜T7)と、型ごとに取り出したい形</td></tr><tr><td><a href="#doc-04">04</a></td><td><a href="#doc-04">到達度の物差し(第1版)</a></td><td>到達度の物差し(L0〜L3)。検証で「どこまで届いたか」を言うための基準</td></tr><tr><td><a href="#doc-05">05</a></td><td><a href="#doc-05">ストーリーと受け入れ条件(第1版)</a></td><td>ストーリー(I want / so that)と受け入れ条件、第1リリースの合格ライン案</td></tr><tr><td><a href="#doc-06">06</a></td><td><a href="#doc-06">技術調査: 全体像(第1版)</a></td><td>技術調査の全体像(商用・OSS・図/地図/図面)と、候補の絞り込み</td></tr><tr><td><a href="#doc-07">07</a></td><td><a href="#doc-07">実測計画(第1版)</a></td><td>実測計画(候補、サンプル、進め方、判断の目安)</td></tr><tr><td><a href="#doc-08">08</a></td><td><a href="#doc-08">出力スキーマ案(第1版)</a></td><td>出力スキーマ案(blocks / chunks / 権限欄 / 追跡)</td></tr><tr><td><a href="#doc-09">09</a></td><td><a href="#doc-09">実測記録シート</a></td><td>実測の記録シート(結果表、失敗ログ、確認欄)</td></tr><tr><td><a href="#doc-10">10</a></td><td><a href="#doc-10">Azure AI Content Understanding 公式仕様メモ(文書機能)</a></td><td>Content Understanding の公式仕様メモ(制限、言語、料金、提供状態)</td></tr><tr><td><a href="#doc-11">11</a></td><td><a href="#doc-11">Content Understanding: アナライザカタログと組み方(第1版)</a></td><td>アナライザカタログ(92件)と、SDKでの組み方</td></tr><tr><td><a href="#doc-12">12</a></td><td><a href="#doc-12">実測手順(社内端末で実施)</a></td><td>実測手順(社内端末で実施)</td></tr><tr><td><a href="#doc-13">13</a></td><td><a href="#doc-13">実測前の追加調査結果</a></td><td>実測前の追加調査結果(SDKの食い違い、データの扱い、Document Intelligence、OSSのオフライン運用)</td></tr><tr><td><a href="#doc-14">14</a></td><td><a href="#doc-14">OSS試行メモ: NDLOCR-Lite(設計用PCで実行)</a></td><td>OSS試行メモ(NDLOCR-Lite を設計用PCで実行した結果。縦書き・表・PDF)</td></tr></tbody></table></div></section>
+<section class="doc" id="top"><h1>設計・検討資料(一覧)</h1><p class="note">リポジトリの Markdown(NN_*.md)を1ページにまとめたものです。元は Markdown で、このHTMLは自動生成です。内容を直すときは Markdown を直して、<code>python tools/build_html.py</code> で作り直してください。</p><div class="tw index"><table><thead><tr><th>No.</th><th>資料</th><th>内容</th></tr></thead><tbody><tr><td><a href="#doc-01">01</a></td><td><a href="#doc-01">AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></td><td>要件・ユースケースの初期整理と、技術調査の初版</td></tr><tr><td><a href="#doc-02">02</a></td><td><a href="#doc-02">ユースケース詳細(第1版)</a></td><td>役割別のユースケース(参考)</td></tr><tr><td><a href="#doc-03">03</a></td><td><a href="#doc-03">文書の型 × 取り出したい形(第1版)</a></td><td>文書の型(T1〜T7)と、型ごとに取り出したい形</td></tr><tr><td><a href="#doc-04">04</a></td><td><a href="#doc-04">到達度の物差し(第1版)</a></td><td>到達度の物差し(L0〜L3)。検証で「どこまで届いたか」を言うための基準</td></tr><tr><td><a href="#doc-05">05</a></td><td><a href="#doc-05">ストーリーと受け入れ条件(第1版)</a></td><td>ストーリー(I want / so that)と受け入れ条件、第1リリースの合格ライン案</td></tr><tr><td><a href="#doc-06">06</a></td><td><a href="#doc-06">技術調査: 全体像(第1版)</a></td><td>技術調査の全体像(商用・OSS・図/地図/図面)と、候補の絞り込み</td></tr><tr><td><a href="#doc-07">07</a></td><td><a href="#doc-07">実測計画(第1版)</a></td><td>実測計画(候補、サンプル、進め方、判断の目安)</td></tr><tr><td><a href="#doc-08">08</a></td><td><a href="#doc-08">出力スキーマ案(第1版)</a></td><td>出力スキーマ案(blocks / chunks / 権限欄 / 追跡)</td></tr><tr><td><a href="#doc-09">09</a></td><td><a href="#doc-09">実測記録シート</a></td><td>実測の記録シート(結果表、失敗ログ、確認欄)</td></tr><tr><td><a href="#doc-10">10</a></td><td><a href="#doc-10">Azure AI Content Understanding 公式仕様メモ(文書機能)</a></td><td>Content Understanding の公式仕様メモ(制限、言語、料金、提供状態)</td></tr><tr><td><a href="#doc-11">11</a></td><td><a href="#doc-11">Content Understanding: アナライザカタログと組み方(第1版)</a></td><td>アナライザカタログ(92件)と、SDKでの組み方</td></tr><tr><td><a href="#doc-12">12</a></td><td><a href="#doc-12">実測手順(社内端末で実施)</a></td><td>実測手順(社内端末で実施)</td></tr><tr><td><a href="#doc-13">13</a></td><td><a href="#doc-13">実測前の追加調査結果</a></td><td>実測前の追加調査結果(SDKの食い違い、データの扱い、Document Intelligence、OSSのオフライン運用)</td></tr><tr><td><a href="#doc-14">14</a></td><td><a href="#doc-14">OSS試行メモ: NDLOCR-Lite と Docling(設計用PCで実行)</a></td><td>OSS試行メモ(NDLOCR-Lite と Docling を設計用PCで実行した結果と比較)</td></tr><tr><td><a href="#doc-15">15</a></td><td><a href="#doc-15">文書グラフ化の調査と試作(スパイク)</a></td><td>文書グラフ化の調査と試作(スパイク。構造層・参照層・LLM抽出)</td></tr><tr><td><a href="#doc-16">16</a></td><td><a href="#doc-16">評価用文書の候補と入手状況</a></td><td>評価用文書の候補と入手状況(公開文書での評価結果を含む)</td></tr><tr><td><a href="#doc-17">17</a></td><td><a href="#doc-17">サーバ・Webアプリ化を前提とした候補の優先順位</a></td><td>サーバ・Webアプリ化を前提とした候補の優先順位(OSSの性能・精度の実測を含む)</td></tr><tr><td><a href="#doc-18">18</a></td><td><a href="#doc-18">OSS(Docling・NDLOCR-Lite)のセキュリティ確認</a></td><td>OSS(Docling・NDLOCR-Lite)のセキュリティ確認(通信・脆弱性・モデル・持ち込みの対応)</td></tr></tbody></table></div></section>
 <section class="doc" id="doc-01"><span class="docno">01_ 要件とユースケース×技術調査.md</span><h1 id="d01-AIレディーデータ-前処理基盤-要件ユースケース整理--技術調査第1版">AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</h1>
 <p>作成日: 2026-12-02 / 状態: たたき台(実データ未確認の仮説ベース)</p>
 <h2 id="d01-1-前提仮説">1. 前提(仮説)</h2>
@@ -2011,7 +2011,7 @@ del{color:var(--muted)}
 <td>並走(OSS・CPUで動くもの)</td>
 <td>Docling、NDLOCR-Lite</td>
 <td>候補</td>
-<td>コスト(従量課金なし)と縦書きの観点で比べる。商用の結果が妥当かの物差しにもなる</td>
+<td>コスト(従量課金なし)と縦書きの観点で比べる。商用の結果が妥当かの物差しにもなる。<strong>セキュリティ上の注意(閉域では <code>HF_HUB_OFFLINE=1</code>、RapidOCR のモデルは中国のホストから取得)は <code>18</code> を参照</strong></td>
 </tr>
 <tr>
 <td>候補に記載(GPU系・使わない見込み)</td>
@@ -2033,6 +2033,9 @@ del{color:var(--muted)}
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>優先順位</strong>(サーバ・Webアプリ化を前提とした評価)は <code>17_サーバ化を前提とした候補の優先順位.md</code> を参照。実測の順序は、Content Understanding → Document Intelligence → OSS(Docling・NDLOCR-Lite を並走)。</p>
+</blockquote>
 <h2 id="d07-2-サンプル文書">2. サンプル文書</h2>
 <p><strong>必要なサンプルは、設計用PCで用意して git で配る</strong>(<code>measure/samples/</code>。機密を含まないダミー文書や、利用条件が許す公開文書)。社内の実文書は、必要なときだけ <code>measure/samples_local/</code>(git 管理外)に置く。<strong>型ごとに数件</strong>から始める(まず小さく回す)。</p>
 <div class="tw"><table>
@@ -3936,6 +3939,33 @@ python measure/run_cu.py --samples measure/samples/T1 --analyzers @my-analyzer -
 <li>アナライザ名は、<code>layout</code> のように <code>prebuilt-</code> を省略できる。<code>receipt.hotel</code> も可。</li>
 <li><strong>日本の帳票に合うかを見る</strong>のが目的。合わなければ、カスタムアナライザの検討に進む(作り方は <code>11</code> の未確認事項)。</li>
 </ul>
+<h3 id="d12-35-OSSDoclingNDLOCR-Liteの計測">3.5 OSS(Docling・NDLOCR-Lite)の計測</h3>
+<p>サーバに載せたときの性能(速度・メモリ)と、文字認識の精度を、CU と同じサンプルで比べる(<code>17</code> 参照)。<strong>CU用とは別の仮想環境</strong>を使う(<code>measure/requirements-oss.txt</code>)。</p>
+<pre><code class="language-powershell"># Docling(ライブラリを直接呼ぶ)
+python measure/run_oss.py --samples measure/samples --engines docling --out measure/results_oss
+
+# NDLOCR-Lite(リポジトリを取得し、その src フォルダを指定する。モデルは同梱でダウンロード不要)
+python measure/run_oss.py --samples measure/samples --engines ndlocr --ndl-src &lt;ndlocr-lite&gt;/src --out measure/results_oss
+</code></pre>
+<ul>
+<li><code>summary.csv</code> に、時間・ページ数・表の数・文字数・メモリ(RSS)が出る。結果の本文は <code>docling/</code>(Markdown・JSON)と <code>ndlocr/</code>(テキスト・JSON)に保存される。</li>
+<li><strong>閉域では、Docling に <code>HF_HUB_OFFLINE=1</code> を必ず設定する</strong>(モデルが取得済みでも、設定しないと Hugging Face へ接続を試みる。<code>18</code> 参照)。通信の確認は <code>tools/net_guard.py</code>。</li>
+<li><strong>閉域(外部に接続できない端末)</strong>: Docling は、事前に <code>docling-tools models download</code> でモデルを取得し、<code>--artifacts-path</code> で指定する(RapidOCR のモデルは初回実行時に別経路で取得されるため、持ち込みに含める)。NDLOCR-Lite は、リポジトリ一式を渡せばモデル込みで動く。</li>
+<li>NDLOCR-Lite で PDF を扱うには <code>pypdfium2==4.30.0</code> が必須(最新版では動かない)。</li>
+<li>NDLOCR-Lite は公式のPython APIがなく、<strong>リポジトリ内の関数(非公開名)を直接呼んでいる</strong>。版を固定すること。</li>
+</ul>
+<p><strong>精度の比較(正解=デジタルPDFのテキスト層)</strong></p>
+<pre><code class="language-powershell"># 比較用の10ページ文書を作る(clean / degraded)。機密を含まないダミー
+python tools/make_bench_docs.py measure/bench
+# 結果ファイルを、正解と比べる
+python measure/compare_quality.py --gt-pdf measure/bench/degraded/digital.pdf `
+    --hyp &quot;Docling=&lt;結果&gt;/docling/scan.md&quot; --hyp &quot;NDLOCR-Lite=&lt;結果&gt;/ndlocr/scan.txt&quot;
+</code></pre>
+<ul>
+<li>指標: 順序込みの類似度、文字の再現率、文字の適合率。<strong>表のセル順の違いは「順序込み」にだけ影響する</strong>(再現率・適合率は順序によらない)。</li>
+<li>正解は、ダミー文書のテキスト層。実文書では正解を別途用意する(4.3 を参照)。</li>
+<li><code>measure/bench/</code> は大きいので、<code>.gitignore</code> で管理外にしている(必要なときに作り直せる)。</li>
+</ul>
 <h2 id="d12-4-結果の見方とL0L3-の付け方">4. 結果の見方と、L0〜L3 の付け方</h2>
 <p>保存物: <code>raw/</code>(生のJSON)、<code>md/</code>(抽出された Markdown)、<code>summary.csv</code> / <code>summary.md</code>。</p>
 <h3 id="d12-41-見る順序">4.1 見る順序</h3>
@@ -4313,7 +4343,7 @@ poller = client.begin_analyze_binary(analyzer_id=&quot;prebuilt-documentSearch&q
 </tr>
 <tr>
 <td>テレメトリ</td>
-<td>記載なし。リモートサービスは <code>enable_remote_services=True</code> を明示したときのみ</td>
+<td>記載なし。リモートサービスは <code>enable_remote_services=True</code> を明示したときのみ。<strong>実測では、モデルがキャッシュ済みでも <code>huggingface.co</code> へ接続を試みた</strong>(<code>HF_HUB_OFFLINE=1</code> で抑止。<code>18</code> 参照)</td>
 </tr>
 </tbody>
 </table></div>
@@ -4411,9 +4441,9 @@ poller = client.begin_analyze_binary(analyzer_id=&quot;prebuilt-documentSearch&q
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/layout">Document Intelligence: Layout</a></li>
 <li><a href="https://docling-project.github.io/docling/">Docling</a></li>
 <li><a href="https://github.com/ndl-lab/ndlocr-lite">NDLOCR-Lite</a></li>
-</ul></section><section class="doc" id="doc-14"><span class="docno">14_ OSS試行メモ_NDLOCR-Lite.md</span><h1 id="d14-OSS試行メモ-NDLOCR-Lite設計用PCで実行">OSS試行メモ: NDLOCR-Lite(設計用PCで実行)</h1>
+</ul></section><section class="doc" id="doc-14"><span class="docno">14_ OSS試行メモ.md</span><h1 id="d14-OSS試行メモ-NDLOCR-Lite-と-Docling設計用PCで実行">OSS試行メモ: NDLOCR-Lite と Docling(設計用PCで実行)</h1>
 <p>実施日: 2026-12-02 / 実施環境: 設計用PC(Windows 11、CPUのみ、Python 3.12)
-位置づけ: 実測計画(<code>07</code>)のOSS候補のうち、NDLOCR-Lite を先に動かした記録。<strong>ダミー文書と、リポジトリ同梱のサンプル画像での試行</strong>であり、社内文書での精度ではない。Docling は、インストール中のため未実施。</p>
+位置づけ: 実測計画(<code>07</code>)のOSS候補(NDLOCR-Lite、Docling)を動かした記録。<strong>ダミー文書と、リポジトリ同梱のサンプル画像での試行</strong>であり、社内文書での精度ではない。1〜7章が NDLOCR-Lite、<strong>8章が Docling、9章が両者の比較</strong>。</p>
 <h2 id="d14-1-結論">1. 結論</h2>
 <div class="tw"><table>
 <thead>
@@ -4574,12 +4604,1271 @@ poller = client.begin_analyze_binary(analyzer_id=&quot;prebuilt-documentSearch&q
 </ul>
 <h2 id="d14-7-未了次にやること">7. 未了・次にやること</h2>
 <ol>
-<li><strong>Docling の試行</strong>(インストール中)。日本語OCRの設定(RapidOCR <code>iso:ja</code> など)、表・見出しの出力、DOCX の処理</li>
+<li><del>Docling の試行</del> → 8章に記録。残り: OCRエンジンの切り替え(Tesseract <code>jpn</code>、EasyOCR <code>ja</code>)と、デジタルPDFでテキスト層が使われているかの確認</li>
 <li>表構造の部品(<code>TableStructureFeature</code>)を、Pythonから呼べるか</li>
 <li>デジタルPDFで、OCRではなく<strong>テキスト層を使った場合</strong>との比較</li>
 <li>縦書き活字・複数段組み・縦中横の確認(公開文書で)</li>
 <li><code>measure/run_oss.py</code>(計測コード)の作成</li>
-</ol></section>
+</ol>
+<h2 id="d14-8-Docling-の試行">8. Docling の試行</h2>
+<p>実施環境: 設計用PC(CPUのみ)、docling 2.155.0、OCR は RapidOCR(<code>lang=["iso:ja"]</code>、PP-OCRv6 small)、表構造は有効。<strong>同じダミー文書4点</strong>で実行。</p>
+<h3 id="d14-81-結果">8.1 結果</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>入力</th>
+<th>時間</th>
+<th>結果の要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D01_規程.pdf</code>(デジタルPDF・2ページ)</td>
+<td><strong>1182秒</strong>(初回。<strong>モデルの取得を含む</strong>)</td>
+<td>見出し・本文・表を取得。表は4行×3列で、<strong>結合セルを復元</strong>(<code>row_span=2</code>)</td>
+</tr>
+<tr>
+<td><code>D02_規程_スキャン.png</code>(画像)</td>
+<td>9.1秒</td>
+<td>表は同様に復元。<strong>OCRに誤り</strong>あり(8.2)</td>
+</tr>
+<tr>
+<td><code>D04_要件.docx</code></td>
+<td>0.1秒</td>
+<td>見出し階層・箇条書きを保持。<strong>モデル不要</strong></td>
+</tr>
+<tr>
+<td><code>D03_項目定義.docx</code></td>
+<td>0.0秒</td>
+<td>表(4行×4列)を取得。<strong>結合セルを復元</strong>(備考列、<code>row_span=2</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d14-82-所見">8.2 所見</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>表の構造</strong></td>
+<td><strong>強い</strong>。行・列・見出し行・<strong>結合セルの範囲</strong>(<code>row_span</code> / <code>col_span</code>)をデータとして持つ。Markdown では結合セルが<strong>重複して展開</strong>される(「情報資産」が2行に出る)。データ(JSON)には範囲の情報がある</td>
+</tr>
+<tr>
+<td><strong>見出しの階層</strong></td>
+<td><strong>PDFでは区別できない</strong>: タイトル・章・条が<strong>すべて <code>level: 1</code></strong>。「第1条」も見出し扱いになった。<strong>DOCXでは階層が保たれる</strong>(H1→<code>##</code>、H2→<code>###</code>、H3→<code>####</code>。全体が1段ずれる)</td>
+</tr>
+<tr>
+<td><strong>段落の分割</strong></td>
+<td>PDFで、第1条の本文と第2条が<strong>1つの段落に結合</strong>された(条文の境界を失う)</td>
+</tr>
+<tr>
+<td><strong>日本語OCR(RapidOCR)</strong></td>
+<td><strong>誤りあり</strong>(<code>D02</code>): 「第1章 総則」→「<strong>1 章</strong> 総則」(「第」が落ちる)、「情報資産」→「情報<strong>資產</strong>」(旧字体)。同じ画像を NDLOCR-Lite は<strong>正しく読めた</strong></td>
+</tr>
+<tr>
+<td><strong>追跡</strong></td>
+<td>良い。<strong>テキスト要素ごとに <code>page_no</code> と <code>bbox</code></strong>(PDF座標系。原点は左下)を持つ。表にもページ・座標あり</td>
+</tr>
+<tr>
+<td><strong>読み順</strong></td>
+<td>正しい(D01・D02とも)</td>
+</tr>
+<tr>
+<td><strong>デジタルPDFの文字</strong></td>
+<td>正確。改行位置の空白が入る(「評 価」)ことから、<strong>PDFのテキスト層を使っている</strong>と推測される(未確認)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d14-83-速度サイズ持ち込み">8.3 速度・サイズ・持ち込み</h3>
+<ul>
+<li>定常の処理時間: 画像1ページで約9秒(CPU)。<strong>DOCX は即時</strong>(モデルを使わない)。</li>
+<li><strong>初回は、モデルの取得に約20分</strong>かかった(認証なしの Hugging Face 接続)。</li>
+<li><strong>モデルの総量は約540MB</strong>: Hugging Face のキャッシュ約506MB(レイアウト <code>docling-layout-heron</code>、表構造などの <code>docling-models</code>)+ RapidOCR のモデル約31MB(<code>site-packages</code> の中に置かれる)。</li>
+<li>ライブラリ本体(PyTorch を含む)のサイズは、測定に時間がかかり<strong>未測定</strong>(数GBの見込み)。</li>
+<li>持ち込み: <code>docling-tools models download</code> で事前取得 → <code>artifacts_path</code> で指定(<code>13</code> 参照)。<strong>RapidOCR のモデルは別経路で取得される</strong>(初回実行時に取得)ため、持ち込みの手順に含める必要がある。<strong>未検証</strong>。</li>
+<li>実行時のログに「unauthenticated requests to the HF Hub」と出る(外部接続の証拠)。<strong>閉域では、事前取得+オフライン指定が必須</strong>。</li>
+<li><strong>通信の実測</strong>(<code>18</code> 参照): モデルがキャッシュ済みでも、Docling は <code>huggingface.co</code> へ接続を試みる。<strong><code>HF_HUB_OFFLINE=1</code> を付けると、試みはなくなる</strong>。NDLOCR-Lite は外部通信なし。RapidOCR のモデルは <code>modelscope.cn</code>(中国のホスト)から取得される。</li>
+</ul>
+<h2 id="d14-9-NDLOCR-Lite-と-Docling-の比較同じダミー文書1サンプルずつの観察">9. NDLOCR-Lite と Docling の比較(同じダミー文書、1サンプルずつの観察)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>NDLOCR-Lite</th>
+<th>Docling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>日本語OCRの精度</strong>(<code>D02</code>)</td>
+<td><strong>良い</strong>(空白が落ちる程度)</td>
+<td>誤りあり(「第」落ち、旧字体)</td>
+</tr>
+<tr>
+<td><strong>縦書き</strong></td>
+<td><strong>対応・確認済み</strong>(手書き6行)</td>
+<td>記載なし。<strong>未試験</strong></td>
+</tr>
+<tr>
+<td><strong>表の構造</strong></td>
+<td><strong>領域のみ</strong>(行列・結合なし)</td>
+<td><strong>強い</strong>(行列・結合セルまで)</td>
+</tr>
+<tr>
+<td><strong>見出し階層</strong></td>
+<td>出ない(「タイトル本文」「本文」のみ)</td>
+<td>DOCXは○、PDFは全て同レベル</td>
+</tr>
+<tr>
+<td><strong>段落のまとまり</strong></td>
+<td>行単位</td>
+<td>段落単位(条文の境界は崩れる)</td>
+</tr>
+<tr>
+<td><strong>DOCX・Office文書</strong></td>
+<td>対象外(画像・PDFのみ)</td>
+<td><strong>対応</strong>(モデル不要・即時)</td>
+</tr>
+<tr>
+<td><strong>座標・読み順</strong></td>
+<td>あり</td>
+<td>あり(ページ・bbox)</td>
+</tr>
+<tr>
+<td><strong>処理速度</strong>(CPU)</td>
+<td>約2〜5秒/ページ</td>
+<td>約9秒/ページ(画像)。DOCXは即時</td>
+</tr>
+<tr>
+<td><strong>モデルの持ち込み</strong></td>
+<td><strong>リポジトリ同梱(約150MB)</strong>。ダウンロード不要</td>
+<td><strong>約540MB</strong>を事前取得。外部接続が前提</td>
+</tr>
+<tr>
+<td><strong>依存関係</strong></td>
+<td>軽い(<code>onnxruntime</code> など)</td>
+<td>重い(PyTorch を含む)</td>
+</tr>
+<tr>
+<td><strong>出力形式</strong></td>
+<td>JSON・TXT・XML</td>
+<td>Markdown・JSON(DoclingDocument)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d14-91-所見">9.1 所見</h3>
+<ul>
+<li><strong>役割が補完的</strong>に見える: 構造(表・DOCX)は Docling、日本語の文字認識(特に縦書き)は NDLOCR-Lite が強い。</li>
+<li><strong>社内のOffice文書</strong>(Word・Excel・PowerPoint)が多いなら、Docling が有力。モデル不要で、構造も保たれる。</li>
+<li><strong>スキャン・縦書き</strong>が多いなら、NDLOCR-Lite の文字認識が有力。ただし表の構造は別途必要。</li>
+<li>Docling は OCRエンジンを切り替えられる(Tesseract <code>jpn</code>、EasyOCR <code>ja</code>)ので、<strong>RapidOCR 以外での精度を試す価値</strong>がある。</li>
+</ul>
+<h3 id="d14-92-注意観察の限界">9.2 注意(観察の限界)</h3>
+<ul>
+<li><strong>各1サンプル、きれいなダミー文書</strong>での観察。実際のスキャン文書・複雑な表・縦書き活字では結果が変わる。</li>
+<li>日本語OCRの優劣は、<strong>RapidOCR の small モデルとの比較</strong>であり、Docling 全体の優劣ではない。</li>
+<li>商用(Content Understanding、Document Intelligence)との比較は、社内端末での実測で行う。</li>
+</ul>
+<h2 id="d14-10-モデルの取得タイミングとライセンス2026-12-02-確認">10. モデルの取得タイミングとライセンス(2026-12-02 確認)</h2>
+<h3 id="d14-101-モデルはインストールとは別に取得される">10.1 モデルは、インストールとは別に取得される</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ツール</th>
+<th>モデル</th>
+<th>置き場所・サイズ</th>
+<th>取得のタイミング</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docling</td>
+<td>レイアウト検出 <code>docling-layout-heron</code></td>
+<td>Hugging Face のキャッシュ・164MB</td>
+<td><strong>初回の変換時に自動取得</strong>(<code>pip install</code> では入らない)</td>
+</tr>
+<tr>
+<td>Docling</td>
+<td>表構造などの <code>docling-models</code></td>
+<td>同・342MB</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Docling</td>
+<td>RapidOCR(文字検出・認識・向き判定)</td>
+<td>環境(<code>site-packages/rapidocr/models</code>)・約31MB</td>
+<td>同上(別経路)</td>
+</tr>
+<tr>
+<td>NDLOCR-Lite</td>
+<td>レイアウト検出、文字認識×3、表構造</td>
+<td>リポジトリの <code>src/model/</code>・約180MB</td>
+<td><strong>リポジトリに同梱</strong>。取得不要</td>
+</tr>
+<tr>
+<td>CU・Document Intelligence</td>
+<td>なし</td>
+<td>—</td>
+<td>サービス側にあり、手元に入れるものはない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d14-102-ライセンス一次情報で確認した範囲">10.2 ライセンス(一次情報で確認した範囲)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>対象</th>
+<th>ライセンス</th>
+<th>確認元</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docling 本体</td>
+<td>MIT</td>
+<td>公式README</td>
+</tr>
+<tr>
+<td><code>docling-layout-heron</code></td>
+<td>Apache-2.0</td>
+<td>モデルカード</td>
+</tr>
+<tr>
+<td><code>docling-models</code></td>
+<td>CDLA-Permissive-2.0</td>
+<td>モデルカード</td>
+</tr>
+<tr>
+<td>RapidOCR 本体</td>
+<td>Apache-2.0</td>
+<td>パッケージのメタデータ</td>
+</tr>
+<tr>
+<td>RapidOCR のモデル(PP-OCR、権利者は Baidu / PaddleOCR)</td>
+<td>Apache-2.0</td>
+<td><code>MODEL_LICENSES.md</code>(冒頭の記載。個別の一覧(第6章)は未読)</td>
+</tr>
+<tr>
+<td>NDLOCR-Lite 本体</td>
+<td>CC BY 4.0(表示が必要)</td>
+<td><code>LICENCE</code></td>
+</tr>
+<tr>
+<td>NDLOCR-Lite のレイアウトモデルが使う DINOv3</td>
+<td><strong>DINOv3 License</strong>(Meta)</td>
+<td><code>LICENCE_DEPENDENCEIES</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DINOv3 License の主な条件</strong>(条文より)
+- 使用・複製・配布・改変を許諾する(非独占・世界・譲渡不可・無償の限定ライセンス)。<strong>用途の制限として「商用不可」は書かれていない</strong>(読んだ範囲)。
+- <strong>第三者へ提供する場合</strong>は、この契約の条件のもとで行い、<strong>契約書のコピーを添える</strong>。
+- 関連法令(<strong>貿易管理法令</strong>・個人情報保護法令を含む)を守る。<strong>軍事・核関連などの用途は禁止</strong>。
+- リバースエンジニアリングを促さない・行わない。
+- 提供元(Meta)を相手に、知的財産権の侵害を訴える訴訟を起こすと、許諾が終了する。
+- 研究成果を発表する場合は、使用の明記が必要。
+- 無保証(as is)。サポートなし。</p>
+<h3 id="d14-103-利用場面ごとの整理私の読み法的助言ではない">10.3 利用場面ごとの整理(<strong>私の読み。法的助言ではない</strong>)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>場面</th>
+<th>見立て</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>個人で使用感を確認する</strong>(現段階)</td>
+<td>上記のいずれの条文も、評価目的の利用を妨げない。<strong>問題になりにくい</strong></td>
+</tr>
+<tr>
+<td>社内のPCやサーバで、自社の業務に使う(第三者へ渡さない)</td>
+<td>配布を伴わない限り、義務は少ない(CC BY の表示は再配布時、DINOv3 の契約書の添付は第三者への提供時)。ただし、<strong>法令遵守・貿易管理・リバースエンジニアリング禁止</strong>の条件は常に掛かる</td>
+</tr>
+<tr>
+<td>第三者へ提供する(社外、グループ会社、モデルをリポジトリや成果物に同梱して配る)</td>
+<td>表示(CC BY)と、DINOv3 の契約書の添付が要る</td>
+</tr>
+<tr>
+<td><strong>全社展開・組み込みアプリ</strong></td>
+<td><strong>社内のOSS利用規定と、法務の確認を取る</strong>。本資料の整理は、その代わりにならない</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>このリポジトリには、モデルを入れていない</strong>(Docling のモデルはキャッシュに、NDLOCR-Lite はリポジトリを別に取得)。<code>measure/</code> のコードがモデルを配布する形にはなっていない。<strong>NDLOCR-Lite のリポジトリや、Docling のモデルを、このリポジトリや共有フォルダに入れる場合は、上の「第三者へ提供」に近い扱いを確認する</strong>。</li>
+</ul>
+<h3 id="d14-104-未確認">10.4 未確認</h3>
+<ul>
+<li>Docling の <code>docling-tools models download</code> は、今回使っていない追加のモデル(図の分類、コード・数式)も取得する。<strong>それらのライセンスは未確認</strong>(今回の試行で使ったのは、10.1 の表の3つのみ)。</li>
+<li>RapidOCR のモデルの個別の一覧(<code>MODEL_LICENSES.md</code> 第6章)。</li>
+<li>社内のOSS利用規定との照合。</li>
+</ul></section><section class="doc" id="doc-15"><span class="docno">15_ 文書グラフ化の調査と試作.md</span><h1 id="d15-文書グラフ化の調査と試作スパイク">文書グラフ化の調査と試作(スパイク)</h1>
+<p>作成日: 2026-12-02 / 状態: 試作。実際のCU/DI出力では未検証</p>
+<h2 id="d15-1-位置づけ">1. 位置づけ</h2>
+<p>読み取り結果(Markdown/JSON)から、文書内の「つながり」(構造・参照・用語)をグラフにする検討。<code>08_出力スキーマ案.md</code> の <code>blocks</code> / <code>refs</code> を具体化する材料。</p>
+<h2 id="d15-2-先行事例の確認結果2026-12-02-時点で検索確認">2. 先行事例の確認結果(2026-12-02 時点で検索確認)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>名前</th>
+<th>確認できたこと</th>
+<th>未確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docling Graph(docling-project, OSS)</td>
+<td>PydanticクラスをLLMへの抽出スキーマ兼検証ルールにする。<code>is_entity</code> を付けたクラスがノード、<code>graph_id_fields</code> で安定ID。出力はNetworkX/CSV/Cypher。LLMはローカルも外部APIも可。複数パス抽出は実験的</td>
+<td>日本語対応。CU/DIのJSONを直接入力にできるか(Doclingの出力が前提と思われる)</td>
+</tr>
+<tr>
+<td>TechDocRAG(<em>AI</em> 2026, 7(5), 161)</td>
+<td>技術文書を要素グラフとして扱い、関係を保ったまま検索する。識別子の破損に弱いという結果</td>
+<td>本文の詳細(データセット、手法、精度)</td>
+</tr>
+<tr>
+<td>Isaacus ILDGS v1.0.0(CC BY 4.0)</td>
+<td>下記3</td>
+<td>関係の名前付き一覧は仕様書になく、属性定義から整理したもの</td>
+</tr>
+<tr>
+<td>Multi-View Contract Graph、Red Hatの財務文書事例、Neo4j Document Intelligence</td>
+<td>未確認(別の対話AIの紹介のみ)</td>
+<td>すべて</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d15-3-ILDGS-から採用したい点">3. ILDGS から採用したい点</h2>
+<ul>
+<li><strong>Span</strong>: 全文テキスト上の <code>start</code>/<code>end</code>(半開区間、Unicodeコードポイント)で、すべての要素を本文に紐づける。CU/DIの <code>spans</code>(<code>offset</code>/<code>length</code>)と相性が良い。→ 試作の <code>block_id</code> に加え、<code>span</code> を持たせる(未実装)。</li>
+<li><strong>Crossreference を独立ノードにする</strong>: 参照文字列のSpanと、参照先Segment(範囲参照なら start/end)を持つ。→ 試作は <code>REFERS_TO</code> エッジで表現。範囲参照(「第2条〜第5条」)は未対応。</li>
+<li><strong>Term</strong>: <code>name</code>(定義される語)、<code>meaning</code>(定義本文)、<code>mentions</code>(使用箇所)。試作の <code>DEFINES</code> / <code>USES_TERM</code> と同型。</li>
+<li><strong>External Document</strong>: 名指しで参照される外部文書(法令、別契約)。→ 「別紙2」のような解決できない参照や、外部規程への参照の受け皿になる。</li>
+<li><strong>Segment の親子</strong>: <code>parent</code> / <code>children</code>。試作の <code>CONTAINS</code> と同じ。</li>
+<li><strong>ID</strong>: <code>{type_code}:{identifier}</code>。<code>08</code> の安定ID方針と整合する。</li>
+</ul>
+<p>ILDGS は法務文書専用で、表・図・要件IDなどはない。設計書向けには拡張が要る。逆に試作は、全エッジに <code>extraction_method</code> / <code>verification_status</code> / <code>evidence</code> を持たせている点がILDGSにない(仕様書には記載なし)。</p>
+<h2 id="d15-4-試作の範囲toolsgraph_spikebuild_graphpy">4. 試作の範囲(<code>tools/graph_spike/build_graph.py</code>)</h2>
+<ul>
+<li>入力: Markdown、またはCU/DIのJSON(<code>contents[0].markdown</code> と <code>pages[].spans</code>、<code>analyzeResult.content</code> と <code>pages[].spans</code> を想定。<strong>この形は想定で、実データで要確認</strong>)</li>
+<li>構造: 見出しツリー、条、要件ID、表(HTMLのrowspan展開に対応)、読み順</li>
+<li>参照: 第N条、第N章、N.N参照、REQ-ID、別紙N、表N、図N、前条/前項、次条/次項、範囲参照(「第1条から第5条」→範囲内に実在する条すべて)。解決できないものは <code>unresolved</code> として残す</li>
+<li>位置: 全ノードと参照に、本文(Markdown)上の <code>span</code>(start/end、半開区間)を持たせた。参照文字列の位置が本文と一致することを確認済み</li>
+<li>用語: 「用語」「定義」列を持つ表から用語ノードを作り、他ブロックでの使用を結ぶ</li>
+<li>ページ: JSONにページの文字範囲があれば、ブロックにページを付ける</li>
+<li>出力: <code>graph.json</code> と Mermaid(<code>.mmd</code>)。LLMは使わない</li>
+</ul>
+<h3 id="d15-既知の限界">既知の限界</h3>
+<ul>
+<li>参照の表記は上記のみ。「同条」「同項」、英語表記は未対応</li>
+<li>範囲参照は、範囲内に実在する条にだけ辺を張る(欠番は黙って飛ばす)</li>
+<li>「前項」は直前の「条」に解決する簡易版(項の構造は見ていない)。「第3条第1項」は第3条へ辺を張り、項番号は <code>ref.paragraph</code> に残す(項ノードは作らない)</li>
+<li>座標(polygon)は未対応。ページのみ</li>
+<li>用語の使用検出は部分文字列の一致(同音の別語や略称は拾えない)</li>
+<li>手書きのダミーでは見えなかった崩れが、実CUで見つかった(4.6)。D01/D04以外の文書では、また別の崩れが出る可能性が高い</li>
+</ul>
+<h2 id="d15-45-L3LLM抽出の試作toolsgraph_spikeextract_l3py">4.5 L3(LLM抽出)の試作(<code>tools/graph_spike/extract_l3.py</code>)</h2>
+<ul>
+<li>接続: <code>measure/.env</code> の <code>AZURE_OPENAI_*</code>(Foundry)。キーは表示・保存しない。<code>--mock</code> で接続なしの確認も可</li>
+<li>抽出: 条・要件・段落の本文だけを送り、<code>Obligation</code>(主体・行為・義務/禁止/任意・条件・例外・根拠の引用)を返させる</li>
+<li><strong>作り話の防止</strong>: 根拠の引用が元の本文に一字一句含まれなければ <code>rejected</code>。含まれるものも <code>unverified</code>(人の確認待ち)のまま</li>
+<li>結果(ダミー文書のみ): D01 は4ブロックで義務5件、引用はすべて本文に実在。第8条の例外(「第9条に定める場合」)も取れた。D04 は5ブロックで2件(性能要件、REQ-002の検証対象)</li>
+<li>プロンプト調整(1回目): 「参照だけの文」「目的・定義・説明」「評価基準を述べるだけの文」を除外する規則を追加。「詳細は第3章を参照すること」のノイズは消えた。一方、「結果は第1条の目的に照らして評価する」も外れた(評価という行為を求める文とも読め、除外が効きすぎの可能性)。逆に D04 の目的文(「前処理を提供する」)は要件として拾った。実文書で見て再調整する</li>
+<li>プロンプト調整(2回目、実文書: 電子署名法PDF 4頁、IPA契約書PDF 2頁。公開文書のみ送信): 1回目は法令19ブロックで義務14件、引用の不一致0。契約書(定義条のみ)は0件で正しい。問題は、(a) 定義文(電子署名の定義の「…に限る」)を義務(must)として拾う、(b) 地位の承継(みなし規定)を義務として拾う、(c) 条件(condition)に「主務省令で定めるところにより」のような方法を入れる。→ 定義・みなし規定の除外と、condition は「いつ・どんな場合」だけにする指示を追加。2回目は義務11件+引用不一致1件(rejected、検証が働いた)。(a)(b)は消え、(c)は null になった。残る限界: 主語が「次の各号のいずれかに該当する者」の文は actor が null。同じ入力でも実行ごとに件数が1〜3件揺れる(temperature 0 でも)。正解データはなく目視。</li>
+<li>主体が書かれていない条文は <code>actor=null</code>(仕様どおり)</li>
+<li>環境: 社内ネットワークのTLS中継で <code>CERTIFICATE_VERIFY_FAILED</code> になった。<code>truststore</code>(OSの証明書ストアを使う)で解決。検証の無効化はしていない</li>
+<li>未検証: 実文書での精度、日本語の長い条文、トークン量・コスト、並列化</li>
+</ul>
+<h2 id="d15-46-実CUprebuilt-layoutの出力で確認したこと2026-12-02">4.6 実CU(prebuilt-layout)の出力で確認したこと(2026-12-02)</h2>
+<p><code>measure/run_cu.py</code> で D01(PDF)と D04(Word)を実行。API版 2025-11-01、<code>layout</code> のみ。回帰用の抜粋を <code>fixtures/*.real_cu.json</code> に保存(ダミー文書のみ、単語・座標は除外)。</p>
+<p><strong>費用</strong>: D01 は <code>documentPagesStandard: 2</code>、D04 は <code>documentPagesMinimal: 1</code>。<code>layout</code> のみなので contextualization 課金なし。所要は各4〜5秒。単価は未確認だが、この規模では誤差。</p>
+<p><strong>JSONの形(想定との差)</strong>
+- 応答は <code>result</code> で包まれる(<code>result.contents[0].markdown / pages / paragraphs / sections / tables</code>)。想定は最上位の <code>contents</code> だった → 対応済み
+- <code>pages[].spans[{offset,length}]</code> は想定どおり、Markdown上の位置。ページの付与は実データで動いた(PDF: 1ページ目/2ページ目に分かれた)
+- <strong>Word(docx)にはページがない</strong>(<code>pages</code> なし、<code>startPageNumber</code>/<code>endPageNumber</code>のみ)。Wordのノードは <code>pages=null</code> になる
+- <code>paragraphs</code> / <code>sections</code> は今回未使用。階層は Markdown の見出しから作っている。<code>sections</code> の方が正確な可能性があり、要確認
+- 単語ごとの <code>source</code>(<code>D(ページ,x1,y1,...)</code>)に座標がある。座標への紐づけは未実装</p>
+<p><strong>Markdownの崩れ(対処済み)</strong>
+- 「第1条」だけが見出し(<code>###</code>)になり本文が別段落に分かれる。一方「第2条 …」は見出しにならず段落のまま。→ 条はどちらでも兄弟として並べ、本文・表は直近の条に属させる
+- 見出しの <code>#</code> の数が揺れる(第1章は <code>##</code>、第2章は <code>#</code>)。→ 番号体系(章=2、条=3、N.N=ドット数+2)から階層を決める
+- 段落の途中で改行される(PDFの行末。「…照らして評
+価する。」)。→ 句点などで終わらない行は次行と連結(条・要件の書き出しは除く)
+- <code>&lt;!-- PageBreak --&gt;</code> が本文に混ざる。→ ブロックにしない
+- 箇条書きが <code>-</code> ではなく普通の段落になる(Word)。要件IDは <code>REQ-</code> の前方一致で拾えている</p>
+<p><strong>環境</strong>: 社内ネットワークのTLS中継で <code>CERTIFICATE_VERIFY_FAILED</code> になる。<code>truststore</code> でOSの証明書ストアを使えば通る(検証の無効化はしない)。<code>run_cu.py</code> は未対応のため、一時ラッパーで <code>truststore.inject_into_ssl()</code> を呼んで実行した。<code>.env</code> のFoundryのエンドポイントとキーで、そのままCUにも接続できた。</p>
+<p><strong>D02(スキャン画像)・D03(結合セル表)の結果</strong>(各 <code>documentPagesStandard: 1</code> / <code>documentPagesMinimal: 1</code>、各4〜5秒)
+- D02: OCRで、デジタルPDF(D01)とほぼ同じ構造が取れた。違いは「第1章総則」(空白が消える)、「第1条」だけが独立した段落になる点。条の検出は両方に対応済み。画像は1ページ目のみのため、第3章への参照は<strong>未解決</strong>として残った(正しい挙動)
+- D03: 見出し行が <code>&lt;th&gt;</code> でなく <code>&lt;td&gt;</code>。rowspan は表のHTMLに保持されていた。表の行を <code>Table.rows</code> に残し、「項目名」列を持つ表から <code>Field</code>(項目)ノードを作るようにした(列→<code>name</code> / <code>data_type</code> / <code>required</code> / <code>note</code>)。結合セルのメモは、結合範囲の全行に効く(氏名・登録日)
+- Fieldは今のところ表から作るだけ。他の文書の記述(「顧客IDで検索する」等)との結びつけは未実装(短い項目名は誤検出しやすい)</p>
+<p><strong>残る確認</strong>: <code>documentSearch</code>、実際の設計書・規程、複数ページのスキャン。</p>
+<h2 id="d15-5-次にやること">5. 次にやること</h2>
+<ol>
+<li>(一部済・4.6)実CUのJSONで確認。D01〜D04は確認済み。実文書が残り。<code>sections</code> の利用と座標の紐づけも</li>
+<li>(済)<code>span</code> を全ノードと参照に持たせた</li>
+<li>(済)範囲参照・次条・項つき参照に対応。残りは「同条」「同項」</li>
+<li>L3 は試作済み(4.5)。プロンプトは1回調整。実文書での精度確認が残り。元の項目: Pydanticで型を決めたLLM抽出(Azure OpenAI)。Docling Graphの考え方を参考にする。設計書のトレーサビリティ(要件→設計→テスト)はここから</li>
+</ol>
+<h2 id="d15-6-追加実装2026-12-02実文書の評価後">6. 追加実装(2026-12-02、実文書の評価後)</h2>
+<ul>
+<li><strong>座標</strong>: CUの <code>paragraphs[].source</code>(<code>D(ページ,x1,y1,…)</code>、単位inch)から、ノードの span と重なる段落の外接矩形を <code>provenance.regions</code>(ページごとの bbox)に付けた。画面での根拠ハイライト用。表・図も付く。Wordはページなしのため付かない</li>
+<li><strong>図のキャプション</strong>: 図(Figure)の直前・直後の「図 N-N …」段落を Figure.caption にし、<code>HAS_CAPTION</code> で結ぶ。「図1-1」への参照は Figure に解決される</li>
+<li><strong>「同条」「同項」</strong>: 同じ文で直前に出た第N条、無ければその文が属する条へ。同じ条への辺は重複排除されるため、「同条」と「同項」が同じ条を指すと辺は1本になる</li>
+<li><strong>行頭の「第N条の規定により…」</strong>を条の始まりと誤認していた → 「の規定/の定め/の適用/の例/の各号/のうち/のほか」を除外</li>
+<li><strong>項目→本文</strong>: 項目名(4文字以上)が本文に出たら <code>USES_FIELD</code>(<code>unverified</code>)。短い項目名は対象外。別文書との結びつけ(複数文書のグラフの合成)は未実装</li>
+<li><strong>ふりがな除去の辞書</strong>: IT用語の語尾を追加(既存の評価は変化なし。新しい語尾での再評価はしていない)</li>
+<li><strong>CU の <code>sections</code> は採用しない</strong>: 電子署名法PDFで、第二節が章と同じ階層に出る、「(承継)」が前の条の子になる等、階層が崩れた(ページ冒頭の「第二節」が見出しでなくなる問題と同根)。Markdownの番号体系から階層を作る現行の方法のほうが正確だった</li>
+</ul>
+<h2 id="d15-7-RAG前処理としての評価2026-12-02toolsgraph_spikemake_chunkspy--toolsevalrag_evalpy">7. RAG前処理としての評価(2026-12-02、<code>tools/graph_spike/make_chunks.py</code> / <code>tools/eval/rag_eval.py</code>)</h2>
+<p><strong>目的</strong>: このグラフ化は、RAG前の前処理(検索精度の向上・構造化抽出)のため。チャンクの分け方だけを変えて、検索精度を比べた。</p>
+<p><strong>条件</strong>: 対象は電子署名法のPDF(法務省、4頁、条16)。妨害文書は他5文書(IPA契約書、NISC、デジタル庁仕様書2、総務省法)。埋め込みは <code>text-embedding-3-large</code>。質問は gpt-5.2 が各条から作成(条文の言い回しを使わない、条番号なし)。単一条32問、複数条(参照先の条とあわせて答える)31問。命中は、チャンクが正解の条の範囲と30字以上重なること。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>戦略</th>
+<th>チャンク数</th>
+<th>単一条 R@1</th>
+<th>R@3</th>
+<th>R@5</th>
+<th>MRR</th>
+<th>複数条 両方@5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fixed(400字、重なり80)</td>
+<td>66</td>
+<td>72%</td>
+<td>94%</td>
+<td>94%</td>
+<td>0.82</td>
+<td>81%</td>
+</tr>
+<tr>
+<td>heading(見出しで分割)</td>
+<td>58</td>
+<td>66%</td>
+<td>91%</td>
+<td>94%</td>
+<td>0.78</td>
+<td>97%</td>
+</tr>
+<tr>
+<td>graph_plain(条・項単位、本文のみ)</td>
+<td>36</td>
+<td><strong>97%</strong></td>
+<td>100%</td>
+<td>100%</td>
+<td>0.98</td>
+<td>94%</td>
+</tr>
+<tr>
+<td>graph_crumb(+ 階層の見出し)</td>
+<td>36</td>
+<td>91%</td>
+<td>100%</td>
+<td>100%</td>
+<td>0.95</td>
+<td>94%</td>
+</tr>
+<tr>
+<td>graph_full(+ 用語の定義 + 参照先の冒頭)</td>
+<td>36</td>
+<td>91%</td>
+<td>100%</td>
+<td>100%</td>
+<td>0.95</td>
+<td>94%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>読み方</strong>
+- 条・項単位に分ける効果は大きい(R@1 が 66〜72% → 91〜97%)。条の途中で切れない、1つの条が1チャンクになる、という構造の効果と思われる
+- <strong>階層の見出し、用語の定義、参照先の付与では、改善は見えなかった</strong>(R@1 は plain より下がったが、32問中2問の差でノイズの範囲)。複数条の質問も、plain と同じ。この評価では、付与の価値は示せていない
+- 複数条の質問は、隣り合う条(第4条と第5条など)の組が多く、機械的な分割でも両方に当たりやすい。参照先の展開の効果を測るには不向きだった</p>
+<p><strong>限界</strong>
+- 小さい: 対象は16条、質問は63問。妨害文書も小さい。差の大きさより方向を見るもの
+- 質問は、条文を見たLLMが作ったので、語句の重なりが残っている可能性がある(全戦略に共通)
+- 法令の1文書のみ。契約書・設計書では、結果が違う可能性が高い
+- 参照先の展開の評価には、離れた条への参照を要する質問が要る(今回は作っていない)
+- 検索は埋め込みのみ。BM25との併用、リランキングは未評価</p></section><section class="doc" id="doc-16"><span class="docno">16_ 評価用文書の候補と入手状況.md</span><h1 id="d16-評価用文書の候補と入手状況">評価用文書の候補と入手状況</h1>
+<p>作成日: 2026-12-02 / 状態: 収集済みと未収集が混在。<strong>CU にはまだ流していない</strong>(費用を抑えるため、流す前に範囲を決める)</p>
+<h2 id="d16-1-評価に向く文書の条件">1. 評価に向く文書の条件</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>構造の正解が作れる(または公開されている)</td>
+<td>検出の精度を数値で測るため。人手で正解を作ると高くつく</td>
+</tr>
+<tr>
+<td>種類・形式が散らばる(規程・契約・仕様・設計 / PDF・Word・Excel・スキャン)</td>
+<td>実文書で出る崩れの種類を、できるだけ早く出すため</td>
+</tr>
+<tr>
+<td>利用条件が明確で、コピーを置いてよい</td>
+<td>評価用の固定データとして使い回すため</td>
+</tr>
+<tr>
+<td>小さい、または一部だけ切り出せる</td>
+<td>CU の費用を抑えるため。<strong>流す前にページ数を示して確認を取る</strong></td>
+</tr>
+<tr>
+<td>日本語の実務文書の癖がある(漢数字、1行1列の表、Excel方眼紙、結合セル)</td>
+<td>手書きのダミーでは出ない崩れを拾うため</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d16-2-候補と入手状況">2. 候補と入手状況</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>文書</th>
+<th>形式</th>
+<th>規模</th>
+<th>利用条件</th>
+<th>正解データ</th>
+<th>状況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>e-Gov 法令(電子署名法)から生成した Word</td>
+<td>docx</td>
+<td>先頭12条(約3〜4頁)</td>
+<td>法令は著作権の目的にならない(著作権法13条)。e-Govの利用規約は<strong>未確認</strong></td>
+<td><strong>あり(自動生成)</strong>: 章・条・項・号・参照</td>
+<td>作成済み・<strong>CU実行済み</strong>(Minimal 1頁)。結果は §3.5</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>e-Gov 法令(下請法)など他の法令</td>
+<td>docx(生成)</td>
+<td>任意</td>
+<td>同上</td>
+<td>あり</td>
+<td>法令IDは取得済み(<code>331AC0000000120</code>)。未生成</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>IPA モデル契約書 第二版 ひな型</td>
+<td>docx</td>
+<td>34頁(CUで11頁相当)</td>
+<td>IPA「Word形式は自由にカスタマイズして利用できる」</td>
+<td>なし</td>
+<td>取得済み・<strong>CU実行済み</strong>(1行1列の表で条が入っていた)</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>IPA セキュリティ仕様ガイドライン AD編</td>
+<td>docx</td>
+<td>90頁(CUで184頁相当)</td>
+<td>同上(IPAの契約書ページ記載)</td>
+<td>なし</td>
+<td>取得済み・<strong>CU実行済み</strong>(大きすぎた。以後は流さない)</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>NISC 対策基準策定ガイドライン</td>
+<td>PDF</td>
+<td>373頁 → 先頭12頁に切出し</td>
+<td>政府系(PDL1.0相当と思われる。<strong>未確認</strong>)</td>
+<td>なし</td>
+<td>取得済み・<strong>CU実行済み</strong>(先頭12頁)</td>
+</tr>
+<tr>
+<td>X1</td>
+<td>デジタル庁 標準仕様書 029申請管理 機能別連携仕様</td>
+<td><strong>xlsx</strong></td>
+<td>2シート、結合セル51/54、小(35KB)</td>
+<td>公共データ利用規約 PDL1.0(CC BY 4.0互換、出典表示必要、加工の明記が必要)</td>
+<td>なし(項目IDなど表の構造は自明)</td>
+<td>取得済み・<strong>CU実行済み</strong>(Minimal 8頁)。結果は §3.5</td>
+</tr>
+<tr>
+<td>X2</td>
+<td>デジタル庁 標準仕様書 031住登外者宛名番号管理</td>
+<td>xlsx</td>
+<td>51KB</td>
+<td>同上</td>
+<td>なし</td>
+<td>取得済み(ZIP)。未展開・未実行</td>
+</tr>
+<tr>
+<td>X3</td>
+<td>デジタル庁 標準仕様書 各論(他の業務。数百KB〜数MB)</td>
+<td>xlsx, ZIP</td>
+<td>大きい</td>
+<td>同上</td>
+<td>なし</td>
+<td>未取得。各論ZIPの中身(要件ID付きの機能要件一覧があるか)は未確認</td>
+</tr>
+<tr>
+<td>D1</td>
+<td><strong>設計書の実物</strong></td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td><strong>未入手</strong>。公的機関の公開例はほぼ見つからなかった。特許庁の様式案(<code>jpo.go.jp</code>)は自動取得を拒否された(403)。企業ブログの公開例は転載条件が不明</td>
+</tr>
+<tr>
+<td>K1</td>
+<td>IPA 非機能要求グレード(項目一覧 Excel)</td>
+<td>xlsx</td>
+<td>-</td>
+<td>利用条件は未確認(活用編はCC。<strong>図表の抽出は禁止</strong>との記載あり)</td>
+<td>なし</td>
+<td>直リンク未特定。保留</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>MOJ 電子署名法PDF(p1〜4)、総務省 JPKI機構法PDF(p1〜2、縦書き)</td>
+<td>PDF</td>
+<td>4頁+2頁</td>
+<td>法令。政府系(利用条件は未確認、評価用に手元で使うのみ)</td>
+<td>P1(MOJ)は E1 の正解を流用</td>
+<td>取得済み・<strong>CU実行済み</strong>(Standard 6頁)。結果は §3.6</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>IPA契約書(Word書出しPDF) p1〜2、デジタル庁 共通機能標準仕様書 p2・p30・p32</td>
+<td>PDF</td>
+<td>2頁+3頁</td>
+<td>IPAはWordの改変利用可。デジタル庁はPDL1.0(CC BY互換、出典表示)</td>
+<td>なし(目視)</td>
+<td>取得済み・<strong>CU実行済み</strong>(Standard 5頁)。結果は §3.7</td>
+</tr>
+<tr>
+<td>O1</td>
+<td>スキャン文書(複数頁・傾き・かすれ)</td>
+<td>画像/PDF</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>未入手。国立国会図書館デジタルコレクション等が候補だが、利用条件は未確認。当面は D02 のように、デジタルPDFを画像化して代用</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d16-3-評価の進め方案">3. 評価の進め方(案)</h2>
+<ol>
+<li><strong>E1(法令Word)</strong>: CU(layout)→ <code>build_graph.py</code> →正解(<code>*.truth.json</code>)と比較。条・項・号の検出率を出す。<strong>漢数字(第三条)は現在未対応なので、最初は低い値になるはず</strong>(これが評価の狙い)</li>
+<li><strong>X1(Excel)</strong>: 表の構造(ヘッダー行、結合セル)の取れ方を目視で確認。正解は表の自明な構造</li>
+<li><strong>C1(契約書)</strong>: 条の検出は修正済み。参照の解決が正しいかを、人が20件ほど抜き取って確認</li>
+<li>D1(設計書)は、実物が手に入るまで、X1(仕様書)とS1(仕様ガイドライン)で代用する</li>
+</ol>
+<h2 id="d16-35-評価結果2026-12-02CU-prebuilt-layout">3.5 評価結果(2026-12-02、CU <code>prebuilt-layout</code>)</h2>
+<p><strong>E1(法令Word、先頭12条)</strong> — <code>tools/eval/score_law.py</code> で正解と比較</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>漢数字対応の前</th>
+<th>対応後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>条の検出(再現率/適合率)</td>
+<td>0% / 0%</td>
+<td><strong>100% / 100%</strong>(12/12)</td>
+</tr>
+<tr>
+<td>章</td>
+<td>0/3</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>項(2項め以降)・号</td>
+<td>未対応</td>
+<td>10/10・11/11</td>
+</tr>
+<tr>
+<td>明示参照(第X条)の解決</td>
+<td>0/12</td>
+<td>範囲内10/10。範囲外の2件は未解決として記録(正しい挙動)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>限界</strong>: このWordは正解の元データ(e-Gov JSON)から私が生成したもので、構造がきれい。参照の正解も正規表現で作った参考値(独立ではない)。<strong>漢数字対応とCUの構造保持の確認にはなるが、実際の法令PDFなどでの精度を示すものではない</strong>。実際の公式PDFでの確認が要る</li>
+<li>CUは、Wordの見出し(章=<code>##</code>、節=<code>###</code>)を正しくMarkdownの見出しにした。条は本文の段落、見出し語「（目的）」は別段落</li>
+</ul>
+<p><strong>X1(デジタル庁 標準仕様書 申請管理、Excel)</strong> — 元のExcelをopenpyxlで読んだ値と比較(独立した正解)</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>項目(Field)の検出</td>
+<td>正解14、検出14、ID一致14、<strong>項目名まで一致14(100%)</strong></td>
+</tr>
+<tr>
+<td>表の構造</td>
+<td>2シート→2つのHTML表。rowspan 94、colspan 9。全行の列数が揃った(46列/55列)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Excel特有の崩れ(実測)</strong>: (1) セルに隠れた<strong>ふりがなが本文末尾に連結</strong>される(「市区町村コードシクチョウソン」)。読みは漢字部分だけで、カタカナ語尾は読みに含まれない。(2) <code>mimeType</code> が xlsx でも <code>application/zip</code>。(3) ページ情報なし。(4) 見出し行が先頭ではない(タイトル行が上にある)。(5) 列名が「データ項目名」「データ項目ID」</li>
+<li><strong>ふりがな除去の限界</strong>: ふりがな付きの判定は内容(漢字セルのうち末尾カタカナ付きの割合≥30%。ふりがな付きxlsx 77%、他の文書は0〜4%)。語尾の切り分けは<strong>辞書方式</strong>(コード、フラグ等)で、辞書にない語尾は削られる。ふりがな付きExcel1件でしか確認していない</li>
+</ul>
+<p><strong>CUの利用量(この評価分)</strong>: E1 が Minimal 1頁、X1 が Minimal 8頁。ほかに、<code>.truth.json</code> を誤って1頁流した(<code>--only</code> が一致したため)。</p>
+<h2 id="d16-36-実際の法令PDFでの評価2026-12-02CU-prebuilt-layoutStandard-計6頁">3.6 実際の法令PDFでの評価(2026-12-02、CU <code>prebuilt-layout</code>、Standard 計6頁)</h2>
+<p><strong>MOJ(法務省 日本法令外国語訳DB)の電子署名法PDF、p1〜4(平成18年時点の版、横書き)</strong> — 3.5と同じ正解(現行版の先頭12条)と比較</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>条</td>
+<td>12/12(再現率・適合率とも100%)。PDFにある第13〜16条は正解の範囲外として除外</td>
+</tr>
+<tr>
+<td>見出し語(目的・定義など)</td>
+<td>11/11</td>
+</tr>
+<tr>
+<td>章</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>項(2項め以降)・号</td>
+<td>10/10・11/11</td>
+</tr>
+<tr>
+<td>参照(範囲内)</td>
+<td>10/10</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>実PDFで見つかった崩れ(生成Wordにはなかった): (1) <strong>見出し語が <code>##</code> の見出しになる</strong>(「## (目的)」)。見出しにすると直前の章が階層から外れるため、条の見出し語(Caption)として扱うようにした。(2) <strong>ページの切れ目で「第三章」「第一節」が見出し記号なしの行になる</strong>。見出しに戻す。(3) 行末で文が折り返される(連結済み)。(4) カッコが半角になる(<code>(目的)</code>)</li>
+<li><strong>限界</strong>: 版が違う(正解は現行版、PDFは平成18年版)が、先頭12条の構造は一致した。文言の差(例: 第五条の「禁錮」/「拘禁刑」)は構造評価に影響しない。条の数が少ない範囲での結果で、長い法令や別表付きの法令では未確認</li>
+</ul>
+<p><strong>総務省 JPKI機構法PDF、p1〜2(縦書き、72頁のうち先頭2頁)</strong> — 正解なし。目視で確認</p>
+<ul>
+<li>CUは縦書きを横書きの文字列に直し、条の本文は読める(段落内に空白が入る箇所はある)</li>
+<li>見つかった問題と対応: (1) <strong>目次が本文として扱われた</strong>(章番号が重複、未解決の参照が大量)。「目次」から「附則」まで(または最初の条まで)を目次の項目(TocEntry)として除外。(2) <strong>折り返しで行頭に来た参照(「第十七条第四項に規定する…」)を条の始まりと誤認</strong>。条の直後が「第・の・は・が…」なら条の始まりとしない</li>
+<li>結果: 第一条・第二条、第一章・第二章・第一節が取れた。切り出した範囲外への参照2件は未解決として記録(正しい挙動)</li>
+<li>限界: 2頁のみ。目次の判定は「目次…附則」の形を前提にした規則で、この1文書でしか確認していない。改正履歴の欄(「(平二五法二八·改称)」「(同 三年 五月一九日同 第 三七号)」)と制定日を見出し語として誤って拾っていた問題は、パターンで除外して解消(この1文書のパターンに合わせたもの。他の形式の改正注記は未確認)。なお、正規表現の <code>[〇-九]</code> は漢数字の「四」などを含まない(文字コード順)ため、漢数字は明示的に列挙する</li>
+</ul>
+<h2 id="d16-37-契約書PDF仕様書PDFでの評価2026-12-02CU-prebuilt-layoutStandard-計5頁">3.7 契約書PDF・仕様書PDFでの評価(2026-12-02、CU <code>prebuilt-layout</code>、Standard 計5頁)</h2>
+<p>正解データはなし。結果を目視で確認した。</p>
+<p><strong>IPA モデル契約書(Wordから書き出したPDF、p1〜2)</strong>: 条2件、見出し語2件、定義語18件(定義条の番号付き用語14件 + 本文中の「以下「甲」という」4件)、用語の使用箇所の辺17本
+- CUの出力: 条の見出し語は <code>###</code>、定義条の用語行は <code>####</code> / <code>###</code> / 普通の行と<strong>不揃い</strong>(「1 本件ソフトウェア」→見出し、「12 システムテスト」→普通の行)。→ 定義条(見出し語か本文に「定義」)の下の「番号+短い語」の行を用語行とし、直後の段落を定義文とする(見出し・普通の行の両方を拾う)
+- 本文中の定義(「(以下「甲」という。)」)は、直前の区切り(、 。) )から定義語の直前までを定義文にする(甲=委託者:ユーザ、乙=ベンダ、本契約=次のとおりこの契約、本件業務=甲の〇〇〇システムの…開発にかかる業務)
+- 用語の使用検出は、長い語を優先(「要件定義書」の中の「要件定義」は拾わない)。1文字の語(甲・乙)は、漢字に挟まれたものを拾わない。定義している行自身は使用としない
+- <strong>限界</strong>: 2頁分(条は第1・2条のみ)。「甲」「乙」の使用箇所は2〜1件しか拾えていない(2頁に出る回数が少ない)。定義語が条をまたいで使われる様子は、長い範囲で未確認</p>
+<p><strong>デジタル庁 共通機能標準仕様書(PDF、p2・p30・p32)</strong>: 目次13項目、見出し9件、機能ID 7件、図1件
+- 目次の除外が過剰に働いた(目次が「附則」も「条」もない文書で、全ページが目次になった)。→ 目次の項目は、<strong>最終列がページ番号の表</strong>が続く間だけとし、目次ではない表や普通の長い文が出たら終了する
+- 見出しの「(機能 ID 0310003)」から、機能ID(7桁)と機能名を取り出した(例: 0310003 住登外者宛名基本情報受信)。同じ機能がp30とp32の別の業務フローに出る場合は、別ノードになる(名寄せはしていない)
+- 業務フロー図の中の文字は、CUが <code>![…]</code> の画像の代替テキストとして本文に出す。Figure として分け、抽出・参照の対象にしない
+- 番号付きの手順(①〜⑭)が見出し(<code>##</code>)になる。手順番号は見出しの番号(11, 12…)として取れているが、手順であることまでは見ていない
+- <strong>限界</strong>: 3頁のみ。機能IDへの参照(「機能 ID 0310003」)は、この3頁には定義しかなく、参照の解決は未確認。図の中の文字は取れていない(図の読み取りは別の課題)</p>
+<h2 id="d16-38-表図のページ2026-12-02CU-prebuilt-layoutStandard-計5頁">3.8 表・図のページ(2026-12-02、CU <code>prebuilt-layout</code>、Standard 計5頁)</h2>
+<p>デジタル庁 仕様書 p5・p40・p41、NISC ガイドライン p11・p50。正解なし、目視。</p>
+<ul>
+<li><strong>図</strong>: CUは図を <code>![代替テキスト](figures/1.1)</code> として出し、図中の文字を1つの代替テキストにまとめる。「図 1-1 …」のキャプションは別の段落。→ Figure として分離済み(§3.7)。キャプションとの紐づけは未実装</li>
+<li><strong>ページをまたぐ表</strong>: 表2-2(2/4)・(3/4)は、ページごとに<strong>別の表</strong>として返る(26行/25行)。2ページ目も見出し行が繰り返されていた。→ キャプション(「(n/m)」を除く)か見出し行が同じで、隣のページの表を <code>CONTINUES</code> で結んだ(結合はしない)。大機能名などの結合セルは、ページ境界では途切れる(2ページ目の先頭行は、大機能名が行ごとに欠ける)</li>
+<li><strong>表のキャプション</strong>: CUは <code>&lt;caption&gt;</code> に入れる。以前は捨てていたため「表2.1.2-1」への参照が未解決だった。→ Table の <code>caption</code> に保持し、ラベルの索引に追加。表番号は <code>2.1.2-1</code> や <code>2-2</code> の形にも対応。NISC の「表2.1.2-1参照」2件が解決した</li>
+<li><strong>見出しのない表</strong>: 1行2列の表(NISC p11 先頭)は、前ページから続く表の途中のため、見出し行がない。これは検出できていない</li>
+<li><strong>2段組み</strong>: §3.9 で評価</li>
+<li>回帰: 法令(Word/PDF)、IPA契約書、Excel は変化なし</li>
+</ul>
+<h2 id="d16-39-2段組みPDF2026-12-02CU-prebuilt-layoutStandard-3頁">3.9 2段組みPDF(2026-12-02、CU <code>prebuilt-layout</code>、Standard 3頁)</h2>
+<p>電子署名法の先頭12条を2段組みWordにし、WordでPDFに書き出したもの(正解は法令JSONから)。
+- <strong>読み順</strong>: 左段の最後から右段の最初へ、正しく続いた(条は12/12、項・号は10/10・11/11、章3/3)
+- <strong>初回の崩れ</strong>: 見出し語 8/11。(a) 章・節の見出しの行末に条の見出し語が付く(「第一章 総則 (目的)」)、(b) 狭い段で見出し語が2行に折れる(「(利用者の真偽の確認に関する情報の適」+「正な使用)」)。→ (a)は見出しと見出し語に分け、(b)は2行を連結。<strong>11/11</strong>になった
+- 回帰: MOJ法令PDF、生成Wordは変化なし
+- <strong>限界</strong>: 段が2つの単純な紙面のみ。段をまたぐ表、見出しが段を横断する紙面、3段以上は未評価。実際の2段組み文書ではなく、Wordで作った疑似文書</p>
+<h2 id="d16-4-評価で先に見つかっていた弱点状況">4. 評価で先に見つかっていた弱点(状況)</h2>
+<ul>
+<li><del>漢数字の条番号</del> → 対応済み(§3.5)</li>
+<li><del>項・号の階層</del> → 対応済み(<code>Para</code> / <code>Item</code> ノード。ただし法令形式の「２　」「一　」の形のみ)</li>
+<li>「同条」「同項」と、項への参照の解決は不完全(項ノードへの辺は張っていない。<code>ref.paragraph</code> に番号を残すだけ)</li>
+<li>Excel(結合セルの方眼紙)の表は、HTML表への変換結果を未確認</li>
+</ul>
+<h2 id="d16-5-費用の方針">5. 費用の方針</h2>
+<ul>
+<li>流す前に、ファイル名とページ数(CUの計上ページ数)を示し、返事を待つ</li>
+<li>Word は実ページ数と計上が一致しない(AD編 90頁 → 184頁相当)。大きい Word は切り出してから流す</li>
+<li>E1 は約4頁、X1 は2シートで数頁の見込み。単価は未確認だが、小さい</li>
+</ul>
+<h2 id="d16-6-出典加工の表記再配布するときの注意">6. 出典・加工の表記(再配布するときの注意)</h2>
+<ul>
+<li>デジタル庁の資料: 出典を記載し、加工した場合はその旨と主体を明記する。加工物を原本のように見せない</li>
+<li>IPA の資料: 出典を記載する。Word の改変は許諾されているが、再配布の可否は未確認</li>
+<li>取得物は <code>measure/samples_local/</code>(Git に入らない場所)にだけ置いている</li>
+</ul></section><section class="doc" id="doc-17"><span class="docno">17_ サーバ化を前提とした候補の優先順位.md</span><h1 id="d17-サーバWebアプリ化を前提とした候補の優先順位">サーバ・Webアプリ化を前提とした候補の優先順位</h1>
+<p>作成日: 2026-12-02 / 前提: <strong>将来、サーバやWebアプリに載せる</strong>。デジタル部での利用のあと、組み込みアプリを全社員が使う(<code>05</code>)。
+根拠: OSS は設計用PCでの実測(本資料の2章)。Azure のサービスは公式ドキュメント(<code>10</code>・<code>13</code>)で、<strong>実測は未実施</strong>(社内端末で行う)。</p>
+<h2 id="d17-1-評価の観点サーバ化の視点">1. 評価の観点(サーバ化の視点)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>観点</th>
+<th>見ること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>載せやすさ</td>
+<td>サービス形態(API/自前ホスト)、依存、運用の手間、認証</td>
+</tr>
+<tr>
+<td>2</td>
+<td>性能</td>
+<td>処理速度、起動時間、メモリ、同時処理(スケールの単位)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>品質</td>
+<td>日本語、構造(表・見出し)、縦書き、劣化したスキャン</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ライセンス・コスト</td>
+<td>社内利用の可否、課金の形</td>
+</tr>
+<tr>
+<td>5</td>
+<td>データ・セキュリティ</td>
+<td>処理場所、保持、外部接続の制約</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d17-2-OSS-の実測設計用PC">2. OSS の実測(設計用PC)</h2>
+<p>環境: Intel Core i5-1135G7(4コア・8スレッド)、RAM 15.7GB、Windows 11、<strong>CPUのみ</strong>。実サーバの性能とは異なる(多コアなら速くなる見込みだが、比例するかは未測定)。</p>
+<h3 id="d17-21-常駐プロセスでの性能ダミー文書10ページモデルは1回だけ読み込み">2.1 常駐プロセスでの性能(ダミー文書10ページ。モデルは1回だけ読み込み)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Docling+RapidOCR</th>
+<th>NDLOCR-Lite</th>
+<th>Docling+EasyOCR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>起動(import+モデル読み込み)</td>
+<td>約11〜30秒</td>
+<td>約15秒</td>
+<td>約14秒</td>
+</tr>
+<tr>
+<td>初回の変換(モデル初期化込み)</td>
+<td>約25〜28秒</td>
+<td>(起動に含まれる)</td>
+<td>約250秒(モデル取得込み)</td>
+</tr>
+<tr>
+<td><strong>デジタルPDF 10p</strong></td>
+<td><strong>52〜67秒</strong>(5.2〜6.7秒/ページ)</td>
+<td>(画像入力のみ測定)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>スキャン 10p(きれい)</strong></td>
+<td>95秒(9.5秒/ページ)</td>
+<td>45〜49秒(<strong>4.5〜4.9秒/ページ</strong>)</td>
+<td>296秒(<strong>29.6秒/ページ</strong>)</td>
+</tr>
+<tr>
+<td>スキャン 10p(劣化)</td>
+<td>82〜100秒(8.2〜10.0秒/ページ)</td>
+<td>58秒(5.8秒/ページ。<strong>PDFの画像化を含む</strong>)</td>
+<td>410秒(<strong>41秒/ページ</strong>)。最大メモリ約3.8GB</td>
+</tr>
+<tr>
+<td><strong>常駐時のメモリ</strong></td>
+<td>約1.1GB</td>
+<td>約0.4GB(起動直後)</td>
+<td>約1.2GB</td>
+</tr>
+<tr>
+<td><strong>最大メモリ</strong></td>
+<td>約1.9〜2.0GB</td>
+<td>約2.1GB</td>
+<td><strong>約3.6GB</strong></td>
+</tr>
+<tr>
+<td>並列(スレッド)</td>
+<td>未測定</td>
+<td>2並列で4.3、<strong>4並列で3.65秒/ページ</strong>(逐次比で約1.25倍)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DOCX</td>
+<td><strong>0.0〜0.1秒</strong>(モデル不要)</td>
+<td>対象外</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>デジタルPDFでも Docling は、<strong>1ページ5〜7秒</strong>かかる(レイアウト・表構造のモデルが動くため)。テキスト層だけを使う軽い経路は、未検証。</li>
+<li>NDLOCR-Lite のスレッド並列は効果が小さい(推論側がすでに複数コアを使っているため)。<strong>スケールは、プロセス(ワーカー)を増やす形</strong>になる。</li>
+<li>最大メモリは、1ワーカーあたり<strong>約2GB</strong>を見込む必要がある(Docling・NDLOCR-Lite とも)。</li>
+</ul>
+<h3 id="d17-22-文字認識の精度正解-デジタルPDFのテキスト層約9600文字10ページ">2.2 文字認識の精度(正解: デジタルPDFのテキスト層。約9,600文字・10ページ)</h3>
+<p><strong>きれいなスキャン(150dpi)</strong>
+| 方式 | 順序込みの類似度 | 文字の再現率 | 文字の適合率 |
+|---|---|---|---|
+| Docling(デジタルPDF・テキスト層) | 1.000 | 1.000 | 1.000 |
+| Docling+RapidOCR | <strong>0.998</strong> | 0.998 | 0.998 |
+| NDLOCR-Lite | 0.922 | <strong>1.000</strong> | <strong>1.000</strong> |
+| Docling+EasyOCR | 0.802 | 0.804 | 0.972 |</p>
+<p><strong>劣化したスキャン</strong>(傾き±1.5°、約100dpi、ぼけ、ノイズ、JPEG品質35)
+| 方式 | 順序込みの類似度 | 文字の再現率 | 文字の適合率 |
+|---|---|---|---|
+| Docling+RapidOCR | <strong>0.954</strong> | 0.955 | 0.956 |
+| NDLOCR-Lite | 0.914〜0.915 | <strong>0.970〜0.972</strong> | <strong>0.975〜0.982</strong> |
+| Docling+EasyOCR | 0.001 | 0.001 | 0.400 |</p>
+<ul>
+<li><strong>文字の認識は NDLOCR-Lite が安定して良い</strong>(特に劣化時)。ただし差は2〜3ポイントで、<strong>大差ではない</strong>。</li>
+<li>NDLOCR-Lite の「順序込み」が低いのは、<strong>表のセルが列ごとの順</strong>で出るため(文字そのものは合っている)。</li>
+<li><strong>EasyOCR は外す</strong>: きれいな画像でも文字の2割を取りこぼし、RapidOCR の3倍遅く、メモリも約3.6GB。<strong>劣化画像では、ほぼ何も読めなかった</strong>(再現率0.001、1ページ41秒)。</li>
+<li>「順序込みの類似度」は、表の読み順の違いに影響される。文字の再現率・適合率は、順序によらない。</li>
+</ul>
+<h3 id="d17-23-構造14-の結果">2.3 構造(<code>14</code> の結果)</h3>
+<ul>
+<li><strong>表の構造</strong>: Docling は行・列・結合セルまで復元。NDLOCR-Lite は表の<strong>領域のみ</strong>(行列構造なし)。</li>
+<li><strong>見出し階層</strong>: DOCX は Docling で保たれる。PDF は両者とも階層を区別できない。</li>
+<li><strong>縦書き</strong>: NDLOCR-Lite は対応を確認(手書き6行、ほぼ正しい)。Docling は未試験。</li>
+</ul>
+<h3 id="d17-24-サイズ持ち込み">2.4 サイズ・持ち込み</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>Docling</th>
+<th>NDLOCR-Lite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python環境</td>
+<td>約1.6GB(PyTorch を含む)</td>
+<td>約0.3GB</td>
+</tr>
+<tr>
+<td>モデル</td>
+<td>約540MB(事前取得が必要)</td>
+<td>約150MB(リポジトリに同梱)</td>
+</tr>
+<tr>
+<td>ライセンス</td>
+<td>MIT。<strong>既定モデルも許諾型</strong>(レイアウト Apache-2.0、表構造 CDLA-Permissive-2.0、RapidOCR Apache-2.0)。<strong>追加で取得できる他のモデルは未確認</strong></td>
+<td>CC BY 4.0(表示が必要)。レイアウトモデルは <strong>DINOv3 License</strong> にも従う(商用不可の記載は読んだ範囲でなし。<strong>第三者へ提供する際は契約書の添付が要る</strong>)。詳細は <code>14</code> の10章</td>
+</tr>
+<tr>
+<td>Python から呼ぶ</td>
+<td><strong>公式のAPI</strong>(<code>DocumentConverter</code>)</td>
+<td><strong>公式のAPIなし</strong>。CLI、または内部関数(<code>_run_ocr_on_image_array</code> など。非公開名)を使う。<strong>版を固定する必要がある</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d17-3-候補の優先順位サーバWebアプリ化の視点">3. 候補の優先順位(サーバ・Webアプリ化の視点)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>順位</th>
+<th>候補</th>
+<th>評価</th>
+<th>理由・懸念</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><strong>Azure Content Understanding</strong></td>
+<td>載せやすさ○ / 性能?(未測定)/ 品質?(未測定)/ コスト△</td>
+<td><strong>API サービスで、スケールとモデル運用がサービス側</strong>。日本語・手書き・日本東部リージョンを公式に確認。サーバからは認証(Entra ID)とリトライを実装するだけ。<strong>懸念</strong>: 同期は5ページまで(非同期が前提)、1分あたり1,000ページの上限、生成系(<code>documentSearch</code>)の処理場所と学習利用が一部記載なし、コストは従量+モデルのトークン。縦書きは公式に記載なし</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>Azure Document Intelligence(Layout)</strong></td>
+<td>載せやすさ○ / 品質?(未測定)</td>
+<td><strong>GA で安定</strong>。日本語は印刷・手書きとも公式対応。CUと同じく API。比較対象と、定型帳票・オンプレ要件(コンテナ)の保険。縦書きは記載なし</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><strong>Docling(自前ホスト)</strong></td>
+<td>載せやすさ△ / 性能△ / 品質◎(構造)/ コスト◎</td>
+<td>Office文書(DOCX・PPTX・XLSX)を<strong>モデル不要・即時</strong>で処理でき、<strong>表構造が強い</strong>。ライブラリとして組み込める。<strong>懸念</strong>: PDFは1ページ5〜10秒(CPU)、1ワーカー約2GB、依存が重い(約1.6GB)、日本語OCRの精度は NDLOCR-Lite に劣る</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td><strong>NDLOCR-Lite(自前ホスト)</strong></td>
+<td>載せやすさ△ / 性能○ / 品質○(文字・縦書き)/ コスト◎</td>
+<td><strong>文字認識と縦書きが強く、軽い</strong>(環境0.3GB、モデル同梱)。<strong>懸念</strong>: 公式のPython APIがない(版固定が必要)、表構造なし、見出し階層なし、画像入力が中心</td>
+</tr>
+<tr>
+<td>5</td>
+<td>AWS Textract</td>
+<td>—</td>
+<td>日本語ではフォーム抽出・Queries が使えない。必要が出たら再検討</td>
+</tr>
+<tr>
+<td>除外</td>
+<td>EasyOCR / YomiToku / Marker / Google・Mistral・LlamaParse・Reducto</td>
+<td>—</td>
+<td>EasyOCR は遅く低精度。YomiToku・Marker はライセンス。Google 以下は外部接続の制約</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d17-31-優先順位の考え方">3.1 優先順位の考え方</h3>
+<ul>
+<li><strong>1・2位は API サービス</strong>: サーバに載せる負担が小さく、全社展開に向く。ただし<strong>精度は未実測</strong>なので、社内端末での実測が最優先。</li>
+<li><strong>3・4位は自前ホスト</strong>: コストは小さいが、<strong>ワーカーの運用(メモリ、スケール、版固定)を自前で持つ</strong>。1・2位で足りない部分(縦書き、Office文書の高速処理、閉域要件、コスト)を補う位置づけ。</li>
+<li>実測の結果、Azure で縦書き・表・スキャンが十分なら、OSS は「補完」に留められる。足りなければ、OSS を主要な処理にする。</li>
+</ul>
+<h2 id="d17-4-サーバ化の設計への示唆">4. サーバ化の設計への示唆</h2>
+<ol>
+<li><strong>非同期ジョブが前提</strong>: 10ページの処理は、CPUで50〜100秒(OSS)、CUも同期は5ページまで。<strong>キュー+ワーカー</strong>にして、状態(待ち・処理中・完了・失敗)を返す。</li>
+<li><strong>常駐ワーカー</strong>: モデルの読み込み(15〜30秒)を、起動時に済ませる。ヘルスチェックと、ウォームアップを持たせる。</li>
+<li><strong>スケールはワーカー数</strong>: スレッド並列の効果が小さいため、<strong>プロセス単位</strong>で増やす。1ワーカー約2GBを見込む。</li>
+<li><strong>形式による振り分け</strong>(<code>11</code> の「型の判定→アナライザ選択」と整合):
+   - DOCX・PPTX・XLSX → Docling(モデル不要・即時)
+   - デジタルPDF → テキスト層を使う軽い経路を検討(Docling の全パイプラインは1ページ5〜7秒)
+   - スキャン・縦書き → CU / DI、または NDLOCR-Lite</li>
+<li><strong>エンジンの差し替え</strong>: <code>08</code> のアダプタ(各エンジンの結果を blocks へ正規化)の方針が、そのまま有効。OSS は<strong>版を固定</strong>する。</li>
+<li><strong>コスト</strong>: API は従量課金、OSS はサーバ費用。<strong>全社の文書量での試算が要る</strong>(<code>07</code>・<code>10</code>)。</li>
+<li>
+<p><strong>ライセンス確認</strong>: 主なモデルのライセンスは、一次情報で確認できた(<code>14</code> の10章)。<strong>個人での使用感の確認は問題になりにくい</strong>が、サーバに載せて全社に提供する段階では、<strong>社内のOSS利用規定と法務の確認</strong>を取る。NDLOCR-Lite の DINOv3 は、貿易管理法令への適合と、第三者への提供時の契約書の添付が条件。</p>
+</li>
+<li>
+<p><strong>セキュリティ(OSS)</strong>: 実行時の外部通信は、<strong>Docling は <code>huggingface.co</code> へ接続を試みる</strong>(<code>HF_HUB_OFFLINE=1</code> で抑止)。NDLOCR-Lite はなし。依存の既知の脆弱性は検出なし。RapidOCR のモデルは<strong>中国のホスト(ModelScope)から取得</strong>される。サーバ化では、<strong>コンテナ隔離・外部通信の遮断・入力ファイルの制限・版とハッシュの固定</strong>が要る。詳細は <code>18</code>。</p>
+</li>
+</ol>
+<h2 id="d17-5-実測計画への反映">5. 実測計画への反映</h2>
+<ul>
+<li><strong>社内端末での実測の順序</strong>: ① Content Understanding(<code>layout</code> → <code>documentSearch</code>)② Document Intelligence(Layout)。<strong>縦書き・表・劣化したスキャンを必ず含める</strong>。</li>
+<li>OSS(Docling、NDLOCR-Lite)は、<strong>同じサンプルで並走</strong>させる。この資料の測定法(正解=テキスト層、文字の再現率・適合率)を、実測にも使える(<code>measure/</code> に取り込む)。</li>
+<li><strong>劣化サンプルの作成</strong>(<code>make_degraded.py</code> 相当)を、<code>tools/</code> に取り込み、配布サンプルに加える。</li>
+</ul>
+<h2 id="d17-6-観察の限界">6. 観察の限界</h2>
+<ul>
+<li>劣化したスキャンは、<code>tools/make_bench_docs.py</code> で再現できる。<strong>計測コード(<code>measure/run_oss.py</code>・<code>measure/compare_quality.py</code>)で再測定し、同じ傾向を確認した</strong>(測定のたびに数値は少しぶれる)。</li>
+<li>設計用PC(4コア)での測定。実サーバ(多コア、メモリ増、場合によりGPU)では異なる。</li>
+<li>ダミー文書(きれいな活字、単純な表)の10ページ。<strong>実際の文書(複雑な表、図、縦書き活字、手書き)での精度ではない</strong>。</li>
+<li>正解は、デジタルPDFのテキスト層(ダミーのため、完全な正解)。実文書では、正解の用意が別途必要。</li>
+<li>Azure の2サービスは<strong>未実測</strong>。表の優先順位は、公式情報と設計上の性質にもとづく<strong>仮の順位</strong>であり、実測で変わりうる。</li>
+</ul></section><section class="doc" id="doc-18"><span class="docno">18_ OSSのセキュリティ確認.md</span><h1 id="d18-OSSDoclingNDLOCR-Liteのセキュリティ確認">OSS(Docling・NDLOCR-Lite)のセキュリティ確認</h1>
+<p>確認日: 2026-12-02 / 対象: <strong>OSS のみ</strong>(Content Understanding・Document Intelligence は含めない)
+前提: 現段階は<strong>個人で使用感を確認</strong>する。将来は、サーバやWebアプリに載せる(<code>17</code>)。
+方法: 設計用PCで、実際に動かして調べた(4章に方法と限界)。<strong>法的・社内規定上の判断ではない</strong>。</p>
+<h2 id="d18-1-結論">1. 結論</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>Docling</th>
+<th>NDLOCR-Lite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>実行時の外部通信</strong></td>
+<td><strong>ある</strong>(モデルがキャッシュ済みでも、<code>huggingface.co</code> へ接続を試みる)。<strong><code>HF_HUB_OFFLINE=1</code> を付けると、試みはなくなる</strong>(実測)</td>
+<td><strong>なし</strong>(実測。2回とも)</td>
+</tr>
+<tr>
+<td>既知の脆弱性(依存パッケージ)</td>
+<td>検出なし(135件を検査。<code>pip</code> 自体のみ)</td>
+<td>検出なし(23件を検査。<code>pip</code> 自体のみ)</td>
+</tr>
+<tr>
+<td>モデルの形式</td>
+<td>safetensors(実行コードを含みにくい形式)。RapidOCR は ONNX</td>
+<td>ONNX(リポジトリ同梱)</td>
+</tr>
+<tr>
+<td>モデルの取得元</td>
+<td>Hugging Face(認証なし)、<strong>ModelScope(中国のホスト。RapidOCR)</strong></td>
+<td>リポジトリ同梱(PyPI版のみ <code>lab.ndl.go.jp</code> から取得)</td>
+</tr>
+<tr>
+<td>テレメトリ</td>
+<td>依存にテレメトリ系なし。実行時の通信は上記の Hugging Face のみ</td>
+<td>なし</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>個人で使用感を確認する範囲では、特に問題は見つかっていない</strong>。<strong>閉域・サーバに載せる段階</strong>では、下の3章の対応が必要。</p>
+<h2 id="d18-2-確認できたこと詳細">2. 確認できたこと(詳細)</h2>
+<h3 id="d18-21-実行時の外部通信toolsnet_guardpy-でPython-の通信を記録拒否して確認">2.1 実行時の外部通信(<code>tools/net_guard.py</code> で、Python の通信を記録・拒否して確認)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>実行</th>
+<th>試みた外部通信</th>
+<th>変換の成否</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docling(<code>HF_HUB_OFFLINE</code> なし、モデルはキャッシュ済み)</td>
+<td><code>huggingface.co</code> の名前解決2回、IPアドレス12件への443番ポート接続(<strong>すべて拒否</strong>)</td>
+<td><strong>4件とも成功</strong>(通信できなくても動く)</td>
+</tr>
+<tr>
+<td>Docling(<code>HF_HUB_OFFLINE=1</code>)</td>
+<td><strong>なし</strong></td>
+<td>4件とも成功</td>
+</tr>
+<tr>
+<td>NDLOCR-Lite</td>
+<td><strong>なし</strong></td>
+<td>2件とも成功</td>
+</tr>
+<tr>
+<td>- Docling は、<strong>モデルを取得済みでも、更新の確認などで Hugging Face に接続しようとする</strong>。接続できなくても、キャッシュで動く。</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- 閉域では、<strong><code>HF_HUB_OFFLINE=1</code> を必ず設定</strong>する(通信の試みと、それに伴う待ちを防ぐ)。</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- 処理時間: ガード付きの実行は、通信の有無によらず、<strong>通常より遅かった</strong>(D01が200〜290秒、通常は十数秒)。<strong>原因は不明</strong>(別の作業による負荷か、ガードの影響か)。通信の拒否が遅さの原因とは言えない。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d18-22-既知の脆弱性pip-auditPyPI-の脆弱性情報と照合">2.2 既知の脆弱性(<code>pip-audit</code>、PyPI の脆弱性情報と照合)</h3>
+<ul>
+<li>Docling 環境(135パッケージ)、NDLOCR-Lite 環境(23パッケージ)とも、検出されたのは <strong><code>pip</code> 自体(25.0.1)の6件</strong>のみ。<strong>Docling・PyTorch・onnxruntime・OpenCV などには検出なし</strong>。</li>
+<li><code>pip</code> の脆弱性は、パッケージを<strong>インストールする時</strong>の問題(26.2以上で解消)。文書を処理する時の問題ではない。</li>
+</ul>
+<h3 id="d18-23-モデルのファイルと取得">2.3 モデルのファイルと取得</h3>
+<ul>
+<li>Docling が Hugging Face から取得した2つのモデルは、<strong>safetensors</strong>(3ファイル)と設定ファイル。<code>.pt</code>・<code>.pkl</code>・<code>.ckpt</code> などの、読み込み時にコードが実行されうる形式はなかった。</li>
+<li>RapidOCR は、初回実行時に <strong><code>modelscope.cn</code></strong>(中国のホスト)からモデル(ONNX、約31MB)を取得する。取得先の定義に <strong>SHA256 が記載されている</strong>(171件)。<strong>検証が実際に働くかは未確認</strong>。</li>
+<li>NDLOCR-Lite の同梱モデルは ONNX。リポジトリの取得元は GitHub。</li>
+</ul>
+<h2 id="d18-3-持ち込み運用で必要な対応推奨">3. 持ち込み・運用で必要な対応(推奨)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>対応</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong><code>HF_HUB_OFFLINE=1</code></strong> と、<code>--artifacts-path</code>(モデルの置き場所指定)を使う(Docling)</td>
+<td>実行時の外部接続を防ぐ(2.1)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>RapidOCR のモデルも事前に取得して配置</strong>する。取得元が中国のホストなので、<strong>社内の規定で許されるか</strong>を先に確認する。SHA256 を照合して持ち込む</td>
+<td>閉域では、初回実行時の取得が失敗する/規定に反する恐れ</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>取得したモデルの SHA256 を台帳に残す</strong>(Docling の2モデル、RapidOCR の3モデル、NDLOCR-Lite の5モデル)</td>
+<td>改ざん・差し替えの検知</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong><code>pip</code> を 26.2 以上に更新</strong>。依存は<strong>バージョンを固定し、ハッシュで検証</strong>(<code>pip install --require-hashes</code>)。社内のミラー経由で入れる</td>
+<td>供給網(サプライチェーン)の攻撃への対策</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>NDLOCR-Lite のリポジトリは、コミットを固定</strong>する。非公開関数(<code>_run_ocr_on_image_array</code> など)を呼んでいるため、<strong>版を固定</strong>する</td>
+<td>意図しない更新による動作変更・混入の防止</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>実行環境を隔離</strong>: コンテナ(非root、最小権限)、<strong>外部への通信を遮断</strong>、メモリ・CPU・実行時間の上限</td>
+<td>3・4・5が破られた場合の被害を限定</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>入力ファイルの制限</strong>: サイズ・ページ数・タイムアウト。<strong>アップロードされた未検証のPDF・Office文書は、隔離した環境で処理</strong></td>
+<td>パーサ(PDF・Office)の脆弱性・巨大ファイルへの対策</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>結果の保存先を暗号化・アクセス制御</strong>。ログに文書の本文を出さない</td>
+<td>抽出結果には、文書の本文がそのまま入る</td>
+</tr>
+<tr>
+<td>9</td>
+<td>定期的に <code>pip-audit</code> を実行</td>
+<td>新しく見つかる脆弱性への対応</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d18-4-方法と限界">4. 方法と限界</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>限界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>通信の確認</strong>: <code>tools/net_guard.py</code>(Pythonの <code>socket</code> の名前解決・接続を記録し、ローカル以外は拒否)</td>
+<td><strong>Python の <code>socket</code> 経由の通信のみ</strong>。C拡張が独自に通信する場合は検知できない。<strong>確認した処理は、配布サンプル(PDF・画像・DOCX)のみ</strong>。VLM(画像説明)やリモートサービス連携などの<strong>他の機能は試していない</strong></td>
+</tr>
+<tr>
+<td><strong>脆弱性</strong>: <code>pip-audit</code>(PyPI の既知の脆弱性と照合)</td>
+<td><strong>既知のものだけ</strong>。NDLOCR-Lite のリポジトリのコード本体や、モデルのファイルは対象外</td>
+</tr>
+<tr>
+<td><strong>モデルの形式</strong>: ファイル拡張子の確認</td>
+<td>ONNX・safetensors に悪意がないことの証明ではない(出所とハッシュで担保する)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d18-5-未確認">5. 未確認</h2>
+<ul>
+<li><strong>悪意のあるファイル</strong>(壊れたPDF、巨大な画像、圧縮爆弾など)を入力したときの挙動(ファジング・負荷試験は未実施)</li>
+<li>RapidOCR の <strong>SHA256 検証が実際に働くか</strong></li>
+<li>Docling の<strong>他の機能</strong>(VLM、リモートサービス連携)を使ったときの通信</li>
+<li>Docling が追加で取得できるモデル(図の分類、コード・数式)の<strong>安全性とライセンス</strong>(今回は使っていない)</li>
+<li><strong>ModelScope(中国のホスト)からの取得が、社内の規定で許されるか</strong></li>
+<li>社内のセキュリティ規定・OSS利用規定との照合</li>
+<li>ガード付き実行が遅かった原因</li>
+</ul>
+<h2 id="d18-6-確認ツール">6. 確認ツール</h2>
+<pre><code class="language-powershell"># ローカル以外への通信を、試みた時点で記録し、拒否する
+python tools/net_guard.py measure/run_oss.py --samples measure/samples --engines docling
+# 既知の脆弱性の検査(別の環境に pip install pip-audit)
+python -m pip_audit --path &lt;仮想環境&gt;/Lib/site-packages
+</code></pre></section>
 </div></main>
 </div>
 <script>

@@ -19,3 +19,7 @@ tools/graph_spike/out/
 tools/graph_spike/out_real/
 tools/graph_spike/out_public/
 tools/graph_spike/out_eval/
+
+# 比較用のベンチ文書・OSS計測の結果(作り直せる、または文書の内容を含みうる)
+measure/bench/
+measure/results_oss/

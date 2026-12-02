@@ -195,7 +195,8 @@ def do_check():
 
 
 def collect_samples(root: Path):
-    files = [p for p in sorted(root.rglob("*")) if p.is_file() and p.suffix.lower() in EXTS]
+    files = [p for p in sorted(root.rglob("*")) if p.is_file() and p.suffix.lower() in EXTS
+             and not p.name.lower().startswith("readme")]  # README は説明文でありサンプルではない
     for p in files:
         rel = p.relative_to(root)
         # samples/T2/xxx.pdf → type = T2。直下に置いた場合は "-"
