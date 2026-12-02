@@ -31,8 +31,17 @@ EXTS = {
 CSV_FIELDS = [
     "sample_id", "type", "file", "size_kb", "analyzer", "api_version", "status",
     "elapsed_sec", "pages", "tables", "figures", "paragraphs", "fields",
-    "markdown_chars", "usage_json", "error", "raw_path", "md_path",
+    "markdown_chars", "usage_json", "note", "error", "raw_path", "md_path",
 ]
+
+# begin_analyze_binary の呼び出し方の候補(ソース上は string_encoding が必須の可能性があり、
+# サンプルは渡していないため、通るものが見つかるまで順に試す)
+CALL_VARIANTS = [
+    {},
+    {"string_encoding": "codePoint"},
+    {"string_encoding": "codePoint", "content_type": "application/octet-stream"},
+]
+_working_variant = None
 
 
 def resolve_analyzer(name: str) -> str:
@@ -124,10 +133,65 @@ def make_client(api_version: str):
     return ContentUnderstandingClient(endpoint=endpoint, credential=cred, api_version=api_version)
 
 
-def real_analyze(client, path: Path, analyzer: str) -> dict:
-    poller = client.begin_analyze_binary(analyzer_id=analyzer, binary_input=path.read_bytes())
+def real_analyze(client, path: Path, analyzer: str, poll_interval: float = 2, delete_after: bool = False):
+    """戻り値: (SDKの結果の辞書, 最終応答の生JSON or None, メモ)。
+
+    - poller.result() は AnalysisResult だけを返し、usage を含まない。そのため cls で最終応答の生JSONも捕まえる。
+    - SDKの既定ポーリング間隔は30秒で、待ち時間の計測が粗くなる。ここでは poll_interval(秒)で上書きする。
+    """
+    global _working_variant
+    data = path.read_bytes()
+    captured = {}
+
+    def _cls(pipeline_response, deserialized, response_headers):
+        try:
+            captured["raw"] = pipeline_response.http_response.json()
+        except Exception:
+            pass
+        return deserialized
+
+    notes = []
+    variants = [_working_variant] if _working_variant is not None else CALL_VARIANTS
+    poller, last_err = None, None
+    for extra in variants:
+        try:
+            poller = client.begin_analyze_binary(
+                analyzer_id=analyzer, binary_input=data, polling_interval=poll_interval, cls=_cls, **extra
+            )
+            if _working_variant is None:
+                _working_variant = extra
+                print(f"  (begin_analyze_binary は追加引数 {extra or 'なし'} で呼べました)")
+            break
+        except TypeError as e:  # 引数が合わない場合のみ次の候補へ
+            last_err = e
+    if poller is None:
+        raise last_err
     result = poller.result()
-    return result.as_dict()
+    d = result.as_dict()
+    raw = captured.get("raw")
+    if raw is None:
+        notes.append("生JSON取得できず(usageなし)")
+    elif "usage" not in raw:
+        notes.append("最終応答にusageなし")
+    if delete_after:
+        try:
+            client.delete_result(operation_id=poller.operation_id)
+            notes.append("結果を削除")
+        except Exception as e:
+            notes.append(f"削除失敗: {type(e).__name__}")
+    return d, raw, "; ".join(notes)
+
+
+def do_check():
+    """SDKの版と、呼び出しの引数(シグネチャ)を表示する。接続は不要。実測の最初に実行する。"""
+    import inspect
+    from importlib.metadata import version
+    from azure.ai.contentunderstanding import ContentUnderstandingClient as C
+
+    print("azure-ai-contentunderstanding:", version("azure-ai-contentunderstanding"))
+    for name in ("begin_analyze_binary", "begin_analyze", "delete_result"):
+        fn = getattr(C, name, None)
+        print(f"- {name}{inspect.signature(fn) if fn else ' : 存在しない'}")
 
 
 def collect_samples(root: Path):
@@ -147,7 +211,14 @@ def main():
     ap.add_argument("--out", default="results", help="結果の保存先")
     ap.add_argument("--only", default="", help="このテキストを含むファイル名だけを対象にする")
     ap.add_argument("--mock", action="store_true", help="サービスに接続せず、保存・集計の流れだけを確認する")
+    ap.add_argument("--check", action="store_true", help="SDKの版と引数(シグネチャ)を表示して終了する(接続不要)")
+    ap.add_argument("--poll-interval", type=float, default=2, help="結果を確認する間隔(秒)。SDKの既定は30秒")
+    ap.add_argument("--delete-after", action="store_true", help="保存後にサービス側の結果を削除する")
     args = ap.parse_args()
+
+    if args.check:
+        do_check()
+        return
 
     root = Path(args.samples)
     if not root.is_dir():
@@ -195,12 +266,20 @@ def main():
                 tag = f"{sid}__{az}"
                 t0 = time.perf_counter()
                 try:
-                    d = mock_analyze(path, az) if args.mock else real_analyze(client, path, az)
+                    if args.mock:
+                        d, raw, note = mock_analyze(path, az), None, ""
+                    else:
+                        d, raw, note = real_analyze(client, path, az, args.poll_interval, args.delete_after)
                     row["elapsed_sec"] = round(time.perf_counter() - t0, 2)
-                    m = extract_metrics(d)
+                    primary = raw if raw else d  # 生JSONがあれば優先(usage を含む可能性があるため)
+                    m = extract_metrics(primary)
                     raw_p = run_dir / "raw" / f"{tag}.json"
                     md_p = run_dir / "md" / f"{tag}.md"
-                    raw_p.write_text(json.dumps(d, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+                    raw_p.write_text(json.dumps(primary, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+                    if raw:  # SDKの辞書も残しておく(構造の確認用)
+                        (run_dir / "raw" / f"{tag}.sdk.json").write_text(
+                            json.dumps(d, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+                    row["note"] = note
                     md_p.write_text(m["markdown"], encoding="utf-8")
                     row.update({
                         "status": "ok", "pages": m["pages"], "tables": m["tables"],

@@ -1,7 +1,8 @@
-# 実測のサンプル文書と結果は、機密を含みうるため、リポジトリに入れない
-samples/
+# 配布するサンプル(measure/samples/)は、機密を含まないものだけを、ここ(設計用PC)で用意して git で配る。
+# 社内の実文書を使う場合は measure/samples_local/ に置く(git には入れない)。
+# 実測の結果(results)も、文書の内容を含みうるため入れない。
+measure/samples_local/
 results/
-measure/samples/
 measure/results/
 
 # 認証情報

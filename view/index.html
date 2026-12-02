@@ -62,12 +62,12 @@ del{color:var(--muted)}
 <div class="layout">
 <nav class="side">
 <h1>AIレディーデータ<br>前処理の設計・検討資料</h1>
-<div class="gen">生成: 2026-12-02 / 12資料</div>
+<div class="gen">生成: 2026-12-02 / 14資料</div>
 <div class="tools"><button id="openAll" type="button">すべて開く</button><button id="closeAll" type="button">閉じる</button><button id="toggleTheme" type="button">明暗</button></div>
-<ol><li><a href="#top">一覧</a></li><li><details><summary><a href="#doc-01" data-doc="doc-01">01 AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></summary><ol><li><a href="#d01-1-前提仮説">1. 前提(仮説)</a></li><li><a href="#d01-2-ユースケース">2. ユースケース</a></li><li><a href="#d01-3-要件機能ユースケース">3. 要件(機能×ユースケース)</a></li><li><a href="#d01-4-技術調査">4. 技術調査</a></li><li><a href="#d01-5-精度の測り方案">5. 精度の測り方(案)</a></li><li><a href="#d01-6-未確認事項と次の調査">6. 未確認事項と次の調査</a></li><li><a href="#d01-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-02" data-doc="doc-02">02 ユースケース詳細(第1版)</a></summary><ol><li><a href="#d02-0-登場人物">0. 登場人物</a></li><li><a href="#d02-1-ユースケース一覧役割別">1. ユースケース一覧(役割別)</a></li><li><a href="#d02-2-ユースケースから見える要件の増減">2. ユースケースから見える要件の増減</a></li><li><a href="#d02-3-技術候補の追加-Azure-AI-Content-Understanding">3. 技術候補の追加: Azure AI Content Understanding</a></li><li><a href="#d02-4-未確認要相談">4. 未確認・要相談</a></li><li><a href="#d02-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-03" data-doc="doc-03">03 文書の型 × 取り出したい形(第1版)</a></summary><ol><li><a href="#d03-1-考え方">1. 考え方</a></li><li><a href="#d03-15-進め方の方針確定">1.5 進め方の方針(確定)</a></li><li><a href="#d03-16-型の分布相談元からの感触">1.6 型の分布(相談元からの感触)</a></li><li><a href="#d03-2-文書の型">2. 文書の型</a></li><li><a href="#d03-3-型--出口--取り出したい形">3. 型 × 出口 → 取り出したい形</a></li><li><a href="#d03-4-見えてきた要件">4. 見えてきた要件</a></li><li><a href="#d03-5-難所の見立て実測前の仮説">5. 難所の見立て(実測前の仮説)</a></li><li><a href="#d03-6-未確認要相談">6. 未確認・要相談</a></li><li><a href="#d03-7-次の一歩">7. 次の一歩</a></li></ol></details></li><li><details><summary><a href="#doc-04" data-doc="doc-04">04 到達度の物差し(第1版)</a></summary><ol><li><a href="#d04-1-共通の段階">1. 共通の段階</a></li><li><a href="#d04-2-観点">2. 観点</a></li><li><a href="#d04-3-型別の物差し">3. 型別の物差し</a></li><li><a href="#d04-4-検証での使い方">4. 検証での使い方</a></li><li><a href="#d04-5-補足">5. 補足</a></li></ol></details></li><li><details><summary><a href="#doc-05" data-doc="doc-05">05 ストーリーと受け入れ条件(第1版)</a></summary><ol><li><a href="#d05-1-合意事項">1. 合意事項</a></li><li><a href="#d05-2-ストーリー">2. ストーリー</a></li><li><a href="#d05-3-受け入れ条件たたき台">3. 受け入れ条件(たたき台)</a></li><li><a href="#d05-4-第1リリースの合格ライン案">4. 第1リリースの合格ライン(案)</a></li><li><a href="#d05-5-未確認事項">5. 未確認事項</a></li></ol></details></li><li><details><summary><a href="#doc-06" data-doc="doc-06">06 技術調査: 全体像(第1版)</a></summary><ol><li><a href="#d06-1-技術の地図">1. 技術の地図</a></li><li><a href="#d06-2-商用クラウドサービス">2. 商用クラウドサービス</a></li><li><a href="#d06-3-OSSローカル実行">3. OSS・ローカル実行</a></li><li><a href="#d06-4-図地図図面">4. 図・地図・図面</a></li><li><a href="#d06-5-見えてきたこと">5. 見えてきたこと</a></li><li><a href="#d06-6-未確認次に調べること">6. 未確認・次に調べること</a></li><li><a href="#d06-7-確定した前提と候補の絞り込み2026-12-02-追記">7. 確定した前提と、候補の絞り込み(2026-12-02 追記)</a></li><li><a href="#d06-参考資料主なもの">参考資料(主なもの)</a></li></ol></details></li><li><details><summary><a href="#doc-07" data-doc="doc-07">07 実測計画(第1版)</a></summary><ol><li><a href="#d07-1-試す候補">1. 試す候補</a></li><li><a href="#d07-2-サンプル文書">2. サンプル文書</a></li><li><a href="#d07-3-観点と記録">3. 観点と記録</a></li><li><a href="#d07-4-進め方">4. 進め方</a></li><li><a href="#d07-45-Content-Understanding-の試し方公式仕様の確認結果を反映">4.5 Content Understanding の試し方(公式仕様の確認結果を反映)</a></li><li><a href="#d07-5-判断の目安">5. 判断の目安</a></li><li><a href="#d07-6-確認が必要なこと実測の前に">6. 確認が必要なこと(実測の前に)</a></li></ol></details></li><li><details><summary><a href="#doc-08" data-doc="doc-08">08 出力スキーマ案(第1版)</a></summary><ol><li><a href="#d08-1-設計方針">1. 設計方針</a></li><li><a href="#d08-2-全体像">2. 全体像</a></li><li><a href="#d08-3-共通項目">3. 共通項目</a></li><li><a href="#d08-4-blocks中間ストア">4. blocks(中間ストア)</a></li><li><a href="#d08-5-RAG向け-chunks">5. RAG向け: chunks</a></li><li><a href="#d08-6-DB向け-records骨格">6. DB向け: records(骨格)</a></li><li><a href="#d08-7-エージェント向け-view骨格">7. エージェント向け: view(骨格)</a></li><li><a href="#d08-8-図地図図面の予約欄">8. 図・地図・図面の予約欄</a></li><li><a href="#d08-9-未決事項要確認">9. 未決事項・要確認</a></li></ol></details></li><li><details><summary><a href="#doc-09" data-doc="doc-09">09 実測記録シート</a></summary><ol><li><a href="#d09-0-凡例">0. 凡例</a></li><li><a href="#d09-1-サンプル一覧">1. サンプル一覧</a></li><li><a href="#d09-2-結果サンプル候補ごとに1行">2. 結果(サンプル×候補ごとに1行)</a></li><li><a href="#d09-3-失敗ログ気づいた失敗を1件ずつ">3. 失敗ログ(気づいた失敗を1件ずつ)</a></li><li><a href="#d09-4-型ごとの総括一周ごとに更新">4. 型ごとの総括(一周ごとに更新)</a></li><li><a href="#d09-5-物差し04で合わなかった点">5. 物差し(04)で合わなかった点</a></li><li><a href="#d09-6-運用面の気づき">6. 運用面の気づき</a></li><li><a href="#d09-7-持ち帰るものチェック">7. 持ち帰るもの(チェック)</a></li><li><a href="#d09-8-公式仕様で未確認だった項目の確認欄1011-より">8. 公式仕様で未確認だった項目の確認欄(10・11 より)</a></li></ol></details></li><li><details><summary><a href="#doc-10" data-doc="doc-10">10 Azure AI Content Understanding 公式仕様メモ(文書機能)</a></summary><ol><li><a href="#d10-1-アナライザの違いRAG向けの前処理で関係するもの">1. アナライザの違い(RAG向けの前処理で関係するもの)</a></li><li><a href="#d10-2-入力と制限">2. 入力と制限</a></li><li><a href="#d10-3-日本語リージョンデータ">3. 日本語・リージョン・データ</a></li><li><a href="#d10-4-提供状態GA--プレビュー">4. 提供状態(GA / プレビュー)</a></li><li><a href="#d10-5-図地図図面">5. 図・地図・図面</a></li><li><a href="#d10-6-表">6. 表</a></li><li><a href="#d10-7-料金の仕組み">7. 料金の仕組み</a></li><li><a href="#d10-8-Document-Intelligence-との使い分け公式の説明">8. Document Intelligence との使い分け(公式の説明)</a></li><li><a href="#d10-9-実測計画07への影響">9. 実測計画(07)への影響</a></li><li><a href="#d10-10-未確認次に読むもの">10. 未確認(次に読むもの)</a></li><li><a href="#d10-読んだページ">読んだページ</a></li></ol></details></li><li><details><summary><a href="#doc-11" data-doc="doc-11">11 Content Understanding: アナライザカタログと組み方(第1版)</a></summary><ol><li><a href="#d11-1-アナライザカタログユニークID-92件">1. アナライザカタログ(ユニークID 92件)</a></li><li><a href="#d11-2-どれを使うか仮の割り当て実測で確定">2. どれを使うか(仮の割り当て・実測で確定)</a></li><li><a href="#d11-3-組み方全体像">3. 組み方(全体像)</a></li><li><a href="#d11-4-SDKでの呼び出し方Python">4. SDKでの呼び出し方(Python)</a></li><li><a href="#d11-5-結果の構造と出力スキーマ08への対応">5. 結果の構造と、出力スキーマ(08)への対応</a></li><li><a href="#d11-6-未確認実測で確認すること">6. 未確認・実測で確認すること</a></li><li><a href="#d11-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-12" data-doc="doc-12">12 実測手順(社内端末で実施)</a></summary><ol><li><a href="#d12-0-全体の流れ">0. 全体の流れ</a></li><li><a href="#d12-1-準備最初の1回">1. 準備(最初の1回)</a></li><li><a href="#d12-2-サンプルの置き方">2. サンプルの置き方</a></li><li><a href="#d12-3-実行">3. 実行</a></li><li><a href="#d12-4-結果の見方とL0L3-の付け方">4. 結果の見方と、L0〜L3 の付け方</a></li><li><a href="#d12-5-後始末とリポジトリへの反映">5. 後始末とリポジトリへの反映</a></li><li><a href="#d12-6-トラブルシュート公式ドキュメントに記載のあったもの">6. トラブルシュート(公式ドキュメントに記載のあったもの)</a></li><li><a href="#d12-7-後で拡張するもの今回は未実装">7. 後で拡張するもの(今回は未実装)</a></li></ol></details></li></ol>
+<ol><li><a href="#top">一覧</a></li><li><details><summary><a href="#doc-01" data-doc="doc-01">01 AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></summary><ol><li><a href="#d01-1-前提仮説">1. 前提(仮説)</a></li><li><a href="#d01-2-ユースケース">2. ユースケース</a></li><li><a href="#d01-3-要件機能ユースケース">3. 要件(機能×ユースケース)</a></li><li><a href="#d01-4-技術調査">4. 技術調査</a></li><li><a href="#d01-5-精度の測り方案">5. 精度の測り方(案)</a></li><li><a href="#d01-6-未確認事項と次の調査">6. 未確認事項と次の調査</a></li><li><a href="#d01-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-02" data-doc="doc-02">02 ユースケース詳細(第1版)</a></summary><ol><li><a href="#d02-0-登場人物">0. 登場人物</a></li><li><a href="#d02-1-ユースケース一覧役割別">1. ユースケース一覧(役割別)</a></li><li><a href="#d02-2-ユースケースから見える要件の増減">2. ユースケースから見える要件の増減</a></li><li><a href="#d02-3-技術候補の追加-Azure-AI-Content-Understanding">3. 技術候補の追加: Azure AI Content Understanding</a></li><li><a href="#d02-4-未確認要相談">4. 未確認・要相談</a></li><li><a href="#d02-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-03" data-doc="doc-03">03 文書の型 × 取り出したい形(第1版)</a></summary><ol><li><a href="#d03-1-考え方">1. 考え方</a></li><li><a href="#d03-15-進め方の方針確定">1.5 進め方の方針(確定)</a></li><li><a href="#d03-16-型の分布相談元からの感触">1.6 型の分布(相談元からの感触)</a></li><li><a href="#d03-2-文書の型">2. 文書の型</a></li><li><a href="#d03-3-型--出口--取り出したい形">3. 型 × 出口 → 取り出したい形</a></li><li><a href="#d03-4-見えてきた要件">4. 見えてきた要件</a></li><li><a href="#d03-5-難所の見立て実測前の仮説">5. 難所の見立て(実測前の仮説)</a></li><li><a href="#d03-6-未確認要相談">6. 未確認・要相談</a></li><li><a href="#d03-7-次の一歩">7. 次の一歩</a></li></ol></details></li><li><details><summary><a href="#doc-04" data-doc="doc-04">04 到達度の物差し(第1版)</a></summary><ol><li><a href="#d04-1-共通の段階">1. 共通の段階</a></li><li><a href="#d04-2-観点">2. 観点</a></li><li><a href="#d04-3-型別の物差し">3. 型別の物差し</a></li><li><a href="#d04-4-検証での使い方">4. 検証での使い方</a></li><li><a href="#d04-5-補足">5. 補足</a></li></ol></details></li><li><details><summary><a href="#doc-05" data-doc="doc-05">05 ストーリーと受け入れ条件(第1版)</a></summary><ol><li><a href="#d05-1-合意事項">1. 合意事項</a></li><li><a href="#d05-2-ストーリー">2. ストーリー</a></li><li><a href="#d05-3-受け入れ条件たたき台">3. 受け入れ条件(たたき台)</a></li><li><a href="#d05-4-第1リリースの合格ライン案">4. 第1リリースの合格ライン(案)</a></li><li><a href="#d05-5-未確認事項">5. 未確認事項</a></li></ol></details></li><li><details><summary><a href="#doc-06" data-doc="doc-06">06 技術調査: 全体像(第1版)</a></summary><ol><li><a href="#d06-1-技術の地図">1. 技術の地図</a></li><li><a href="#d06-2-商用クラウドサービス">2. 商用クラウドサービス</a></li><li><a href="#d06-3-OSSローカル実行">3. OSS・ローカル実行</a></li><li><a href="#d06-4-図地図図面">4. 図・地図・図面</a></li><li><a href="#d06-5-見えてきたこと">5. 見えてきたこと</a></li><li><a href="#d06-6-未確認次に調べること">6. 未確認・次に調べること</a></li><li><a href="#d06-7-確定した前提と候補の絞り込み2026-12-02-追記">7. 確定した前提と、候補の絞り込み(2026-12-02 追記)</a></li><li><a href="#d06-参考資料主なもの">参考資料(主なもの)</a></li></ol></details></li><li><details><summary><a href="#doc-07" data-doc="doc-07">07 実測計画(第1版)</a></summary><ol><li><a href="#d07-1-試す候補">1. 試す候補</a></li><li><a href="#d07-2-サンプル文書">2. サンプル文書</a></li><li><a href="#d07-3-観点と記録">3. 観点と記録</a></li><li><a href="#d07-4-進め方">4. 進め方</a></li><li><a href="#d07-45-Content-Understanding-の試し方公式仕様の確認結果を反映">4.5 Content Understanding の試し方(公式仕様の確認結果を反映)</a></li><li><a href="#d07-5-判断の目安">5. 判断の目安</a></li><li><a href="#d07-6-確認が必要なこと実測の前に">6. 確認が必要なこと(実測の前に)</a></li></ol></details></li><li><details><summary><a href="#doc-08" data-doc="doc-08">08 出力スキーマ案(第1版)</a></summary><ol><li><a href="#d08-1-設計方針">1. 設計方針</a></li><li><a href="#d08-2-全体像">2. 全体像</a></li><li><a href="#d08-3-共通項目">3. 共通項目</a></li><li><a href="#d08-4-blocks中間ストア">4. blocks(中間ストア)</a></li><li><a href="#d08-5-RAG向け-chunks">5. RAG向け: chunks</a></li><li><a href="#d08-6-DB向け-records骨格">6. DB向け: records(骨格)</a></li><li><a href="#d08-7-エージェント向け-view骨格">7. エージェント向け: view(骨格)</a></li><li><a href="#d08-8-図地図図面の予約欄">8. 図・地図・図面の予約欄</a></li><li><a href="#d08-9-未決事項要確認">9. 未決事項・要確認</a></li></ol></details></li><li><details><summary><a href="#doc-09" data-doc="doc-09">09 実測記録シート</a></summary><ol><li><a href="#d09-0-凡例">0. 凡例</a></li><li><a href="#d09-1-サンプル一覧">1. サンプル一覧</a></li><li><a href="#d09-2-結果サンプル候補ごとに1行">2. 結果(サンプル×候補ごとに1行)</a></li><li><a href="#d09-3-失敗ログ気づいた失敗を1件ずつ">3. 失敗ログ(気づいた失敗を1件ずつ)</a></li><li><a href="#d09-4-型ごとの総括一周ごとに更新">4. 型ごとの総括(一周ごとに更新)</a></li><li><a href="#d09-5-物差し04で合わなかった点">5. 物差し(04)で合わなかった点</a></li><li><a href="#d09-6-運用面の気づき">6. 運用面の気づき</a></li><li><a href="#d09-7-持ち帰るものチェック">7. 持ち帰るもの(チェック)</a></li><li><a href="#d09-8-公式仕様で未確認だった項目の確認欄1011-より">8. 公式仕様で未確認だった項目の確認欄(10・11 より)</a></li></ol></details></li><li><details><summary><a href="#doc-10" data-doc="doc-10">10 Azure AI Content Understanding 公式仕様メモ(文書機能)</a></summary><ol><li><a href="#d10-1-アナライザの違いRAG向けの前処理で関係するもの">1. アナライザの違い(RAG向けの前処理で関係するもの)</a></li><li><a href="#d10-2-入力と制限">2. 入力と制限</a></li><li><a href="#d10-3-日本語リージョンデータ">3. 日本語・リージョン・データ</a></li><li><a href="#d10-4-提供状態GA--プレビュー">4. 提供状態(GA / プレビュー)</a></li><li><a href="#d10-5-図地図図面">5. 図・地図・図面</a></li><li><a href="#d10-6-表">6. 表</a></li><li><a href="#d10-7-料金の仕組み">7. 料金の仕組み</a></li><li><a href="#d10-8-Document-Intelligence-との使い分け公式の説明">8. Document Intelligence との使い分け(公式の説明)</a></li><li><a href="#d10-9-実測計画07への影響">9. 実測計画(07)への影響</a></li><li><a href="#d10-10-未確認次に読むもの">10. 未確認(次に読むもの)</a></li><li><a href="#d10-読んだページ">読んだページ</a></li></ol></details></li><li><details><summary><a href="#doc-11" data-doc="doc-11">11 Content Understanding: アナライザカタログと組み方(第1版)</a></summary><ol><li><a href="#d11-1-アナライザカタログユニークID-92件">1. アナライザカタログ(ユニークID 92件)</a></li><li><a href="#d11-2-どれを使うか仮の割り当て実測で確定">2. どれを使うか(仮の割り当て・実測で確定)</a></li><li><a href="#d11-3-組み方全体像">3. 組み方(全体像)</a></li><li><a href="#d11-4-SDKでの呼び出し方Python">4. SDKでの呼び出し方(Python)</a></li><li><a href="#d11-5-結果の構造と出力スキーマ08への対応">5. 結果の構造と、出力スキーマ(08)への対応</a></li><li><a href="#d11-6-未確認実測で確認すること">6. 未確認・実測で確認すること</a></li><li><a href="#d11-参考資料">参考資料</a></li></ol></details></li><li><details><summary><a href="#doc-12" data-doc="doc-12">12 実測手順(社内端末で実施)</a></summary><ol><li><a href="#d12-0-全体の流れ">0. 全体の流れ</a></li><li><a href="#d12-1-準備最初の1回">1. 準備(最初の1回)</a></li><li><a href="#d12-2-サンプルの置き方">2. サンプルの置き方</a></li><li><a href="#d12-3-実行">3. 実行</a></li><li><a href="#d12-4-結果の見方とL0L3-の付け方">4. 結果の見方と、L0〜L3 の付け方</a></li><li><a href="#d12-5-後始末とリポジトリへの反映">5. 後始末とリポジトリへの反映</a></li><li><a href="#d12-6-トラブルシュート公式ドキュメントに記載のあったもの">6. トラブルシュート(公式ドキュメントに記載のあったもの)</a></li><li><a href="#d12-7-後で拡張するもの今回は未実装">7. 後で拡張するもの(今回は未実装)</a></li></ol></details></li><li><details><summary><a href="#doc-13" data-doc="doc-13">13 実測前の追加調査結果</a></summary><ol><li><a href="#d13-1-結論先に">1. 結論(先に)</a></li><li><a href="#d13-2-Content-Understanding-SDKの正確な情報">2. Content Understanding: SDKの正確な情報</a></li><li><a href="#d13-3-Content-Understanding-前提設定とデータの扱い">3. Content Understanding: 前提設定とデータの扱い</a></li><li><a href="#d13-4-Azure-Document-IntelligenceLayout">4. Azure Document Intelligence(Layout)</a></li><li><a href="#d13-5-OSSDoclingNDLOCR-Lite-導入とオフライン運用">5. OSS(Docling・NDLOCR-Lite): 導入とオフライン運用</a></li><li><a href="#d13-6-実測前に決めること確認すること">6. 実測前に決めること・確認すること</a></li><li><a href="#d13-7-読んだ主な出典">7. 読んだ主な出典</a></li></ol></details></li><li><details><summary><a href="#doc-14" data-doc="doc-14">14 OSS試行メモ: NDLOCR-Lite(設計用PCで実行)</a></summary><ol><li><a href="#d14-1-結論">1. 結論</a></li><li><a href="#d14-2-試した結果">2. 試した結果</a></li><li><a href="#d14-3-出力の構造コードの前提に使う">3. 出力の構造(コードの前提に使う)</a></li><li><a href="#d14-4-出力スキーマ08への対応づけNDLOCR-Lite">4. 出力スキーマ(08)への対応づけ(NDLOCR-Lite)</a></li><li><a href="#d14-5-実測計画への影響">5. 実測計画への影響</a></li><li><a href="#d14-6-配布サンプルへの追加について未決">6. 配布サンプルへの追加について(未決)</a></li><li><a href="#d14-7-未了次にやること">7. 未了・次にやること</a></li></ol></details></li></ol>
 </nav>
 <main><div class="wrap">
-<section class="doc" id="top"><h1>設計・検討資料(一覧)</h1><p class="note">リポジトリの Markdown(NN_*.md)を1ページにまとめたものです。元は Markdown で、このHTMLは自動生成です。内容を直すときは Markdown を直して、<code>python tools/build_html.py</code> で作り直してください。</p><div class="tw index"><table><thead><tr><th>No.</th><th>資料</th><th>内容</th></tr></thead><tbody><tr><td><a href="#doc-01">01</a></td><td><a href="#doc-01">AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></td><td>要件・ユースケースの初期整理と、技術調査の初版</td></tr><tr><td><a href="#doc-02">02</a></td><td><a href="#doc-02">ユースケース詳細(第1版)</a></td><td>役割別のユースケース(参考)</td></tr><tr><td><a href="#doc-03">03</a></td><td><a href="#doc-03">文書の型 × 取り出したい形(第1版)</a></td><td>文書の型(T1〜T7)と、型ごとに取り出したい形</td></tr><tr><td><a href="#doc-04">04</a></td><td><a href="#doc-04">到達度の物差し(第1版)</a></td><td>到達度の物差し(L0〜L3)。検証で「どこまで届いたか」を言うための基準</td></tr><tr><td><a href="#doc-05">05</a></td><td><a href="#doc-05">ストーリーと受け入れ条件(第1版)</a></td><td>ストーリー(I want / so that)と受け入れ条件、第1リリースの合格ライン案</td></tr><tr><td><a href="#doc-06">06</a></td><td><a href="#doc-06">技術調査: 全体像(第1版)</a></td><td>技術調査の全体像(商用・OSS・図/地図/図面)と、候補の絞り込み</td></tr><tr><td><a href="#doc-07">07</a></td><td><a href="#doc-07">実測計画(第1版)</a></td><td>実測計画(候補、サンプル、進め方、判断の目安)</td></tr><tr><td><a href="#doc-08">08</a></td><td><a href="#doc-08">出力スキーマ案(第1版)</a></td><td>出力スキーマ案(blocks / chunks / 権限欄 / 追跡)</td></tr><tr><td><a href="#doc-09">09</a></td><td><a href="#doc-09">実測記録シート</a></td><td>実測の記録シート(結果表、失敗ログ、確認欄)</td></tr><tr><td><a href="#doc-10">10</a></td><td><a href="#doc-10">Azure AI Content Understanding 公式仕様メモ(文書機能)</a></td><td>Content Understanding の公式仕様メモ(制限、言語、料金、提供状態)</td></tr><tr><td><a href="#doc-11">11</a></td><td><a href="#doc-11">Content Understanding: アナライザカタログと組み方(第1版)</a></td><td>アナライザカタログ(92件)と、SDKでの組み方</td></tr><tr><td><a href="#doc-12">12</a></td><td><a href="#doc-12">実測手順(社内端末で実施)</a></td><td>実測手順(社内端末で実施)</td></tr></tbody></table></div></section>
+<section class="doc" id="top"><h1>設計・検討資料(一覧)</h1><p class="note">リポジトリの Markdown(NN_*.md)を1ページにまとめたものです。元は Markdown で、このHTMLは自動生成です。内容を直すときは Markdown を直して、<code>python tools/build_html.py</code> で作り直してください。</p><div class="tw index"><table><thead><tr><th>No.</th><th>資料</th><th>内容</th></tr></thead><tbody><tr><td><a href="#doc-01">01</a></td><td><a href="#doc-01">AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</a></td><td>要件・ユースケースの初期整理と、技術調査の初版</td></tr><tr><td><a href="#doc-02">02</a></td><td><a href="#doc-02">ユースケース詳細(第1版)</a></td><td>役割別のユースケース(参考)</td></tr><tr><td><a href="#doc-03">03</a></td><td><a href="#doc-03">文書の型 × 取り出したい形(第1版)</a></td><td>文書の型(T1〜T7)と、型ごとに取り出したい形</td></tr><tr><td><a href="#doc-04">04</a></td><td><a href="#doc-04">到達度の物差し(第1版)</a></td><td>到達度の物差し(L0〜L3)。検証で「どこまで届いたか」を言うための基準</td></tr><tr><td><a href="#doc-05">05</a></td><td><a href="#doc-05">ストーリーと受け入れ条件(第1版)</a></td><td>ストーリー(I want / so that)と受け入れ条件、第1リリースの合格ライン案</td></tr><tr><td><a href="#doc-06">06</a></td><td><a href="#doc-06">技術調査: 全体像(第1版)</a></td><td>技術調査の全体像(商用・OSS・図/地図/図面)と、候補の絞り込み</td></tr><tr><td><a href="#doc-07">07</a></td><td><a href="#doc-07">実測計画(第1版)</a></td><td>実測計画(候補、サンプル、進め方、判断の目安)</td></tr><tr><td><a href="#doc-08">08</a></td><td><a href="#doc-08">出力スキーマ案(第1版)</a></td><td>出力スキーマ案(blocks / chunks / 権限欄 / 追跡)</td></tr><tr><td><a href="#doc-09">09</a></td><td><a href="#doc-09">実測記録シート</a></td><td>実測の記録シート(結果表、失敗ログ、確認欄)</td></tr><tr><td><a href="#doc-10">10</a></td><td><a href="#doc-10">Azure AI Content Understanding 公式仕様メモ(文書機能)</a></td><td>Content Understanding の公式仕様メモ(制限、言語、料金、提供状態)</td></tr><tr><td><a href="#doc-11">11</a></td><td><a href="#doc-11">Content Understanding: アナライザカタログと組み方(第1版)</a></td><td>アナライザカタログ(92件)と、SDKでの組み方</td></tr><tr><td><a href="#doc-12">12</a></td><td><a href="#doc-12">実測手順(社内端末で実施)</a></td><td>実測手順(社内端末で実施)</td></tr><tr><td><a href="#doc-13">13</a></td><td><a href="#doc-13">実測前の追加調査結果</a></td><td>実測前の追加調査結果(SDKの食い違い、データの扱い、Document Intelligence、OSSのオフライン運用)</td></tr><tr><td><a href="#doc-14">14</a></td><td><a href="#doc-14">OSS試行メモ: NDLOCR-Lite(設計用PCで実行)</a></td><td>OSS試行メモ(NDLOCR-Lite を設計用PCで実行した結果。縦書き・表・PDF)</td></tr></tbody></table></div></section>
 <section class="doc" id="doc-01"><span class="docno">01_ 要件とユースケース×技術調査.md</span><h1 id="d01-AIレディーデータ-前処理基盤-要件ユースケース整理--技術調査第1版">AIレディーデータ 前処理基盤: 要件・ユースケース整理 × 技術調査(第1版)</h1>
 <p>作成日: 2026-12-02 / 状態: たたき台(実データ未確認の仮説ベース)</p>
 <h2 id="d01-1-前提仮説">1. 前提(仮説)</h2>
@@ -2034,7 +2034,7 @@ del{color:var(--muted)}
 </tbody>
 </table></div>
 <h2 id="d07-2-サンプル文書">2. サンプル文書</h2>
-<p>出所はデジタル部の文書から選ぶ想定。<strong>型ごとに数件</strong>から始める(まず小さく回す)。</p>
+<p><strong>必要なサンプルは、設計用PCで用意して git で配る</strong>(<code>measure/samples/</code>。機密を含まないダミー文書や、利用条件が許す公開文書)。社内の実文書は、必要なときだけ <code>measure/samples_local/</code>(git 管理外)に置く。<strong>型ごとに数件</strong>から始める(まず小さく回す)。</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -3872,24 +3872,30 @@ az login                                   # Entra ID(推奨。キー不要)
 <li>実測が終わったら、環境変数を消す(PowerShell を閉じる、または <code>Remove-Item Env:CONTENTUNDERSTANDING_KEY</code>)。</li>
 </ul>
 <h2 id="d12-2-サンプルの置き方">2. サンプルの置き方</h2>
-<p><code>measure/samples/</code>(Git管理外。<code>.gitignore</code> 済み)に、<strong>型ごとのサブフォルダ</strong>を作って置く。</p>
+<h3 id="d12-21-配布サンプルmeasuresamplesgit-で配られる">2.1 配布サンプル(<code>measure/samples/</code>。<strong>git で配られる</strong>)</h3>
+<p>必要なサンプルは、<strong>設計用PCで用意して、git で配る</strong>(社内端末では <code>git pull</code> するだけ)。型ごとのサブフォルダに入っている。</p>
 <pre><code>measure/samples/
-├─ T2/   S01_規程.pdf   S02_要件定義書.docx
-├─ T3/   S03_項目定義書.xlsx
-├─ T4/   S04_構成図.pdf
-├─ T1/   S05_請求書.pdf
-├─ JP/   S06_縦書き.pdf   S06b_スキャン.pdf      ← 日本語の弱点
-├─ LONG/ S08_長い文書.pdf                          ← 6ページ以上
-└─ T5/   S07_地図.pdf
+├─ T2/   D01_規程.pdf   D02_規程_スキャン.png   D04_要件.docx
+├─ T3/   D03_項目定義.docx
+└─ …(型ごとのサブフォルダ。増えていく)
 </code></pre>
 <ul>
-<li>ファイル名は <code>S番号_内容</code> にする(<code>09</code> の ID と揃える)。<strong>機密に注意</strong>し、必要なら内容のわかる名前を避けて ID のみにする。</li>
-<li><strong>元の形式のまま</strong>置く(変換してから渡さない)。</li>
-<li>機密区分の高い文書は使わない(結果は CU 側に最大24時間残る。<code>10</code> 参照)。</li>
+<li><strong>機密を含まないものだけ</strong>を入れる(ダミーとして作った文書、利用条件が許す公開文書)。配布するファイルは、設計用PC側で内容と権利を確認してから置く。</li>
 <li>フォルダ名が、結果の「型」欄に記録される。</li>
+<li>配布サンプルの内容と出所は、<code>measure/samples/README.md</code> に書く。</li>
 </ul>
+<h3 id="d12-22-社内の実文書を使う場合measuresamples_localgit-に入れない">2.2 社内の実文書を使う場合(<code>measure/samples_local/</code>。<strong>git に入れない</strong>)</h3>
+<p>配布サンプルで足りない場合のみ、社内端末で <code>measure/samples_local/</code> を作り、同じ形(型ごとのサブフォルダ)で置く。<code>--samples measure/samples_local</code> で指定する。
+- ここは <code>.gitignore</code> 済み。ファイル名は <code>S番号_内容</code>(<code>09</code> の ID と揃える)にし、機密に注意する。
+- <strong>元の形式のまま</strong>置く(変換してから渡さない)。
+- 機密区分の高い文書は使わない(結果は CU 側に最大24時間残る。<code>10</code> 参照)。</p>
 <h2 id="d12-3-実行">3. 実行</h2>
 <p>作業ディレクトリは、リポジトリの直下。</p>
+<h3 id="d12-30-SDKの引数を確認する接続不要最初に1回">3.0 SDKの引数を確認する(接続不要・最初に1回)</h3>
+<pre><code class="language-powershell">python measure/run_cu.py --check
+</code></pre>
+<p>SDKの版と、<code>begin_analyze_binary</code> / <code>begin_analyze</code> / <code>delete_result</code> の引数(シグネチャ)が表示される。<strong>ソースとサンプルで食い違いがあった</strong>(<code>13</code> 参照)ため、出力を控えておく(機密ではない)。</p>
+<p>計測コードは、<code>string_encoding</code> や <code>content_type</code> が要る場合に備え、引数を変えて順に試す。どの形で通ったかは、実行ログに出る。</p>
 <h3 id="d12-31-動作確認必ず最初に1件だけ">3.1 動作確認(必ず最初に1件だけ)</h3>
 <pre><code class="language-powershell">python measure/run_cu.py --samples measure/samples --analyzers layout --only S01 --out measure/results
 </code></pre>
@@ -3910,7 +3916,8 @@ python measure/to_md.py measure/results/&lt;日時&gt;/summary.csv
 <p>計測コードは、公式ドキュメントから推測した構造(<code>contents[].markdown</code>、<code>usage</code>、<code>tables</code>、<code>figures</code>、<code>paragraphs</code> など)を、<strong>防御的に探す形</strong>で書いてある。実サービスの結果で、次を確認する。</p>
 <ul>
 <li class="task"><input type="checkbox" disabled> <code>raw/*.json</code> に <strong><code>contents</code></strong> があり、<strong><code>markdown</code></strong> が入っている</li>
-<li class="task"><input type="checkbox" disabled> <strong><code>usage</code></strong> が JSON のどこにあるか。<code>summary.csv</code> の <code>usage_json</code> が空なら、JSON 内の場所を探し、<code>measure/run_cu.py</code> の <code>extract_metrics</code> を直す</li>
+<li class="task"><input type="checkbox" disabled> <strong><code>usage</code></strong> が JSON のどこにあるか。<strong><code>poller.result()</code> の戻り値(<code>AnalysisResult</code>)には <code>usage</code> が含まれない</strong>ため、コードは最終応答の生JSONも保存している(<code>raw/*.json</code>。SDKの辞書は <code>raw/*.sdk.json</code>)。<code>summary.csv</code> の <code>note</code> に「最終応答にusageなし」と出る場合は、別の方法(操作状態の取得など)が必要。その場合は教えてください</li>
+<li class="task"><input type="checkbox" disabled> 待ち時間: 既定のポーリング間隔は30秒だが、コードは2秒に上書きしている(<code>--poll-interval</code>)。上書きが効いているかを、数秒で終わる処理の <code>elapsed_sec</code> で確認する</li>
 <li class="task"><input type="checkbox" disabled> 表・図・段落の項目名(<code>tables</code> / <code>figures</code> / <code>paragraphs</code>)。件数が 0 のまま、JSON 内に表や図がある場合は、項目名が違う</li>
 <li class="task"><input type="checkbox" disabled> <code>begin_analyze_binary</code> の引数名(<code>analyzer_id</code>、<code>binary_input</code>)でエラーが出ないか。出る場合は、エラーメッセージのとおりに直す</li>
 </ul>
@@ -4000,11 +4007,11 @@ python measure/run_cu.py --samples measure/samples/T1 --analyzers @my-analyzer -
 <ul>
 <li class="task"><input type="checkbox" disabled> CU 側に残る結果を削除する(最大24時間で消えるが、機密性の高い文書を使った場合は早めに削除。SDKの <code>delete_result*</code> で削除できる。メソッド名は要確認)</li>
 <li class="task"><input type="checkbox" disabled> 環境変数(エンドポイント、キー)を消す</li>
-<li class="task"><input type="checkbox" disabled> <code>measure/samples/</code>、<code>measure/results/</code> は <strong>Git に入れない</strong>(<code>.gitignore</code> 済み。<code>git status</code> で出てこないことを確認)</li>
+<li class="task"><input type="checkbox" disabled> <code>measure/samples_local/</code>、<code>measure/results/</code> は <strong>Git に入れない</strong>(<code>.gitignore</code> 済み。<code>git status</code> で出てこないことを確認)。配布サンプル(<code>measure/samples/</code>)は、社内端末では変更しない</li>
 <li class="task"><input type="checkbox" disabled> <code>09</code> の記録(機密を含まない形)を push する</li>
 <li class="task"><input type="checkbox" disabled> コード(<code>measure/*.py</code>)を直した場合は、その変更も push する</li>
 </ul>
-<pre><code class="language-powershell">git status          # samples / results が出ていないこと
+<pre><code class="language-powershell">git status          # samples_local / results が出ていないこと
 git add 09_実測記録シート.md measure/
 git commit -m &quot;実測結果の記録とコードの修正&quot;
 git push
@@ -4050,7 +4057,529 @@ git push
 <li>正解との自動比較(文字一致率、表の一致率)。精度を数値で見る場合に追加する</li>
 <li>結果から <code>08</code> の出力スキーマ(blocks / chunks)への変換(アダプタ)の試作</li>
 <li>非同期クライアントを使った並列実行(件数が増えたとき)</li>
-</ul></section>
+</ul></section><section class="doc" id="doc-13"><span class="docno">13_ 実測前の追加調査結果.md</span><h1 id="d13-実測前の追加調査結果">実測前の追加調査結果</h1>
+<p>調査日: 2026-12-02 / 目的: 社内端末での実測(1回限りになりがち)が、前提の食い違いで無駄にならないようにする。
+根拠: SDKのソース・サンプル(GitHub)、Microsoft Learn、Docling・NDLOCR-Lite の公式ページ。<strong>実行して確かめたものではない</strong>。要約由来で原文未確認の箇所は、そのつど明記している。</p>
+<h2 id="d13-1-結論先に">1. 結論(先に)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>わかったこと</th>
+<th>影響・対応</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>SDKのソースとサンプルが食い違う</strong>。実装では <code>begin_analyze_binary</code> に <code>string_encoding</code>(必須のキーワード引数)があるが、サンプルは渡していない。<code>content_type</code> も実装では必須の可能性</td>
+<td>計測コードは、引数を変えて順に試す形に修正済み。<code>--check</code> で実際のシグネチャを最初に確認する</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong><code>usage</code>(利用量)は、<code>poller.result()</code> の戻り値(<code>AnalysisResult</code>)に含まれない</strong></td>
+<td>最終応答の生JSONを <code>cls</code> で捕まえる形に修正済み。最終応答に <code>usage</code> が入っているかは<strong>実測で初めてわかる</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>ポーリングの既定間隔は30秒</strong></td>
+<td>待ち時間の計測が最大30秒の誤差になる。<code>polling_interval</code> を2秒に上書きする形に修正済み</td>
+</tr>
+<tr>
+<td>4</td>
+<td>結果の削除は <code>delete_result(operation_id=...)</code>、<code>operation_id</code> は <code>poller.operation_id</code></td>
+<td><code>--delete-after</code> で削除できるようにした(機密性の高い文書を使う場合)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong><code>prebuilt-read</code> / <code>layout</code> / <code>digitalParse</code> は、生成モデルのデプロイが不要</strong>と明記。<code>documentSearch</code> や <code>invoice</code> は、モデルと既定値の設定が要る見込み</td>
+<td>最初は <code>layout</code> だけで動作確認できる。<code>documentSearch</code> は設定後</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong><code>documentSearch</code> がGA(<code>2025-11-01</code>)で使えるか、日本東部で生成モデルが使えるかは、記載なし</strong></td>
+<td>実測で確認する。使えなければ、<code>layout</code>+自前のチャンク化に倒す(設計は両対応)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Document Intelligence の Layout は、<strong>日本語(印刷・手書き)に公式対応</strong>。縦書きは記載なし</td>
+<td>比較候補として妥当。縦書きは実測で確認</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Docling と NDLOCR-Lite は、モデルを初回に外部から自動取得する</strong>。閉域では事前取得が必要</td>
+<td>社内端末で使うには、モデルの持ち込み手順が要る(5章)</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>NDLOCR-Lite は画像のみ入力(PDFは記載なし)</strong></td>
+<td>PDFは事前に画像化が必要</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d13-2-Content-Understanding-SDKの正確な情報">2. Content Understanding: SDKの正確な情報</h2>
+<h3 id="d13-21-呼び出しソースとサンプルの食い違いあり">2.1 呼び出し(ソースとサンプルの食い違いあり)</h3>
+<pre><code class="language-python"># 実装のシグネチャ(_operations.py)
+def begin_analyze_binary(self, analyzer_id: str, binary_input: bytes, *,
+    string_encoding: str,              # 実装では必須。サンプルは渡していない
+    content_range=None, processing_location=None, allow_input_truncation=None, **kwargs)
+# サンプル(sample_analyze_binary.py)
+poller = client.begin_analyze_binary(analyzer_id=&quot;prebuilt-documentSearch&quot;, binary_input=file_bytes)
+</code></pre>
+<ul>
+<li>docstring: <code>string_encoding</code> の既定は <code>codePoint</code>。</li>
+<li><code>content_type</code> は引数ではなく <code>kwargs</code> から取り出す実装(既定なし)。</li>
+<li>どちらが実行時の正解かは、読んだ範囲では決められない。<strong>実環境で <code>--check</code> を実行して確認</strong>する(<code>python measure/run_cu.py --check</code>)。</li>
+<li><code>begin_analyze</code>: <code>inputs=[AnalysisInput(url=...)]</code> が必須。<code>AnalysisInput</code> の属性は <code>url</code> / <code>data</code>(バイト列、base64不可、urlと排他)/ <code>name</code> / <code>mime_type</code> / <code>content_range</code>。</li>
+<li><code>content_range</code> の書式(ページは1始まり): <code>"3-"</code>、<code>"1-3,5,9-"</code>。</li>
+</ul>
+<h3 id="d13-22-結果の構造_modelspy">2.2 結果の構造(<code>_models.py</code>)</h3>
+<ul>
+<li><code>AnalysisResult</code>: <code>analyzer_id</code>、<code>api_version</code>、<code>created_at</code>、<code>warnings</code>、<code>infos</code>、<code>string_encoding</code>、<code>contents</code>。<strong><code>usage</code> は無い</strong>。</li>
+<li><code>usage</code> を持つのは、操作状態(<code>ContentAnalyzerOperationStatus</code>)と同期応答(<code>ContentAnalyzerInlineResponse</code>)。LROの戻り値には含まれない。</li>
+<li><code>DocumentContent</code>: <code>markdown</code>、<code>start_page_number</code> / <code>end_page_number</code>、<code>unit</code>、<strong><code>pages</code>、<code>paragraphs</code>、<code>sections</code>、<code>tables</code>、<code>figures</code></strong>、<code>annotations</code>、<code>signatures</code>、<code>hyperlinks</code>、<code>segments</code>、<code>chunks</code>、<code>fields</code>。</li>
+<li><code>DocumentFigure</code>: <code>kind</code>(既知値 <code>unknown</code> / <code>chart</code> / <code>mermaid</code>)、<code>description</code>、<code>caption</code>、<code>footnotes</code>、<code>source</code>、<code>span</code>。チャートは <code>content</code>(Chart.js 設定)を持つ。</li>
+<li><code>DocumentTable</code>: <code>row_count</code>、<code>column_count</code>、<code>cells</code>、<code>caption</code>、<code>footnotes</code>、<code>source</code>、<code>span</code>(要約由来)。</li>
+<li><code>ContentField</code>: <code>type</code>、<code>spans</code>、<code>confidence</code>、<code>source</code>(要約由来)。</li>
+<li><strong><code>as_dict()</code> の存在は、読んだ7ファイルでは確認できなかった</strong>。ただし playground の「View code」は <code>result.as_dict()</code> を使っているため、使える見込み。</li>
+<li><code>chunks</code> / <code>segments</code> があることは、<code>documentSearch</code> のチャンク出力の受け皿になる(<code>08</code> の対応づけで確認する)。</li>
+</ul>
+<h3 id="d13-23-そのほか">2.3 そのほか</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>認証</td>
+<td>APIキー: <code>AzureKeyCredential</code>(ヘッダ <code>Ocp-Apim-Subscription-Key</code>)。Entra ID: <code>DefaultAzureCredential</code>(スコープ <code>https://cognitiveservices.azure.com/.default</code>)</td>
+</tr>
+<tr>
+<td><code>api_version</code> の既定</td>
+<td><strong>SDKの既定は <code>2026-06-01-preview</code></strong>。GAにするには明示する(コードは <code>2025-11-01</code> を既定にしている)</td>
+</tr>
+<tr>
+<td>ポーリング</td>
+<td>既定30秒。<code>polling_interval=</code> で上書き可。<code>polling=False</code> で無効。タイムアウトの設定は見つからず</td>
+</tr>
+<tr>
+<td>削除</td>
+<td><code>client.delete_result(operation_id=...)</code>。自動削除は24時間後</td>
+</tr>
+<tr>
+<td>未読</td>
+<td><code>_client.py</code>(コンストラクタが <code>api_version</code> を設定に渡すか)。ただし playground のコードは <code>api_version</code> をコンストラクタに渡している</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d13-3-Content-Understanding-前提設定とデータの扱い">3. Content Understanding: 前提設定とデータの扱い</h2>
+<h3 id="d13-31-モデルと既定値">3.1 モデルと既定値</h3>
+<ul>
+<li><strong>モデル不要</strong>: <code>prebuilt-read</code>、<code>prebuilt-layout</code>、<code>prebuilt-digitalParse</code>(公式に明記)。</li>
+<li><strong>モデルが要る</strong>: 既定エイリアス <code>prebuilt-analyzer-completion</code>(多くの prebuilt)、<code>-completion-mini</code>(<code>prebuilt-*Search</code> など)、<code>-embedding</code>(埋め込みが要るもの)。アナライザごとの完全な対応表は<strong>記載なし</strong>。</li>
+<li>対応する生成モデル: gpt-5.2、gpt-5.4、gpt-5.5、gpt-4.1、gpt-4o、gpt-5-mini など多数。埋め込みは text-embedding-3-small / -large / ada-002。推奨モデルは GPT-5.2。</li>
+<li><strong>日本東部で、どの生成モデル・デプロイ種別が使えるかは記載なし</strong>。</li>
+<li>既定値の設定: Studio(https://aka.ms/cu-studio)の Settings → Add resource。「Enable auto-deployment …」で必要なモデルを自動デプロイできる。REST: <code>PATCH /contentunderstanding/defaults</code>。リクエストごとに <code>modelDeployments</code> を渡す方法もあり、これは既定値より優先される。</li>
+<li>既定値の設定に必要なロールは<strong>記載なし</strong>(リソース作成は Contributor 以上。解析には Cognitive Services User)。</li>
+</ul>
+<h3 id="d13-32-データの扱いdata-privacy-ページ">3.2 データの扱い(data-privacy ページ)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保持</td>
+<td>入力文書・中間表現・結果は、Microsoft管理のストレージに<strong>最大24時間</strong>保持され、自動削除される。アナライザ名はレポート・デバッグ用に記録される</td>
+</tr>
+<tr>
+<td>保存場所</td>
+<td><strong>Content Understanding のリソースと同じリージョン</strong></td>
+</tr>
+<tr>
+<td>処理場所</td>
+<td><code>prebuilt-read</code> と <code>prebuilt-layout</code> は、リクエストごとに <code>processingLocation</code>(geography 例: Japan / data zone / global)を選べる。生成モデルを使う処理は、デプロイ種別によって<strong>リソースのリージョン外で処理される可能性がある</strong></td>
+</tr>
+<tr>
+<td>学習への利用</td>
+<td><strong>記載なし</strong></td>
+</tr>
+<tr>
+<td>監視ログの保持</td>
+<td>記載なし(Azure OpenAI のコンプライアンス監視への言及はあるが、CU固有の保持期間は不明)</td>
+</tr>
+<tr>
+<td>削除</td>
+<td><code>Delete Result</code>(結果の削除)で、保持期間前に削除できる</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ <strong>機密性の高い文書を <code>documentSearch</code> などの生成系に渡す場合は、データの処理場所と学習利用の扱いを、利用開始前に確認する</strong>(「学習利用」は公式に記載なし)。<code>read</code> / <code>layout</code> は処理場所を日本に指定できる。</p>
+<h3 id="d13-33-カスタムアナライザ帳票項目抽出用">3.3 カスタムアナライザ(帳票・項目抽出用)</h3>
+<ul>
+<li>作成: <code>PUT /contentunderstanding/analyzers/{id}</code>。ベースは <code>prebuilt-document</code> など。</li>
+<li><code>fieldSchema.fields</code> に、項目名ごとに <code>type</code>(string / date / time / number / integer / boolean / array / object)、<code>method</code>(extract / generate / classify。省略は auto)、<code>description</code> を書く。</li>
+<li><strong>信頼度と根拠位置</strong>: <code>config.estimateFieldSourceAndConfidence: true</code>。出力は <code>confidence</code>、<code>spans</code>(markdown上の位置)、<code>source</code>(<code>D(ページ,x1,y1,…)</code> 形式)。</li>
+<li>上限: フィールド1,000、<code>classify</code> のカテゴリ300、項目名は64文字以内。</li>
+<li>モデルは <code>models: {"completion": "gpt-5.2", "embedding": "text-embedding-3-large"}</code> で指定する。</li>
+</ul>
+<h2 id="d13-4-Azure-Document-IntelligenceLayout">4. Azure Document Intelligence(Layout)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日本語</td>
+<td><strong>印刷・手書きとも <code>ja</code> に対応</strong>(言語対応の表。Read・Layout 共通)。<strong>縦書きは記載なし</strong></td>
+</tr>
+<tr>
+<td>出力</td>
+<td>Markdown 出力あり(<code>output_content_format=markdown</code>。表はHTML表、選択マークは ☒ / ☐)。段落(<code>role</code>: title / sectionHeading / footnote / pageHeader / pageFooter / pageNumber)、表(行・列・見出し・結合)、図(<code>output=figures</code> で切り抜き画像)、セクション、ページ・座標(polygon。単位は記載なし)</td>
+</tr>
+<tr>
+<td>制限</td>
+<td>PDF/TIFF 2,000ページまで、500MB(S0)。無料枠は先頭2ページ・4MB。形式: PDF、JPEG、PNG、BMP、TIFF、HEIF、DOCX、XLS、PPTX、HTML。XLSXの表解析は非対応</td>
+</tr>
+<tr>
+<td>複数ページの表</td>
+<td>PDFを分割して解析し、後で結合するよう案内されている</td>
+</tr>
+<tr>
+<td>APIバージョン</td>
+<td><strong>GA: v4.0 <code>2024-11-30</code></strong>(最新、サポート終了の記載なし)。v3.1 <code>2023-07-31</code> も GA。v3.0 は2029-03-30に退役予定</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>パッケージ <code>azure-ai-documentintelligence</code>(1.0.2)。呼び出しは <code>begin_analyze_document("prebuilt-layout", ...)</code>。<strong>ローカルファイルを渡す書き方は、Pythonでは原文未確認</strong>(URL指定の例のみ)</td>
+</tr>
+<tr>
+<td>データ</td>
+<td>同じリージョンで処理。結果は<strong>解析完了から24時間</strong>で自動削除。Delete Analyze Result API で削除可</td>
+</tr>
+<tr>
+<td>位置づけ</td>
+<td>「Azure Content Understanding の機能の一部として、構造化文書から高精度で決定的な抽出を提供する」と公式に記載。LLMベースのアナライザは、複雑・非構造・マルチモーダル向け</td>
+</tr>
+<tr>
+<td>未確認</td>
+<td>料金の金額、日本東部での提供、サービス制限ページ(404で取得不可)</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ 比較候補としては、<strong>日本語の公式対応が確認できた点で <code>layout</code> の比較相手に適する</strong>。ただし、計測コードは未作成(CUの結果を見てから追加する)。</p>
+<h2 id="d13-5-OSSDoclingNDLOCR-Lite-導入とオフライン運用">5. OSS(Docling・NDLOCR-Lite): 導入とオフライン運用</h2>
+<h3 id="d13-51-Docling">5.1 Docling</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>導入</td>
+<td><code>pip install docling</code>(Python 3.10以上)。Windows・x86_64/arm64で動くと公式に記載。CPU専用のPyTorchの手順は、Linux向けのみ記載</td>
+</tr>
+<tr>
+<td>モデル</td>
+<td><strong>初回利用時に自動ダウンロード</strong>(PDF処理用の重みは Hugging Face の <code>ds4sd/docling-models</code> など)。<strong>DOCX・PPTXなどは、モデルの重みが不要</strong>(FAQ)</td>
+</tr>
+<tr>
+<td>オフライン</td>
+<td><code>docling-tools models download</code> で事前取得 → <code>artifacts_path</code> / <code>--artifacts-path</code> / 環境変数 <code>DOCLING_ARTIFACTS_PATH</code> で指定。FAQに「air-gapped環境でも動く」と記載。<code>HF_HUB_OFFLINE</code> の記載は無し</td>
+</tr>
+<tr>
+<td>日本語OCR</td>
+<td>既定のOCRは <code>OcrAutoOptions</code>(Tesseractは選ばない)。RapidOCR: <code>iso:ja</code> → <code>japan</code>。EasyOCR: <code>ja</code>。Tesseract: <code>jpn</code> / <code>jpn_vert</code>(Windowsは <code>winget install UB-Mannheim.TesseractOCR</code> と <code>TESSDATA_PREFIX</code> 設定が必要。<strong>日本語の学習データの入手先は記載なし</strong>)。<strong>縦書きの対応は記載なし</strong></td>
+</tr>
+<tr>
+<td>出力</td>
+<td>Markdown(<code>export_to_markdown()</code>)。構造データ(<code>texts</code> / <code>tables</code> / <code>pictures</code> / ページ・bbox)。辞書化・表の取り出しの書き方、<code>prov</code> の属性名は<strong>今回読んだページでは未確認</strong></td>
+</tr>
+<tr>
+<td>ライセンス</td>
+<td>本体はMIT。<strong>既定モデルの個別ライセンスは記載なし</strong>(要確認。社内利用の前に確認する)</td>
+</tr>
+<tr>
+<td>テレメトリ</td>
+<td>記載なし。リモートサービスは <code>enable_remote_services=True</code> を明示したときのみ</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d13-52-NDLOCR-Lite">5.2 NDLOCR-Lite</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>導入</td>
+<td>Python 3.11以上。<code>pip install ndlocr-lite</code>(PyPI版は v2 から)、または GitHub から取得して <code>python ocr.py</code>。<strong>CPUで動作</strong>、<strong>Windows 11 で動作確認済み</strong></td>
+</tr>
+<tr>
+<td>入力</td>
+<td>画像(jpg / png / tiff / jp2 / bmp / webp)。<strong>PDFも入力できる</strong>(<code>--sourcepdf</code>、または <code>--sourceimg</code> にPDF。<strong>試行で確認</strong>。<code>pypdfium2==4.30.0</code> の固定が必要。<code>14</code> 参照)</td>
+</tr>
+<tr>
+<td>出力</td>
+<td>JSON・TXT・XML(<code>--json-only</code> でJSONのみ)。<strong>試行で確認</strong>。表は「表組」ブロックとして領域のみ出て、<strong>行列構造は出ない</strong>(表構造の部品はCLIに繋がっていない。<code>14</code> 参照)</td>
+</tr>
+<tr>
+<td>縦書き</td>
+<td><strong>対応</strong>(縦書き・縦中横。<code>--enable-tcy</code>)。評価は手書きデータで縦書きの文字誤り率(CER)中央値0.1776、横書き0.1156(活字の評価は未読)</td>
+</tr>
+<tr>
+<td>モデル</td>
+<td><strong>PyPI版は、初回実行時に <code>lab.ndl.go.jp</code> から約157MBを取得</strong>し、<code>%LOCALAPPDATA%\ndlocr-lite\models\v2</code> に保存する。<strong>GitHubから取得して <code>python ocr.py</code> で動かす方法は、同梱モデルを使い、ダウンロードしない</strong>と記載</td>
+</tr>
+<tr>
+<td>ライセンス</td>
+<td>本体CC BY 4.0。同梱の学習済みモデルを使う場合は、DINOv3 のライセンスにも従う(<strong>社内利用の可否は要確認</strong>)</td>
+</tr>
+<tr>
+<td>Python API</td>
+<td>記載なし(CLIのみ)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="d13-53-この端末設計用PCで動かせるか">5.3 この端末(設計用PC)で動かせるか</h3>
+<ul>
+<li><strong>動かせる</strong>。この端末はインターネットに接続でき、Python 3.12 もある。Docling も NDLOCR-Lite も、<strong>CPUで、ローカルで推論する</strong>。</li>
+<li>ただし、これらは<strong>ルールで文書を解析する仕組みではなく、学習済みのモデル(レイアウト検出、表構造、OCR)を使う</strong>。そのため、モデルの重みファイルを一度ダウンロードしてから、ローカルで動かす。</li>
+<li>例外: DOCX・PPTX・HTML などは、モデルの重みを使わずに処理できる(Docling)。デジタルPDFのテキスト取り出しも、プログラム的な処理が中心。ただし、レイアウト・表・OCR にはモデルを使う。</li>
+<li><strong>この端末で使えるのは、機密ではない文書(公開文書など)だけ</strong>。社内文書はこの端末では扱わない(社内の端末でのみ触れる)。</li>
+<li>利点: (1) コード(OSS用の計測)をここで動作確認できる、(2) 日本語・縦書きの挙動を、公開文書で先に見られる、(3) <strong>モデルを事前に取得して、社内端末へ持ち込む準備ができる</strong>(持ち込みの方法は社内の決まりに従う)。</li>
+</ul>
+<h2 id="d13-6-実測前に決めること確認すること">6. 実測前に決めること・確認すること</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>項目</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Foundry の事前設定(モデルのデプロイ、既定値)が済んでいるか。日本東部で使えるモデルは何か</td>
+<td>済んでいなければ、先に <code>layout</code> だけで実測を始められる</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>--check</code> の結果(シグネチャ)を共有してもらう</td>
+<td>引数の食い違いを確定させる</td>
+</tr>
+<tr>
+<td>3</td>
+<td>社内端末でのOSSのモデル持ち込み方法(社内で許可された手段)</td>
+<td>5章の手順を使う場合</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Docling の既定モデルと、NDLOCR-Lite(DINOv3)のライセンスを、社内利用の観点で確認する</td>
+<td>実測前に</td>
+</tr>
+<tr>
+<td>5</td>
+<td>機密文書を生成系(<code>documentSearch</code>)に渡してよいか(処理場所・学習利用の扱いが一部記載なし)</td>
+<td><code>read</code> / <code>layout</code> なら処理場所を日本に指定できる</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d13-7-読んだ主な出典">7. 読んだ主な出典</h2>
+<ul>
+<li><a href="https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/contentunderstanding/azure-ai-contentunderstanding">SDK(GitHub)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/models-deployments">Models and deployments</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/responsible-ai/content-understanding/data-privacy">Data, privacy, and security (CU)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/tutorial/create-custom-analyzer">Create a custom analyzer</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/language-support/ocr">Document Intelligence: OCR language support</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/layout">Document Intelligence: Layout</a></li>
+<li><a href="https://docling-project.github.io/docling/">Docling</a></li>
+<li><a href="https://github.com/ndl-lab/ndlocr-lite">NDLOCR-Lite</a></li>
+</ul></section><section class="doc" id="doc-14"><span class="docno">14_ OSS試行メモ_NDLOCR-Lite.md</span><h1 id="d14-OSS試行メモ-NDLOCR-Lite設計用PCで実行">OSS試行メモ: NDLOCR-Lite(設計用PCで実行)</h1>
+<p>実施日: 2026-12-02 / 実施環境: 設計用PC(Windows 11、CPUのみ、Python 3.12)
+位置づけ: 実測計画(<code>07</code>)のOSS候補のうち、NDLOCR-Lite を先に動かした記録。<strong>ダミー文書と、リポジトリ同梱のサンプル画像での試行</strong>であり、社内文書での精度ではない。Docling は、インストール中のため未実施。</p>
+<h2 id="d14-1-結論">1. 結論</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>わかったこと</th>
+<th>影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>CPUで、Windowsで、そのまま動く</strong>。同梱の ONNX モデルを使い、<strong>ダウンロード不要</strong>(リポジトリ取得で完結)</td>
+<td>閉域の社内端末へ持ち込みやすい。リポジトリ丸ごと(モデル込み約150MB)を渡せばよい</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>縦書きの手書き文字を、右から左の読み順で、ほぼ正しく読めた</strong>(6行、軽微な誤り2か所)</td>
+<td>縦書きの確認項目に、OSSの有力な比較対象ができた</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>PDFを直接入力できる</strong>(<code>--sourcepdf</code> または <code>--sourceimg</code> にPDF)。ただし <code>pypdfium2</code> を <strong>4.30.0 に固定</strong>しないと動かない(最新版はAPIが違う)</td>
+<td><code>13</code> の「PDFは記載なし」は誤り。修正した</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>出力は JSON・TXT・XML の3種類</strong>(行ごとの座標・信頼度・読み順つき)。PDF入力では、ページごとの出力と、<strong>文字情報つきPDF</strong>も出る</td>
+<td><code>13</code> の「テキスト出力の有無は記載なし」を修正した</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>表は「表組」ブロックとして領域は検出されるが、行・列・結合セルの構造は出ない</strong>(セルの文字は列ごとの並びで出る)</td>
+<td>表(T3)の構造化は、これだけでは不足。構造は座標から自前で組み立てるか、表構造の部品を呼ぶ必要がある</td>
+</tr>
+<tr>
+<td>6</td>
+<td>表構造の部品(<code>optional_features/table_structure.py</code>、TableCenterNet)は<strong>あるが、CLIには繋がっていない</strong>(GUIからのみ)</td>
+<td>Pythonから呼べる可能性がある(<code>TableStructureFeature.infer</code> など)。<strong>未検証</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d14-2-試した結果">2. 試した結果</h2>
+<h3 id="d14-21-縦書き手書き同梱サンプル-tategakipng6行">2.1 縦書き・手書き(同梱サンプル <code>tategaki…png</code>、6行)</h3>
+<ul>
+<li>推論は <strong>1.6秒</strong>(CPU)。起動とモデルの読み込みを含めて約20秒。</li>
+<li>読み取り結果:
+  | 行 | 正解(画像) | OCR |
+  |---|---|---|
+  | 1 | 春はあけぼの。 | 春はあけぼの。 |
+  | 2 | やうやう白くなりゆく山ぎは、 | 同じ |
+  | 3 | すこしあかりて、紫だちたる | <strong>のすこしあがりて</strong>、紫だちたる(「の」が余分、「か→が」) |
+  | 4 | 雲のほそくたなびきたる。 | 同じ |
+  | 5 | 夏は夜、月のころはさらなり。 | 同じ |
+  | 6 | やみもなほ、蛍の多く飛びちがひたる。 | 同じ |</li>
+<li>読み順は、右の行から左へ正しい。各行に <code>isVertical</code>(縦書きか)、<code>boundingBox</code>、<code>confidence</code> が付く。</li>
+<li>注意: 1サンプルのみ。縦書きの活字(新聞・書籍)、縦中横(<code>--enable-tcy</code>)、複数段組みは未試験。</li>
+</ul>
+<h3 id="d14-22-スキャン相当のダミー画像D02_規程_スキャンpng表あり">2.2 スキャン相当のダミー画像(<code>D02_規程_スキャン.png</code>、表あり)</h3>
+<ul>
+<li>推論 <strong>2.3秒</strong>。</li>
+<li>文字: 見出し・本文・表内の文字は、<strong>ほぼ正確</strong>。</li>
+<li>軽微な違い: 「第1章 総則」→「第1章総則」、「第2条 本規程…」→「第2条本規程…」(<strong>空白が落ちる</strong>)。</li>
+<li>構造: XML に <code>&lt;BLOCK TYPE="表組"&gt;</code>(座標つき)が出て、表の領域は検出された。ただし、</li>
+<li><strong>行・列・結合セルの構造は出ない</strong>。表内の文字は、<strong>列ごと</strong>の並びで出る(区分 / 情報資産 / 管理者 / 用語 / 機密情報 / …)。</li>
+<li><strong>結合セル</strong>(「情報資産」が2行にまたがる)は、文字が1回だけ出て、結合の情報はない。</li>
+<li>見出しは「タイトル本文」「本文」の区別のみで、見出し階層(H1/H2)は出ない。</li>
+</ul>
+<h3 id="d14-23-PDFD01_規程pdf2ページデジタルPDFだが画像として処理される">2.3 PDF(<code>D01_規程.pdf</code>、2ページ。デジタルPDFだが、画像として処理される)</h3>
+<ul>
+<li>2ページで <strong>4.9秒</strong>。</li>
+<li>ページごとに <code>D01_規程_00001.txt/json/xml</code>、<code>00002…</code>、と、文字情報つきPDF(<code>D01_規程_text.pdf</code>)が出る。</li>
+<li>文字は2.2と同様に正確。ページ跨ぎの情報(第2ページの章立て)は、ページごとに分かれる。</li>
+<li><strong>デジタルPDFの文字情報は使わず、画像としてOCRする</strong>(ログ: <code>OCR PDF page 1/2</code>)。デジタルPDFでは、<strong>元のテキスト層のほうが正確で速い</strong>可能性がある(未検証)。</li>
+</ul>
+<h2 id="d14-3-出力の構造コードの前提に使う">3. 出力の構造(コードの前提に使う)</h2>
+<h3 id="d14-JSON">JSON</h3>
+<pre><code class="language-json">{&quot;contents&quot;: [[ {&quot;boundingBox&quot;: [[x,y]×4], &quot;id&quot;: 0, &quot;isVertical&quot;: &quot;true&quot;,
+                 &quot;text&quot;: &quot;春はあけぼの。&quot;, &quot;isTextline&quot;: &quot;true&quot;, &quot;confidence&quot;: 0.838, &quot;class_index&quot;: 1}, … ]]}
+</code></pre>
+<ul>
+<li><code>contents</code> は、ページごとのリスト(1ページ=1リスト、と推測。複数ページは未確認)。<code>boundingBox</code> の4点は、縦書きでは点の並びが横書きと異なる。</li>
+</ul>
+<h3 id="d14-XML">XML</h3>
+<pre><code class="language-xml">&lt;PAGE IMAGENAME=&quot;…&quot; WIDTH=&quot;…&quot; HEIGHT=&quot;…&quot;&gt;
+  &lt;TEXTBLOCK CONF=&quot;…&quot;&gt;
+    &lt;LINE TYPE=&quot;本文&quot; X Y WIDTH HEIGHT CONF PRED_CHAR_CNT PRED_MARKDOWN ORDER STRING=&quot;…&quot; /&gt;
+  &lt;/TEXTBLOCK&gt;
+  &lt;BLOCK TYPE=&quot;表組&quot; X Y WIDTH HEIGHT CONF&gt; &lt;LINE … /&gt; … &lt;/BLOCK&gt;
+&lt;/PAGE&gt;
+</code></pre>
+<ul>
+<li><code>LINE TYPE</code>: 「タイトル本文」「本文」など。<code>ORDER</code>: 読み順。表の中の行にも <code>ORDER</code> が付く。</li>
+</ul>
+<h2 id="d14-4-出力スキーマ08への対応づけNDLOCR-Lite">4. 出力スキーマ(<code>08</code>)への対応づけ(NDLOCR-Lite)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th><code>08</code> の項目</th>
+<th>NDLOCR-Lite</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blocks[].text</code></td>
+<td><code>LINE/STRING</code>、JSON の <code>text</code></td>
+<td>行単位。段落への束ねは自前</td>
+</tr>
+<tr>
+<td><code>blocks[].type</code></td>
+<td><code>LINE TYPE</code>(タイトル本文・本文)、<code>BLOCK TYPE</code>(表組)</td>
+<td>見出し階層は出ない</td>
+</tr>
+<tr>
+<td>読み順</td>
+<td><code>ORDER</code></td>
+<td>あり</td>
+</tr>
+<tr>
+<td><code>provenance.regions</code></td>
+<td><code>X, Y, WIDTH, HEIGHT</code>、<code>boundingBox</code></td>
+<td>あり(行・ブロック単位)</td>
+</tr>
+<tr>
+<td><code>provenance.pages</code></td>
+<td>PDF入力のページごとの出力</td>
+<td>あり</td>
+</tr>
+<tr>
+<td><code>confidence</code></td>
+<td><code>CONF</code>、<code>confidence</code></td>
+<td>あり</td>
+</tr>
+<tr>
+<td><code>blocks[].table</code></td>
+<td>領域のみ。構造は<strong>なし</strong></td>
+<td>不足(自前の組み立てか、表構造の部品)</td>
+</tr>
+<tr>
+<td>縦書きフラグ</td>
+<td><code>isVertical</code></td>
+<td>あり</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d14-5-実測計画への影響">5. 実測計画への影響</h2>
+<ul>
+<li>OSS側の計測コード(<code>run_oss.py</code>)は、NDLOCR-Lite を <strong><code>--sourcepdf</code> / <code>--sourceimg</code> のCLI呼び出し+出力ファイル(JSON/XML)の読み込み</strong>で作れる。Python API はないが、CLIで足りる。</li>
+<li>社内端末への持ち込み: <strong>リポジトリ一式(モデル同梱)を渡す</strong>+Python 3.11以上+<code>pip</code> の依存(<code>onnxruntime</code>、<code>opencv-python-headless</code>、<code>lxml</code>、<code>numpy</code>、<code>pillow</code>、<code>pypdfium2==4.30.0</code> など。GUI用の <code>flet</code> は不要)。<strong>社内のミラー経由で <code>pip</code> が使えるかの確認が要る</strong>。</li>
+<li>表(T3)の評価は、NDLOCR-Lite では <strong>L1止まりになる見込み</strong>(文字は取れるが、行列構造がない)。表構造の部品を呼べば改善する可能性がある。</li>
+<li>縦書きの比較対象として有力。<strong>商用(Content Understanding、Document Intelligence)が縦書きを読めるかが未確認</strong>なので、同じサンプルで比べる価値が高い。</li>
+</ul>
+<h2 id="d14-6-配布サンプルへの追加について未決">6. 配布サンプルへの追加について(未決)</h2>
+<ul>
+<li>縦書きサンプルは、このリポジトリの画像(<code>tategaki…png</code>)が使えるが、<strong>画像の権利・利用条件を確認していない</strong>(リポジトリ本体はCC BY 4.0だが、画像個別の記載は未確認)。確認できるまで、<code>measure/samples/</code> には入れていない。</li>
+<li>縦書きは、ダミーを自作する(縦書きに対応したPDFの生成など)案もある。</li>
+</ul>
+<h2 id="d14-7-未了次にやること">7. 未了・次にやること</h2>
+<ol>
+<li><strong>Docling の試行</strong>(インストール中)。日本語OCRの設定(RapidOCR <code>iso:ja</code> など)、表・見出しの出力、DOCX の処理</li>
+<li>表構造の部品(<code>TableStructureFeature</code>)を、Pythonから呼べるか</li>
+<li>デジタルPDFで、OCRではなく<strong>テキスト層を使った場合</strong>との比較</li>
+<li>縦書き活字・複数段組み・縦中横の確認(公開文書で)</li>
+<li><code>measure/run_oss.py</code>(計測コード)の作成</li>
+</ol></section>
 </div></main>
 </div>
 <script>

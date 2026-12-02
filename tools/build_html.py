@@ -30,6 +30,8 @@ DESCRIPTIONS = {
     "10": "Content Understanding の公式仕様メモ(制限、言語、料金、提供状態)",
     "11": "アナライザカタログ(92件)と、SDKでの組み方",
     "12": "実測手順(社内端末で実施)",
+    "13": "実測前の追加調査結果(SDKの食い違い、データの扱い、Document Intelligence、OSSのオフライン運用)",
+    "14": "OSS試行メモ(NDLOCR-Lite を設計用PCで実行した結果。縦書き・表・PDF)",
 }
 
 
