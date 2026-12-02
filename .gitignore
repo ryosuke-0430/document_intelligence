@@ -17,3 +17,5 @@ __pycache__/
 # グラフ化スパイクの生成物
 tools/graph_spike/out/
 tools/graph_spike/out_real/
+tools/graph_spike/out_public/
+tools/graph_spike/out_eval/

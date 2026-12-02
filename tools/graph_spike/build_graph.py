@@ -21,14 +21,66 @@ LIST_ITEM = re.compile(r"^\s*[-*+]\s+(.*\S)\s*$")
 TR = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S | re.I)
 TD = re.compile(r"<t[dh]([^>]*)>(.*?)</t[dh]>", re.S | re.I)
 ROWSPAN = re.compile(r'rowspan\s*=\s*"?(\d+)', re.I)
+COLSPAN = re.compile(r'colspan\s*=\s*"?(\d+)', re.I)
 
 
-def expand_rows(html: str):
+FURIGANA_TAIL = re.compile(r"(?<=[^゠-ヿー\s])[ァ-ヿー]{2,}$")
+
+
+# 項目名・見出しによく付くカタカナ語尾。ふりがなの読みと見分けるための辞書(足りなければ追加する)
+KATAKANA_SUFFIXES = sorted([
+    "コード", "フラグ", "ファイル", "サイズ", "タイプ", "ステータス", "グループ", "ナンバー", "データ", "リスト",
+    "システム", "サーバー", "サーバ", "ユーザー", "ユーザ", "テーブル", "ページ", "メール", "アドレス", "ボタン",
+    "マスター", "マスタ", "ログ", "キー", "ルール", "モード", "パターン", "テンプレート", "メッセージ", "レベル",
+    "ラベル", "カテゴリ", "コメント", "ステップ", "バージョン", "パス", "アカウント", "ポイント", "オプション",
+    "プログラム", "インタフェース", "インターフェース", "ネットワーク", "セキュリティ", "ドメイン", "リクエスト",
+], key=len, reverse=True)
+
+
+def strip_furigana(text: str) -> str:
+    """Excelのセルに隠れているふりがな(読み)が、実CUでは本文の末尾に連結される。
+    実測で分かった形: 読みは漢字部分だけで、カタカナ語尾は読みに含まれない
+    (「市区町村コード」→「市区町村コードシクチョウソン」)。そのため末尾のカタカナの塊のうち、
+    先頭から辞書(KATAKANA_SUFFIXES)にある語尾を残し、残りを読みとして取り除く。
+    読みが語尾で終わる形(…コードシクチョウソンコード)も、先頭k字=末尾k字の一致で残す。
+    辞書にない語尾は削られる(限界)。漢字・英数字の直後の塊だけが対象。
+    呼び出し側は、ふりがな付きxlsxと判定した文書の表にだけ使う。"""
+    m = FURIGANA_TAIL.search(text)
+    if not m:
+        return text
+    run = m.group(0)
+    for k in range(2, len(run) // 2 + 1):
+        if run[:k] == run[-k:]:
+            return text[:m.start()] + run[:k]
+    kept = ""
+    while True:
+        w = next((x for x in KATAKANA_SUFFIXES if run[len(kept):].startswith(x)), None)
+        if not w:
+            break
+        kept += w
+    return text[:m.start()] + kept
+
+
+def detect_furigana(md: str) -> bool:
+    """表のセルの多くが「漢字+末尾のカタカナ読み」なら、ふりがな付きのExcelと判定する。
+    mimeType は xlsx でも application/zip と返るため使えない。手元の実測では、ふりがな付きxlsx 77%、
+    その他の文書は 0〜4%(AD編 4%、NISC 1%)で分かれた。しきい値は 30%。"""
+    cells = [re.sub(r"<[^>]+>", "", c).strip() for c in TD.findall(md) and [m[1] for m in TD.findall(md)]]
+    cells = [c for c in cells if c and len(c) <= 40 and re.search(r"[一-鿿]", c)]
+    if len(cells) < 10:
+        return False
+    tail = [c for c in cells if (m := FURIGANA_TAIL.search(c)) and len(m.group(0)) >= 3]
+    return len(tail) / len(cells) >= 0.3
+
+
+def expand_rows(html: str, furigana: bool = False):
     """HTML表を、rowspan を展開した行×列にする(結合セルでも列がずれない)。"""
     rows, carry = [], {}  # carry: 列番号 -> (残り行数, 値)
     for tr in TR.findall(html):
         row, col = [], 0
         cells = [(a, re.sub(r"<[^>]+>", "", t).strip()) for a, t in TD.findall(tr)]
+        if furigana:
+            cells = [(a, strip_furigana(t)) for a, t in cells]
         for attrs, text in cells:
             while col in carry:
                 left, val = carry[col]
@@ -37,11 +89,21 @@ def expand_rows(html: str):
                 if carry[col] is None:
                     del carry[col]
                 col += 1
-            row.append(text)
+            cs = COLSPAN.search(attrs)
+            width = int(cs.group(1)) if cs and int(cs.group(1)) > 1 else 1
             m = ROWSPAN.search(attrs)
-            if m and int(m.group(1)) > 1:
-                carry[col] = (int(m.group(1)) - 1, text)
-            col += 1
+            for k in range(width):  # colspan: 結合範囲の全列に同じ値を入れ、列の位置がずれないようにする
+                while col in carry:  # 途中に rowspan の持ち越しがあれば先に詰める
+                    left, val = carry[col]
+                    row.append(val)
+                    carry[col] = (left - 1, val) if left > 1 else None
+                    if carry[col] is None:
+                        del carry[col]
+                    col += 1
+                row.append(text)
+                if m and int(m.group(1)) > 1:
+                    carry[col] = (int(m.group(1)) - 1, text)
+                col += 1
         while col in carry:
             left, val = carry[col]
             row.append(val)
@@ -58,25 +120,25 @@ def load_markdown(path: Path):
     CU: contents[0].markdown と contents[0].pages[].spans、DI: analyzeResult.content と pages[].spans を想定。
     形式が違えば pages は空になる(ページ不明のまま動く)。実データで要確認。"""
     if path.suffix.lower() != ".json":
-        return path.read_text(encoding="utf-8"), []
+        return path.read_text(encoding="utf-8"), [], ""
     data = json.loads(path.read_text(encoding="utf-8"))
     data = data.get("result", data)  # 実CUの応答は result で包まれている(実測で確認)
     if data.get("contents"):
         c = data["contents"][0]
-        md, plist = c.get("markdown", ""), c.get("pages", [])
+        md, plist, mime = c.get("markdown", ""), c.get("pages", []), c.get("mimeType", "")
     else:
         r = data.get("analyzeResult", data)
-        md, plist = r.get("content", ""), r.get("pages", [])
+        md, plist, mime = r.get("content", ""), r.get("pages", []), ""
     pages = [(p.get("pageNumber", p.get("page_number")), sp["offset"], sp["offset"] + sp["length"])
              for p in plist for sp in p.get("spans", [])]
-    return md, pages
+    return md, pages, mime
 
 
 def page_of(offset, pages):
     return next((n for n, st, en in pages if st <= offset < en), None)
 
 
-def parse_blocks(md: str):
+def parse_blocks(md: str, furigana: bool = False):
     """見出し・段落・箇条書き・表(HTML/パイプ)に分ける。読み順を保つ。"""
     blocks, lines, i = [], md.splitlines(), 0
     starts, pos = [], 0
@@ -98,7 +160,7 @@ def parse_blocks(md: str):
             while j < len(lines) and "</table>" not in lines[j].lower():
                 j += 1
             html = "\n".join(lines[i:j + 1])
-            rows = expand_rows(html)
+            rows = expand_rows(html, furigana)
             if len(rows) == 1 and len(rows[0]) == 1:
                 # 1行1列の表は、表ではなく枠付きの本文。実CUのWord契約書では1つの条がこの形になっていた
                 blocks.append({"type": "paragraph", "text": rows[0][0], "_last": -1})
@@ -141,8 +203,35 @@ def parse_blocks(md: str):
 
 # ---- 2. 構造層: ノードと CONTAINS / NEXT ---------------------------------------
 
-CLAUSE = re.compile(r"^(?:（[^）]*）\s*)?第(\d+)条")  # 「（契約の目的） 第1条…」の形も条とみなす
-CHAPTER = re.compile(r"^第(\d+)章")
+NUM = r"[0-9０-９〇一二三四五六七八九十百]+"  # 算用数字・全角数字・漢数字(法令・規程は漢数字が多い)
+_KANJI = {c: i for i, c in enumerate("〇一二三四五六七八九")}
+
+
+def to_int(s: str) -> int:
+    """「十二」「二十三」「百」「３」を数に。"""
+    s = s.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+    if s.isdigit():
+        return int(s)
+    total, cur = 0, 0
+    for ch in s:
+        if ch in _KANJI:
+            cur = cur * 10 + _KANJI[ch]
+        elif ch in "十百":
+            total += (cur or 1) * (10 if ch == "十" else 100)
+            cur = 0
+    return total + cur
+
+
+def norm_num(main: str, suffix: str = "") -> str:
+    """第三条の二 → '3_2'(e-Govの条番号と同じ形)。"""
+    parts = [to_int(main)] + [to_int(x) for x in re.findall(rf"の({NUM})", suffix)]
+    return "_".join(str(p) for p in parts)
+
+
+CLAUSE = re.compile(rf"^(?:（[^）]*）\s*)?第({NUM})条((?:の{NUM})*)")  # 「（契約の目的） 第1条…」の形も条とみなす
+CHAPTER = re.compile(rf"^第({NUM})章")
+SUBPARA = re.compile(r"^([0-9０-９]+)[　 ]")        # 項: 「２　この法律において…」
+SUBITEM = re.compile(r"^([一二三四五六七八九十]+)[　 ]")  # 号: 「一　当該情報が…」
 SECNUM = re.compile(r"^(\d+(?:\.\d+)*)\.?\s")
 REQ_ID = re.compile(r"^(REQ-\d+)")
 
@@ -172,19 +261,25 @@ def build_structure(doc_id: str, blocks, pages=()):
                 b["level"] = sm.group(1).count(".") + 2
             while stack[-1][0] >= b["level"]:
                 stack.pop()
-            m = CHAPTER.match(b["text"]) or SECNUM.match(b["text"] + " ")
-            node.update(level=b["level"], number=m.group(1) if m else None,
-                        kind="chapter" if CHAPTER.match(b["text"]) else "section")
+            ch = CHAPTER.match(b["text"])
+            m = ch or SECNUM.match(b["text"] + " ")
+            node.update(level=b["level"], number=(str(to_int(ch.group(1))) if ch else (m.group(1) if m else None)),
+                        kind="chapter" if ch else "section")
             cm = CLAUSE.match(b["text"])
             if cm:  # 実CUは「第1条」だけを見出しにして本文を別段落に分けることがある(実測で確認)
-                node.update(type="Clause", number=cm.group(1), kind="clause")
+                node.update(type="Clause", number=norm_num(cm.group(1), cm.group(2)), kind="clause")
         else:
             m = CLAUSE.match(b["text"])
             if m:
-                node.update(type="Clause", number=m.group(1))
+                node.update(type="Clause", number=norm_num(m.group(1), m.group(2)))
             m = REQ_ID.match(b["text"])
             if m:
                 node.update(type="Requirement", number=m.group(1))
+            if node["type"] == "Paragraph" and cur_clause:  # 条の下の項・号(法令・規程の階層)
+                if (pm := SUBPARA.match(b["text"])):
+                    node.update(type="Para", number=str(to_int(pm.group(1))))
+                elif (im := SUBITEM.match(b["text"])):
+                    node.update(type="Item", number=str(to_int(im.group(1))))
         nodes.append(node)
         # 実CUは「第1条」を見出しにし「第2条 …」は段落にする、のように揺れる。
         # 条はどちらでも章・節の直下に兄弟として並べ、条の本文・表は直近の条に属させる
@@ -215,8 +310,8 @@ def edge(src, dst, typ, method, status, block_id, **extra):
 
 REF_PATTERNS = [
     # (正規表現, 参照先の kind, 番号の取り出し)
-    (re.compile(r"第(\d+)条(?:第(\d+)項)?"), "clause"),  # 「第3条第1項」は第3条へ辺を張り、項番号は ref.paragraph に残す
-    (re.compile(r"第(\d+)章"), "chapter"),
+    (re.compile(rf"第({NUM})条((?:の{NUM})*)(?:第({NUM})項)?"), "clause"),  # 「第3条第1項」は第3条へ辺を張り、項番号は ref.paragraph に残す
+    (re.compile(rf"第({NUM})章"), "chapter"),
     (re.compile(r"(\d+(?:\.\d+)+)\s*(?:を|に)?\s*参照"), "section"),
     (re.compile(r"\b(REQ-\d+)\b"), "requirement"),
     (re.compile(r"(別紙\s*\d+)"), "label"),
@@ -224,7 +319,7 @@ REF_PATTERNS = [
     (re.compile(r"(前条|前項)"), "prev"),
     (re.compile(r"(次条|次項)"), "next"),
 ]
-RANGE_REF = re.compile(r"第(\d+)条\s*(?:から|〜|~|ないし)\s*第(\d+)条")
+RANGE_REF = re.compile(rf"第({NUM})条\s*(?:から|〜|~|ないし)\s*第({NUM})条")
 LABEL_HEAD = re.compile(r"^(?:#+\s*)?((?:別紙|表|図)\s*\d+)")
 
 
@@ -253,19 +348,26 @@ def resolve_references(nodes, edges, md=""):
         if n["type"] in ("Document", "Table"):
             continue
         for m in RANGE_REF.finditer(text):  # 「第2条から第5条」→ 範囲内に実在する条すべてへ
-            a, b = int(m.group(1)), int(m.group(2))
+            a, b = to_int(m.group(1)), to_int(m.group(2))
             for x in nodes:
-                if x["type"] == "Clause" and a <= int(x["number"]) <= b and x["id"] != n["id"]:
+                if x["type"] == "Clause" and a <= int(x["number"].split("_")[0]) <= b and x["id"] != n["id"]:
                     edges.append(edge(n["id"], x["id"], "REFERS_TO", "rule", "resolved", n["id"],
                                       ref={"matched": m.group(0), "range": [a, b], "span": abs_span(n, m.group(0))}))
         for rx, kind in REF_PATTERNS:
             for m in rx.finditer(text):
+                if kind == "clause":
+                    key = norm_num(m.group(1), m.group(2) or "")
+                elif kind == "chapter":
+                    key = str(to_int(m.group(1)))
+                elif kind == "label":
+                    key = re.sub(r"\s", "", m.group(1))
+                else:
+                    key = m.group(1)
                 hm = CLAUSE.match(text)
-                if kind == "clause" and hm and n.get("number") == m.group(1) and m.start() == hm.start(1) - 1:
+                if kind == "clause" and hm and n.get("number") == key and m.start() == hm.start(1) - 1:
                     continue  # 自分自身の見出し番号(「第1条 …」「（目的） 第1条…」の先頭)は参照ではない
-                if n.get("number") == m.group(1) and kind == "requirement" and text.startswith(m.group(0)):
+                if n.get("number") == key and kind == "requirement" and text.startswith(m.group(0)):
                     continue
-                key = re.sub(r"\s", "", m.group(1)) if kind == "label" else m.group(1)
                 if kind == "label" and LABEL_HEAD.match(text) and re.sub(r"\s", "", LABEL_HEAD.match(text).group(1)) == key:
                     continue  # 見出し(キャプション)自身
                 if kind == "prev":
@@ -278,8 +380,8 @@ def resolve_references(nodes, edges, md=""):
                 else:
                     target = index.get((kind, key))
                 ev = {"matched": m.group(0), "span": abs_span(n, m.group(0))}
-                if kind == "clause" and m.group(2):
-                    ev["paragraph"] = int(m.group(2))
+                if kind == "clause" and m.group(3):
+                    ev["paragraph"] = to_int(m.group(3))
                 if target and target != n["id"]:
                     edges.append(edge(n["id"], target, "REFERS_TO", "rule", "resolved", n["id"], ref=ev))
                 elif not target:
@@ -297,25 +399,32 @@ def resolve_references(nodes, edges, md=""):
     return unresolved
 
 
-FIELD_HEADERS = {"項目名": "name", "型": "data_type", "必須": "required", "備考": "note", "桁数": "length",
-                 "データ型": "data_type", "説明": "note"}
+FIELD_HEADERS = {"型": "data_type", "必須": "required", "備考": "note", "桁数": "length",
+                 "データ型": "data_type", "説明": "note", "データ項目ID": "item_id", "項目ID": "item_id",
+                 "繰り返し": "repeat", "連携頻度": "frequency", "データ集合名": "dataset"}
 
 
 def link_fields(doc_id, nodes, edges):
-    """「項目名」列を持つ表(項目定義書)から、項目(Field)ノードを作る。
-    見出し行は <th> でなく <td> のことがある(実CUのWord)ので、先頭行を見出しとして扱う。"""
+    """「項目名」で終わる列名を持つ表(項目定義書・連携仕様)から、項目(Field)ノードを作る。
+    見出し行は先頭とは限らず(Excelはタイトル行が上にある)、<th>でなく<td>のこともある。"""
     for n in [n for n in nodes if n["type"] == "Table" and n.get("rows")]:
-        hdr = n["rows"][0]
-        if "項目名" not in hdr:
+        rows = n["rows"]
+        hi = next((i for i, r in enumerate(rows[:15]) if any(c.endswith("項目名") for c in r)), None)
+        if hi is None:
             continue
-        ni = hdr.index("項目名")
-        for r in n["rows"][1:]:
-            if len(r) <= ni or not r[ni]:
+        hdr = rows[hi]
+        ni = next(i for i, c in enumerate(hdr) if c.endswith("項目名"))
+        seen = set()
+        for r in rows[hi + 1:]:
+            if len(r) <= ni or not r[ni] or r[ni] in ("-", "―"):
                 continue
-            attrs = {FIELD_HEADERS[h]: r[i] for i, h in enumerate(hdr) if h in FIELD_HEADERS and h != "項目名" and i < len(r)}
-            fid = f"{doc_id}#field:{r[ni]}"
-            nodes.append({"id": fid, "type": "Field", "name": r[ni], **attrs,
-                          "provenance": dict(n["provenance"])})
+            attrs = {FIELD_HEADERS[h]: r[i] for i, h in enumerate(hdr) if h in FIELD_HEADERS and i < len(r)}
+            key = attrs.get("item_id") or r[ni]
+            fid = f"{doc_id}#field:{key}"
+            if fid in seen:  # 同じ項目が複数行(枝番や結合の展開)に出る場合は1件にする
+                continue
+            seen.add(fid)
+            nodes.append({"id": fid, "type": "Field", "name": r[ni], **attrs, "provenance": dict(n["provenance"])})
             edges.append(edge(n["id"], fid, "DEFINES_FIELD", "rule", "resolved", n["id"]))
 
 
@@ -364,8 +473,9 @@ def to_mermaid(nodes, edges) -> str:
 
 def process(path: Path, out: Path):
     doc_id = path.stem
-    md, pages = load_markdown(path)
-    blocks = parse_blocks(md)
+    md, pages, mime = load_markdown(path)
+    furigana = detect_furigana(md)  # ふりがな付きExcelのみ、読みを除く
+    blocks = parse_blocks(md, furigana=furigana)
     nodes, edges = build_structure(doc_id, blocks, pages)
     by_id = {f"{doc_id}#b{n:03d}": b for n, b in enumerate(blocks, 1)}
     unresolved = resolve_references(nodes, edges, md)
