@@ -1,0 +1,11 @@
+# 文書ファイルは、改行コードの変換を受けないバイナリとして扱う
+# (Windows の core.autocrlf=true で PDF などの中身が書き換わるのを防ぐ)
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.tif  binary
+*.tiff binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
