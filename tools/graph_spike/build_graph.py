@@ -99,7 +99,11 @@ def parse_blocks(md: str):
                 j += 1
             html = "\n".join(lines[i:j + 1])
             rows = expand_rows(html)
-            blocks.append({"type": "table", "rows": rows, "text": " / ".join(" | ".join(r) for r in rows)})
+            if len(rows) == 1 and len(rows[0]) == 1:
+                # 1行1列の表は、表ではなく枠付きの本文。実CUのWord契約書では1つの条がこの形になっていた
+                blocks.append({"type": "paragraph", "text": rows[0][0], "_last": -1})
+            else:
+                blocks.append({"type": "table", "rows": rows, "text": " / ".join(" | ".join(r) for r in rows)})
             i = j + 1
         elif ln.lstrip().startswith("|"):
             j = i
@@ -137,7 +141,7 @@ def parse_blocks(md: str):
 
 # ---- 2. 構造層: ノードと CONTAINS / NEXT ---------------------------------------
 
-CLAUSE = re.compile(r"^第(\d+)条")
+CLAUSE = re.compile(r"^(?:（[^）]*）\s*)?第(\d+)条")  # 「（契約の目的） 第1条…」の形も条とみなす
 CHAPTER = re.compile(r"^第(\d+)章")
 SECNUM = re.compile(r"^(\d+(?:\.\d+)*)\.?\s")
 REQ_ID = re.compile(r"^(REQ-\d+)")
@@ -256,8 +260,11 @@ def resolve_references(nodes, edges, md=""):
                                       ref={"matched": m.group(0), "range": [a, b], "span": abs_span(n, m.group(0))}))
         for rx, kind in REF_PATTERNS:
             for m in rx.finditer(text):
-                if n.get("number") == m.group(1) and (kind in ("clause", "requirement")) and text.startswith(m.group(0)):
-                    continue  # 自分自身の見出し番号(「第1条 …」の先頭)は参照ではない
+                hm = CLAUSE.match(text)
+                if kind == "clause" and hm and n.get("number") == m.group(1) and m.start() == hm.start(1) - 1:
+                    continue  # 自分自身の見出し番号(「第1条 …」「（目的） 第1条…」の先頭)は参照ではない
+                if n.get("number") == m.group(1) and kind == "requirement" and text.startswith(m.group(0)):
+                    continue
                 key = re.sub(r"\s", "", m.group(1)) if kind == "label" else m.group(1)
                 if kind == "label" and LABEL_HEAD.match(text) and re.sub(r"\s", "", LABEL_HEAD.match(text).group(1)) == key:
                     continue  # 見出し(キャプション)自身
