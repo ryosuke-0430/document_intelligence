@@ -48,10 +48,22 @@ def main():
     truth_nums = [a["num"] for a in t["articles"]]
     got = [n.get("number") for n in g["nodes"] if n["type"] == "Clause" and n.get("number")]
     got_set, truth_set = set(map(str, got)), set(truth_nums)
+    # 評価文書が正解より長いとき(PDFに第13条以降がある等)、正解の範囲外の条は誤りとして数えない
+    last = max(int(x.split("_")[0]) for x in truth_set)
+    beyond = {x for x in got_set if int(x.split("_")[0]) > last}
+    got_set -= beyond
     hit = got_set & truth_set
     rec = len(hit) / len(truth_set) if truth_set else 0
     prec = len(hit) / len(got_set) if got_set else 0
-    print(f"条: 正解{len(truth_set)}  検出{len(got_set)}  一致{len(hit)}  再現率{rec:.0%}  適合率{prec:.0%}")
+    print(f"条: 正解{len(truth_set)}  検出{len(got_set)}  一致{len(hit)}  再現率{rec:.0%}  適合率{prec:.0%}"
+          + (f"  (正解の範囲外の条{len(beyond)}件は除外)" if beyond else ""))
+    # 見出し語(「（目的）」)の一致。全角・半角のカッコの違いは同一視する
+    norm = lambda x: re.sub(r"[（）()\s]", "", x or "")
+    got_cap = {n["number"]: n.get("caption") for n in g["nodes"] if n["type"] == "Clause" and n.get("number")}
+    capt = [(a["num"], a["caption"]) for a in t["articles"] if a["caption"]]
+    cok = sum(1 for k, c in capt if norm(got_cap.get(k)) == norm(c))
+    if capt:
+        print(f"見出し語: 正解{len(capt)}  一致{cok}  ({cok / len(capt):.0%})")
     miss = sorted(truth_set - got_set, key=lambda x: [int(p) for p in x.split("_")])
     extra = sorted(got_set - truth_set)
     if miss:
@@ -81,8 +93,15 @@ def main():
     # 項・号: 条の下の2項目め以降(項)と号の数
     paras = sum(max(a["paragraphs"] - 1, 0) for a in t["articles"])
     items = sum(a["items"] for a in t["articles"])
-    gp = sum(1 for n in g["nodes"] if n["type"] == "Para")
-    gi = sum(1 for n in g["nodes"] if n["type"] == "Item")
+    # 検出側も、正解の範囲内の条の下にあるものだけ数える(条ノードIDを辿る)
+    cl_ids = {n["id"] for n in g["nodes"] if n["type"] == "Clause" and n.get("number") and int(n["number"].split("_")[0]) <= last}
+    child = {}
+    for e in g["edges"]:
+        if e["type"] == "CONTAINS":
+            child.setdefault(e["source"], []).append(e["target"])
+    ntype = {n["id"]: n["type"] for n in g["nodes"]}
+    gp = sum(1 for c in cl_ids for x in child.get(c, []) if ntype[x] == "Para")
+    gi = sum(1 for c in cl_ids for x in child.get(c, []) if ntype[x] == "Item")
     print(f"項(2項め以降): 正解{paras}  検出{gp}   号: 正解{items}  検出{gi}")
 
 

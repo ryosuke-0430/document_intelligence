@@ -152,7 +152,11 @@ def parse_blocks(md: str, furigana: bool = False):
             continue
         nb, i0 = len(blocks), i
         m = HEADING.match(ln)
-        if m:
+        if m and CAPTION.match(m.group(2).strip()):
+            # 実CUのPDFは「(目的)」を見出し(##)にする。見出しにすると直前の章が階層から外れるため、条の見出し語として扱う
+            blocks.append({"type": "paragraph", "text": m.group(2).strip(), "caption": True, "_last": -1})
+            i += 1
+        elif m:
             blocks.append({"type": "heading", "level": len(m.group(1)), "text": m.group(2)})
             i += 1
         elif ln.lstrip().lower().startswith("<table"):
@@ -183,11 +187,20 @@ def parse_blocks(md: str, furigana: bool = False):
             continue
         else:
             txt, prev = ln.strip(), (blocks[-1] if blocks else None)
+            if CAPTION.match(txt):
+                blocks.append({"type": "paragraph", "text": txt, "caption": True, "_last": -1})
+                i += 1
+                continue
+            if PSEUDO_HEAD.match(txt) and len(txt) <= 50 and "。" not in txt:
+                # ページ末などで見出し記号が落ちた「第三章 …」「第一節 …」を見出しに戻す
+                blocks.append({"type": "heading", "level": 2 if PSEUDO_HEAD.match(txt).group(2) == "章" else 3, "text": txt})
+                i += 1
+                continue
             # 実CUはPDFの行末で段落の途中に改行を入れる。直前が文の途中(句点などで終わらない)で、
             # 次の行が条・要件の書き出しでなければ、同じ段落として連結する(実測で確認した崩れへの対処)
             if (prev and prev["type"] == "paragraph" and prev.get("_last") == i - 1
                     and not re.search(r"[。．.!?!?」』)）:：]$", prev["text"])
-                    and not (CLAUSE.match(txt) or REQ_ID.match(txt))):
+                    and not (CLAUSE.match(txt) or REQ_ID.match(txt) or PSEUDO_HEAD.match(txt))):
                 prev["text"] += txt
                 prev["end"] = starts[i] + len(lines[i])
                 prev["_last"] = i
@@ -228,20 +241,49 @@ def norm_num(main: str, suffix: str = "") -> str:
     return "_".join(str(p) for p in parts)
 
 
-CLAUSE = re.compile(rf"^(?:（[^）]*）\s*)?第({NUM})条((?:の{NUM})*)")  # 「（契約の目的） 第1条…」の形も条とみなす
+CLAUSE = re.compile(rf"^(?:（[^）]*）\s*)?第({NUM})条((?:の{NUM})*)(?![第はがをにへとでも及又並若、，,・]|から|まで|また|または|並び)")  # 「（契約の目的） 第1条…」の形も条とみなす
 CHAPTER = re.compile(rf"^第({NUM})章")
+SECTION_JP = re.compile(rf"^第({NUM})節")
+CAPTION = re.compile(r"^[（(][^）)]{1,40}[）)]$")     # 条の見出し語: 「（目的）」「(定義)」
+PSEUDO_HEAD = re.compile(rf"^第({NUM})([章節])[ 　]")  # 見出し記号なしの「第三章 …」「第一節 …」
 SUBPARA = re.compile(r"^([0-9０-９]+)[　 ]")        # 項: 「２　この法律において…」
 SUBITEM = re.compile(r"^([一二三四五六七八九十]+)[　 ]")  # 号: 「一　当該情報が…」
 SECNUM = re.compile(r"^(\d+(?:\.\d+)*)\.?\s")
 REQ_ID = re.compile(r"^(REQ-\d+)")
 
 
+def mark_toc(blocks):
+    """「目次」から「附則」まで(または最初の条まで)を目次の項目として印を付ける。
+    目次の行は見出し・条・参照として扱わない(章番号が重複し、未解決の参照が大量に出るため)。"""
+    in_toc = False
+    for b in blocks:
+        t = b["text"].strip() if "text" in b else ""
+        if t.replace("　", "").replace(" ", "") == "目次":
+            in_toc = True
+            b["toc"] = True
+            if b["type"] == "heading":
+                b["type"] = "paragraph"
+            continue
+        if not in_toc:
+            continue
+        if CLAUSE.match(t) and re.match(rf"^第({NUM})条((?:の{NUM})*)[ 　]", t):
+            in_toc = False  # 本文の最初の条
+            continue
+        b["toc"] = True
+        if b["type"] == "heading":
+            b["type"] = "paragraph"
+        if t == "附則":
+            in_toc = False
+
+
 def build_structure(doc_id: str, blocks, pages=()):
+    mark_toc(blocks)
     nodes = [{"id": doc_id, "type": "Document", "name": doc_id}]
     edges = []
     stack = [(0, doc_id)]  # (見出しレベル, node id)
     prev = None  # 読み順の直前ブロック
     cur_clause = None  # 直近の条。条の本文・表・箇条書きはここに属させる
+    pending_caption = None  # 直前の条の見出し語(「（目的）」)。次の条に付ける
     for n, b in enumerate(blocks, 1):
         nid = f"{doc_id}#b{n:03d}"
         node = {"id": nid, "type": {"heading": "Section", "table": "Table", "list_item": "ListItem"}
@@ -255,20 +297,23 @@ def build_structure(doc_id: str, blocks, pages=()):
             # 実CUは同じ種類の見出しでも # の数が揺れる(第1章は##、第2章は#)ため、番号体系から階層を決める
             if CHAPTER.match(b["text"]):
                 b["level"] = 2
-            elif CLAUSE.match(b["text"]):
+            elif SECTION_JP.match(b["text"]):
                 b["level"] = 3
+            elif CLAUSE.match(b["text"]):
+                b["level"] = 4
             elif (sm := SECNUM.match(b["text"] + " ")):
                 b["level"] = sm.group(1).count(".") + 2
             while stack[-1][0] >= b["level"]:
                 stack.pop()
             ch = CHAPTER.match(b["text"])
-            m = ch or SECNUM.match(b["text"] + " ")
-            node.update(level=b["level"], number=(str(to_int(ch.group(1))) if ch else (m.group(1) if m else None)),
+            sj = SECTION_JP.match(b["text"])
+            m = ch or sj or SECNUM.match(b["text"] + " ")
+            node.update(level=b["level"], number=(str(to_int(m.group(1))) if (ch or sj) else (m.group(1) if m else None)),
                         kind="chapter" if ch else "section")
             cm = CLAUSE.match(b["text"])
             if cm:  # 実CUは「第1条」だけを見出しにして本文を別段落に分けることがある(実測で確認)
                 node.update(type="Clause", number=norm_num(cm.group(1), cm.group(2)), kind="clause")
-        else:
+        elif not b.get("toc"):
             m = CLAUSE.match(b["text"])
             if m:
                 node.update(type="Clause", number=norm_num(m.group(1), m.group(2)))
@@ -280,11 +325,24 @@ def build_structure(doc_id: str, blocks, pages=()):
                     node.update(type="Para", number=str(to_int(pm.group(1))))
                 elif (im := SUBITEM.match(b["text"])):
                     node.update(type="Item", number=str(to_int(im.group(1))))
+        if b.get("toc"):
+            node["type"] = "TocEntry"
+        elif b.get("caption"):
+            node["type"] = "Caption"
+            pending_caption = b["text"]
+        elif node["type"] == "Clause":
+            if pending_caption:
+                node["caption"] = pending_caption
+            pending_caption = None
+        else:
+            pending_caption = None
         nodes.append(node)
         # 実CUは「第1条」を見出しにし「第2条 …」は段落にする、のように揺れる。
         # 条はどちらでも章・節の直下に兄弟として並べ、条の本文・表は直近の条に属させる
         is_clause = node["type"] == "Clause"
-        if is_clause:
+        if node["type"] == "Caption":
+            parent, cur_clause = stack[-1][1], None
+        elif is_clause:
             parent, cur_clause = stack[-1][1], nid
         elif b["type"] == "heading":
             parent, cur_clause = stack[-1][1], None
@@ -345,7 +403,7 @@ def resolve_references(nodes, edges, md=""):
 
     for n in nodes:
         text = n.get("text", "")
-        if n["type"] in ("Document", "Table"):
+        if n["type"] in ("Document", "Table", "TocEntry"):
             continue
         for m in RANGE_REF.finditer(text):  # 「第2条から第5条」→ 範囲内に実在する条すべてへ
             a, b = to_int(m.group(1)), to_int(m.group(2))
